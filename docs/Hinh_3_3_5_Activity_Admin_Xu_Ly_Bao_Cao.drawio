@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-23T17:00:00.000Z" agent="DACS4-VKU-Heli" version="24.0.0">
+  <diagram id="act_admin" name="Hình 3.3.5 Activity Admin Xử Lý Báo Cáo">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+    <mxCell id="lane_au" value="Quản Trị Viên (System Admin)" style="swimlane;startSize=28;fillColor=#FEE2E2;strokeColor=#DC2626;fontStyle=1;fontSize=12;fontColor=#991B1B;" vertex="1" parent="1"><mxGeometry x="80" y="40" width="300" height="740" as="geometry" /></mxCell>
+    <mxCell id="lane_as" value="Hệ Thống Quản Trị (Admin Controller)" style="swimlane;startSize=28;fillColor=#F8FAFC;strokeColor=#475569;fontStyle=1;fontSize=12;fontColor=#334155;" vertex="1" parent="1"><mxGeometry x="380" y="40" width="340" height="740" as="geometry" /></mxCell>
+    <mxCell id="lane_adb" value="Cơ Sở Dữ Liệu (MySQL Database)" style="swimlane;startSize=28;fillColor=#EFF6FF;strokeColor=#2563EB;fontStyle=1;fontSize=12;fontColor=#1E40AF;" vertex="1" parent="1"><mxGeometry x="720" y="40" width="280" height="740" as="geometry" /></mxCell>
+
+    <mxCell id="a_start" value="" style="ellipse;fillColor=#0F172A;strokeColor=none;" vertex="1" parent="lane_au"><mxGeometry x="135" y="45" width="30" height="30" as="geometry" /></mxCell>
+    <mxCell id="a_login" value="Đăng nhập tài khoản Quản trị viên&#xa;&amp; Mở Dashboard /admin" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#DC2626;fontSize=11;" vertex="1" parent="lane_au"><mxGeometry x="45" y="105" width="210" height="50" as="geometry" /></mxCell>
+    <mxCell id="a_select" value="Xem danh sách báo cáo vi phạm&#xa;Chọn 1 báo cáo PENDING để xử lý" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#DC2626;fontSize=11;" vertex="1" parent="lane_au"><mxGeometry x="45" y="185" width="210" height="50" as="geometry" /></mxCell>
+    <mxCell id="a_dec_act" value="Đánh giá nội dung&#xa;có vi phạm quy định?" style="rhombus;fillColor=#FEF9C3;strokeColor=#CA8A04;fontSize=11;fontStyle=1;" vertex="1" parent="lane_au"><mxGeometry x="60" y="320" width="180" height="70" as="geometry" /></mxCell>
+    <mxCell id="a_dismiss" value="Chọn 'Bác bỏ báo cáo'&#xa;Ghi chú: Báo cáo không căn cứ" style="rounded=1;arcSize=18;fillColor=#F8FAFC;strokeColor=#475569;fontSize=11;" vertex="1" parent="lane_au"><mxGeometry x="10" y="430" width="160" height="50" as="geometry" /></mxCell>
+    <mxCell id="a_penalize" value="Chọn 'Xử lý vi phạm':&#xa;Ẩn bài viết / Khóa tài khoản" style="rounded=1;arcSize=18;fillColor=#FEE2E2;strokeColor=#DC2626;fontSize=11;fontStyle=1;" vertex="1" parent="lane_au"><mxGeometry x="160" y="430" width="130" height="50" as="geometry" /></mxCell>
+    <mxCell id="a_ui_done" value="Thông báo hoàn tất xử lý&#xa;&amp; Cập nhật lại số liệu thống kê" style="rounded=1;arcSize=18;fillColor=#ECFDF5;strokeColor=#059669;fontSize=11;fontStyle=1;" vertex="1" parent="lane_au"><mxGeometry x="45" y="610" width="210" height="50" as="geometry" /></mxCell>
+    <mxCell id="a_end" value="" style="ellipse;shape=endState;fillColor=#059669;strokeColor=#FFFFFF;strokeWidth=2;" vertex="1" parent="lane_au"><mxGeometry x="135" y="690" width="30" height="30" as="geometry" /></mxCell>
+
+    <mxCell id="a_fetch" value="Truy vấn thông tin bài viết/bình luận&#xa;và lịch sử vi phạm của tác giả" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#475569;fontSize=11;" vertex="1" parent="lane_as"><mxGeometry x="65" y="185" width="210" height="50" as="geometry" /></mxCell>
+    <mxCell id="a_exec_dism" value="Cập nhật báo cáo: status = 'RESOLVED'&#xa;Giữ nguyên bài viết" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#475569;fontSize=11;" vertex="1" parent="lane_as"><mxGeometry x="20" y="515" width="190" height="50" as="geometry" /></mxCell>
+    <mxCell id="a_exec_lock" value="Cập nhật status bài viết = 'REJECTED'&#xa;Khóa tài khoản (status = 'SUSPENDED')&#xa;và ngắt kết nối socket" style="rounded=1;arcSize=18;fillColor=#FEE2E2;strokeColor=#DC2626;fontSize=11;fontStyle=1;" vertex="1" parent="lane_as"><mxGeometry x="120" y="515" width="210" height="60" as="geometry" /></mxCell>
+
+    <mxCell id="a_q_detail" value="SELECT * FROM posts, users&#xa;WHERE id = targetId" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="lane_adb"><mxGeometry x="35" y="185" width="210" height="50" as="geometry" /></mxCell>
+    <mxCell id="a_upd_db" value="UPDATE reports, posts, users&#xa;Commit thay đổi trạng thái" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="lane_adb"><mxGeometry x="35" y="520" width="210" height="50" as="geometry" /></mxCell>
+
+    <mxCell id="ae1" style="strokeColor=#DC2626;strokeWidth=1.5;" edge="1" parent="1" source="a_start" target="a_login"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae2" style="strokeColor=#DC2626;strokeWidth=1.5;" edge="1" parent="1" source="a_login" target="a_select"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae3" style="strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="a_select" target="a_fetch"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae4" style="strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="a_fetch" target="a_q_detail"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae5" style="strokeColor=#2563EB;strokeWidth=1.5;" edge="1" parent="1" source="a_q_detail" target="a_dec_act"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="860" y="270" /><mxPoint x="230" y="270" /></Array></mxGeometry></mxCell>
+    <mxCell id="ae6" value="Không vi phạm" style="strokeColor=#475569;strokeWidth=1.5;fontSize=10;" edge="1" parent="1" source="a_dec_act" target="a_dismiss"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae7" value="Có vi phạm" style="strokeColor=#DC2626;strokeWidth=1.5;fontSize=10;" edge="1" parent="1" source="a_dec_act" target="a_penalize"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae8" style="strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="a_dismiss" target="a_exec_dism"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae9" style="strokeColor=#DC2626;strokeWidth=1.5;" edge="1" parent="1" source="a_penalize" target="a_exec_lock"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae10" style="strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="a_exec_dism" target="a_upd_db"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae11" style="strokeColor=#DC2626;strokeWidth=1.5;" edge="1" parent="1" source="a_exec_lock" target="a_upd_db"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ae12" style="strokeColor=#059669;strokeWidth=1.5;" edge="1" parent="1" source="a_upd_db" target="a_ui_done"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="860" y="635" /></Array></mxGeometry></mxCell>
+    <mxCell id="ae13" style="strokeColor=#059669;strokeWidth=1.5;" edge="1" parent="1" source="a_ui_done" target="a_end"><mxGeometry relative="1" as="geometry" /></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

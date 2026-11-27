@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <linearGradient id="hallBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#eff6ff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+    <linearGradient id="diplomaRibbon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#ef4444" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="480" fill="url(#hallBg)" />
+
+  <!-- Dải pháo giấy chúc mừng (Confetti) -->
+  <g opacity="0.75">
+    <rect x="120" y="80" width="8" height="18" rx="2" fill="#ef4444" transform="rotate(35 120 80)" />
+    <rect x="220" y="140" width="8" height="18" rx="2" fill="#3b82f6" transform="rotate(-25 220 140)" />
+    <rect x="310" y="60" width="8" height="18" rx="2" fill="#10b981" transform="rotate(45 310 60)" />
+    <rect x="490" y="90" width="8" height="18" rx="2" fill="#f59e0b" transform="rotate(-30 490 90)" />
+    <rect x="620" y="70" width="8" height="18" rx="2" fill="#8b5cf6" transform="rotate(20 620 70)" />
+    <rect x="680" y="160" width="8" height="18" rx="2" fill="#ec4899" transform="rotate(-40 680 160)" />
+    <circle cx="160" cy="180" r="4" fill="#fbbf24" />
+    <circle cx="280" cy="110" r="5" fill="#06b6d4" />
+    <circle cx="560" cy="130" r="4" fill="#84cc16" />
+  </g>
+
+  <!-- Mũ cử nhân tốt nghiệp đại học (Graduation Cap) -->
+  <g transform="translate(300, 160)">
+    <!-- Đỉnh mũ hình thoi -->
+    <polygon points="100,0 200,45 100,90 0,45" fill="#1e293b" stroke="#0f172a" stroke-width="3" />
+    <!-- Thân mũ ôm đầu -->
+    <path d="M 40 50 L 40 85 Q 100 115 160 85 L 160 50 Z" fill="#0f172a" />
+
+    <!-- Nút mũ ở giữa -->
+    <circle cx="100" cy="45" r="7" fill="#f59e0b" />
+
+    <!-- Tua rua mũ màu vàng rực rỡ (Tassel) -->
+    <path d="M 100 45 Q 60 48 40 90" fill="none" stroke="#f59e0b" stroke-width="3.5" />
+    <!-- Đùm tua rua -->
+    <rect x="33" y="90" width="14" height="25" rx="3" fill="#d97706" />
+    <line x1="36" y1="115" x2="36" y2="135" stroke="#f59e0b" stroke-width="2" />
+    <line x1="40" y1="115" x2="40" y2="138" stroke="#f59e0b" stroke-width="2" />
+    <line x1="44" y1="115" x2="44" y2="135" stroke="#f59e0b" stroke-width="2" />
+  </g>
+
+  <!-- Bằng tốt nghiệp cuộn tròn (Diploma Scroll) -->
+  <g transform="translate(260, 330)">
+    <!-- Ống bằng giấy da trắng ngà -->
+    <rect x="40" y="20" width="200" height="45" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="2" />
+    <ellipse cx="40" cy="42" rx="12" ry="22" fill="#fef3c7" stroke="#fde68a" stroke-width="2" />
+    <ellipse cx="240" cy="42" rx="12" ry="22" fill="#fffbeb" stroke="#fde68a" stroke-width="2" />
+
+    <!-- Dải ruy băng đỏ thắt nơ -->
+    <rect x="130" y="18" width="22" height="49" fill="url(#diplomaRibbon)" />
+    <circle cx="141" cy="42" r="7" fill="#b91c1c" />
+    <!-- Hai đuôi ruy băng -->
+    <path d="M 135 45 L 120 85 L 130 80 L 138 85 Z" fill="#dc2626" />
+    <path d="M 145 45 L 160 85 L 150 80 L 142 85 Z" fill="#dc2626" />
+  </g>
+</svg>

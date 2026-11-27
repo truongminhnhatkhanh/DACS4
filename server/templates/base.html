@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HELI - Tâm sự Ẩn danh & Trợ lý AI An toàn{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pine: '#00bc7d',
+            'forest-ink': '#0f172a',
+            graphite: '#64748b',
+            paper: '#f8fafc',
+            hairline: '#e2e8f0',
+            'mint-mist': '#ecfdf5',
+            'emerald-pulse': '#10b981',
+            'signal-red': '#ef4444'
+          },
+          borderRadius: {
+            pill: '9999px',
+            card: '1rem'
+          },
+          boxShadow: {
+            subtle: '0 1px 3px 0 rgb(0 0 0 / 0.05), 0 1px 2px -1px rgb(0 0 0 / 0.05)',
+            float: '0 10px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Socket.IO Client -->
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+
+  <style>
+    /* Ẩn thanh cuộn nhưng vẫn cuộn được */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    body { background-color: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <!-- Navbar chính -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-hairline shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Logo thương hiệu -->
+      <a href="/" class="flex items-center space-x-2.5 group shrink-0 whitespace-nowrap">
+        <div class="w-9 h-9 rounded-full bg-pine/10 border border-pine/30 flex items-center justify-center text-pine font-bold text-lg group-hover:scale-105 transition-transform shrink-0">
+          🌱
+        </div>
+        <div>
+          <span class="text-lg font-bold text-forest-ink font-display tracking-tight flex items-center space-x-1">
+            <span>HELI</span>
+          </span>
+          <p class="text-[10px] text-graphite hidden 2xl:block">Tâm sự Ẩn danh & Trợ lý AI An toàn</p>
+        </div>
+      </a>
+
+      <!-- Menu Điều hướng -->
+      <nav class="flex items-center space-x-1 lg:space-x-1.5 text-xs font-medium overflow-x-auto no-scrollbar">
+        <!-- Tính năng cốt lõi (Core Thesis) -->
+        <a href="/" class="px-3 py-1.5 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'feed' %}bg-mint-mist text-pine font-semibold border border-emerald-pulse/30{% else %}text-graphite hover:text-forest-ink hover:bg-paper{% endif %}">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+          <span>Bảng tin</span>
+        </a>
+
+        <a href="/chat" class="px-3 py-1.5 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'chat' %}bg-mint-mist text-pine font-semibold border border-emerald-pulse/30{% else %}text-graphite hover:text-forest-ink hover:bg-paper{% endif %}">
+          <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
+          <span>Chat P2P</span>
+        </a>
+
+        <span class="hidden md:inline-block h-4 w-px bg-hairline mx-0.5 shrink-0" aria-hidden="true"></span>
+
+        <!-- Nhóm tiện ích hỗ trợ tinh thần (Wellness) -->
+        <div class="flex items-center space-x-0.5 bg-paper/80 border border-hairline/80 rounded-pill px-1 py-0.5 shrink-0">
+          <span class="hidden xl:inline text-[10px] text-graphite/80 font-medium pl-2 pr-1 whitespace-nowrap">Hỗ trợ:</span>
+          <a href="/mood" class="px-2.5 py-1 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'mood' %}bg-white text-pine font-semibold border border-emerald-pulse/30 shadow-2xs{% else %}text-graphite hover:text-forest-ink hover:bg-white/70{% endif %}">
+            <i data-lucide="smile" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
+            <span>Cảm xúc</span>
+          </a>
+
+          <a href="/relax" class="px-2.5 py-1 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'relax' %}bg-white text-pine font-semibold border border-emerald-pulse/30 shadow-2xs{% else %}text-graphite hover:text-forest-ink hover:bg-white/70{% endif %}">
+            <i data-lucide="headphones" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
+            <span>Thư giãn</span>
+          </a>
+
+          <a href="/saved" class="px-2.5 py-1 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'saved' %}bg-white text-pine font-semibold border border-emerald-pulse/30 shadow-2xs{% else %}text-graphite hover:text-forest-ink hover:bg-white/70{% endif %}">
+            <i data-lucide="bookmark" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>
+            <span>Đã lưu</span>
+          </a>
+        </div>
+
+        <!-- Nút Quản trị: Mặc định ẩn, chỉ hiển thị khi tài khoản có quyền admin -->
+        <a href="/admin" id="nav-admin-link" class="hidden px-3 py-1.5 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'admin' %}bg-purple-50 text-purple-700 font-semibold border border-purple-200{% else %}text-graphite hover:text-purple-700 hover:bg-purple-50/50{% endif %}">
+          <i data-lucide="shield" class="w-4 h-4 shrink-0"></i>
+          <span>Quản trị</span>
+        </a>
+      </nav>
+
+      <!-- Khu vực Tài khoản / Đăng nhập -->
+      <div id="nav-user-container" class="flex items-center space-x-2 shrink-0 whitespace-nowrap">
+        <div id="user-loading" class="text-xs text-graphite animate-pulse">Đang kết nối...</div>
+        
+        <!-- Khung khi ĐÃ đăng nhập -->
+        <div id="user-logged-in" class="hidden flex items-center space-x-2">
+          <!-- Chuông thông báo (Notification Bell) -->
+          <div class="relative" id="notif-bell-container">
+            <button id="notif-bell-btn" onclick="toggleNotificationDropdown(event)" class="relative p-2 rounded-full hover:bg-paper text-graphite hover:text-pine border border-transparent hover:border-hairline transition-colors cursor-pointer" title="Thông báo hệ thống & AI">
+              <i data-lucide="bell" class="w-4 h-4"></i>
+              <span id="notif-badge" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-signal-red text-white text-[9px] font-bold flex items-center justify-center shadow-xs hidden">0</span>
+            </button>
+
+            <!-- Dropdown Menu Thông báo -->
+            <div id="notif-dropdown" class="hidden absolute right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2 w-80 sm:w-96 bg-white border border-hairline rounded-2xl shadow-float z-50 overflow-hidden text-left">
+              <!-- Header -->
+              <div class="px-4 py-3 border-b border-hairline bg-paper/50 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <span class="text-sm font-bold text-forest-ink flex items-center space-x-1.5">
+                    <span>🔔</span>
+                    <span>Thông báo</span>
+                  </span>
+                  <span id="notif-header-count" class="text-[10px] font-semibold px-2 py-0.5 rounded-pill bg-mint-mist text-pine border border-emerald-pulse/30 hidden">0 mới</span>
+                </div>
+                <button onclick="markAllNotificationsRead()" class="text-[11px] text-pine hover:underline font-medium cursor-pointer flex items-center space-x-1" title="Đánh dấu tất cả là đã đọc">
+                  <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                  <span>Đọc tất cả</span>
+                </button>
+              </div>
+
+              <!-- Danh sách thông báo -->
+              <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-hairline">
+                <!-- Sẽ render động các thông báo AI duyệt bài, an ủi, tương tác -->
+              </div>
+
+              <!-- Trạng thái trống -->
+              <div id="notif-empty" class="hidden text-center py-8 px-4 text-xs text-graphite">
+                <div class="text-2xl mb-2">🌿</div>
+                <p class="font-medium text-forest-ink">Bạn chưa có thông báo mới nào</p>
+                <p class="text-[11px] text-gray-500 mt-0.5">Heli AI sẽ gửi thông báo khi bài viết được duyệt tự động hoặc có lời an ủi.</p>
+              </div>
+
+              <!-- Footer -->
+              <div class="px-4 py-2.5 bg-paper/30 border-t border-hairline text-center">
+                <a href="/saved?tab=my-posts" class="text-xs text-pine font-medium hover:underline flex items-center justify-center space-x-1">
+                  <span>Xem bài viết của tôi & trạng thái AI</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div onclick="openProfileModal()" class="flex items-center space-x-2 bg-paper hover:bg-mint-mist/50 cursor-pointer border border-hairline px-3 py-1.5 rounded-pill transition-colors select-none" title="Nhấn để đổi Avatar & Cập nhật Hồ sơ">
+            <div id="nav-avatar" class="w-6 h-6 rounded-full overflow-hidden bg-white border border-hairline flex items-center justify-center text-xs font-bold text-pine shrink-0">
+              🍃
+            </div>
+            <span id="nav-username" class="text-xs font-semibold text-forest-ink max-w-[110px] truncate">Ẩn danh</span>
+            <span id="nav-role-badge" class="text-[9px] px-1.5 py-0.2 rounded-pill font-mono bg-mint-mist text-pine border border-emerald-pulse/30">USER</span>
+          </div>
+
+          <button onclick="openProfileModal()" class="p-2 rounded-full hover:bg-paper text-graphite hover:text-forest-ink border border-transparent hover:border-hairline transition-colors cursor-pointer" title="Hồ sơ cá nhân & Đổi Avatar">
+            <i data-lucide="user" class="w-4 h-4"></i>
+          </button>
+          
+          <button onclick="handleLogout()" class="p-2 rounded-full hover:bg-red-50 text-graphite hover:text-signal-red border border-transparent hover:border-red-100 transition-colors cursor-pointer" title="Đăng xuất">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Khung khi CHƯA đăng nhập -->
+        <div id="user-anonymous" class="hidden flex items-center space-x-2">
+          <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-pill bg-white hover:bg-paper text-xs font-medium text-forest-ink border border-hairline transition-colors shadow-subtle cursor-pointer">
+            Đăng nhập
+          </button>
+          <button onclick="createAnonymousSession(true)" class="px-3.5 py-1.5 rounded-pill bg-pine hover:bg-emerald-600 text-xs font-medium text-white transition-colors shadow-subtle cursor-pointer flex items-center space-x-1">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Tạo phiên ẩn danh</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung trang -->
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-hairline py-6 text-center text-xs text-graphite">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>HELI - Hệ thống Chia sẻ Tâm sự Ẩn danh Hybrid P2P & Trợ lý AI An toàn (VKU DACS4)</p>
+      <div class="flex items-center space-x-4">
+        <a href="/api/health" target="_blank" class="hover:text-pine flex items-center space-x-1">
+          <i data-lucide="activity" class="w-3.5 h-3.5 text-pine"></i>
+          <span>Health API</span>
+        </a>
+        <a href="/docs" target="_blank" class="hover:text-pine flex items-center space-x-1">
+          <i data-lucide="file-code" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span>Swagger Docs</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS DÙNG CHUNG ================= -->
+
+  <!-- 1. Modal Xác thực (Login / Register / Recover) -->
+  <div id="modal-auth" class="fixed inset-0 z-50 bg-forest-ink/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white border border-hairline rounded-card max-w-md w-full p-6 shadow-float relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-1.5 rounded-full hover:bg-paper text-graphite hover:text-forest-ink cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Tabs Chuyển đổi Mode -->
+      <div class="flex border-b border-hairline mb-5">
+        <button id="tab-btn-login" onclick="switchAuthTab('login')" class="pb-2.5 px-4 text-xs font-semibold border-b-2 border-pine text-pine">Đăng nhập</button>
+        <button id="tab-btn-register" onclick="switchAuthTab('register')" class="pb-2.5 px-4 text-xs font-medium border-b-2 border-transparent text-graphite hover:text-forest-ink">Đăng ký</button>
+        <button id="tab-btn-recover" onclick="switchAuthTab('recover')" class="pb-2.5 px-4 text-xs font-medium border-b-2 border-transparent text-graphite hover:text-forest-ink">Khôi phục O(1)</button>
+      </div>
+
+      <!-- Form Đăng nhập -->
+      <form id="form-login" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-forest-ink mb-1">Tên đăng nhập</label>
+          <input type="text" id="login-username" required class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper" placeholder="username hoặc admin">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-forest-ink mb-1">Mật khẩu</label>
+          <input type="password" id="login-password" required class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper" placeholder="••••••••">
+        </div>
+        <div id="login-error" class="text-xs text-signal-red hidden"></div>
+        <button type="submit" class="w-full py-2.5 rounded-pill bg-pine hover:bg-emerald-600 text-white text-xs font-medium transition-colors shadow-subtle cursor-pointer">
+          Đăng nhập ngay
+        </button>
+      </form>
+
+      <!-- Form Đăng ký -->
+      <form id="form-register" onsubmit="handleRegisterSubmit(event)" class="space-y-3 hidden">
+        <div>
+          <label class="block text-xs font-medium text-forest-ink mb-1">Tên đăng nhập (3-30 ký tự)</label>
+          <input type="text" id="reg-username" required class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper" placeholder="vd: ban_mai_2026">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-forest-ink mb-1">Bút danh ẩn danh (tùy chọn)</label>
+          <input type="text" id="reg-anon-name" class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper" placeholder="vd: Nắng Ấm Sau Mưa">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-forest-ink mb-1">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <input type="password" id="reg-password" required minlength="6" class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper" placeholder="••••••••">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-forest-ink mb-1">Email khôi phục dự phòng (tùy chọn)</label>
+          <input type="email" id="reg-email" class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper" placeholder="user@gmail.com">
+        </div>
+        <div id="reg-error" class="text-xs text-signal-red hidden"></div>
+        <button type="submit" class="w-full py-2.5 rounded-pill bg-pine hover:bg-emerald-600 text-white text-xs font-medium transition-colors shadow-subtle cursor-pointer">
+          Tạo tài khoản mới
+        </button>
+      </form>
+
+      <!-- Form Khôi phục O(1) -->
+      <form id="form-recover" onsubmit="handleRecoverSubmit(event)" class="space-y-4 hidden">
+        <p class="text-xs text-graphite">Khôi phục tài khoản hoàn toàn ẩn danh không cần Email hay Số điện thoại qua Mã bí mật HMAC-SHA256.</p>
+        <div>
+          <label class="block text-xs font-medium text-forest-ink mb-1">Mã khôi phục bí mật (16 ký tự)</label>
+          <input type="text" id="rec-code" class="w-full px-3.5 py-2 text-xs font-mono border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper uppercase" placeholder="XXXX-XXXX-XXXX-XXXX">
+        </div>
+        <div class="text-center text-[11px] text-graphite">- HOẶC -</div>
+        <div>
+          <label class="block text-xs font-medium text-forest-ink mb-1">Email khôi phục đã liên kết</label>
+          <input type="email" id="rec-email" class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper" placeholder="email@domain.com">
+        </div>
+        <div id="rec-error" class="text-xs text-signal-red hidden"></div>
+        <button type="submit" class="w-full py-2.5 rounded-pill bg-forest-ink hover:bg-slate-800 text-white text-xs font-medium transition-colors shadow-subtle cursor-pointer">
+          Khôi phục tài khoản
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Modal Hiển thị Mã Khôi phục Bí mật (Chỉ hiển thị 1 lần duy nhất) -->
+  <div id="modal-recovery-code" class="fixed inset-0 z-50 bg-forest-ink/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white border border-hairline rounded-card max-w-md w-full p-6 shadow-float text-center">
+      <div class="w-12 h-12 rounded-full bg-mint-mist text-pine border border-emerald-pulse/30 mx-auto flex items-center justify-center text-xl mb-3">
+        🔐
+      </div>
+      <h3 class="text-base font-bold text-forest-ink font-display">Mã Khôi Phục Bí Mật O(1)</h3>
+      <p class="text-xs text-graphite mt-1 mb-4">
+        Hệ thống không thu thập số điện thoại hay email để bảo đảm quyền riêng tư 100%. Hãy lưu lại mã bí mật này để khôi phục bài viết và phiên làm việc khi đổi máy!
+      </p>
+
+      <div class="p-3.5 bg-paper border border-hairline rounded-xl font-mono text-sm font-bold text-pine tracking-wider select-all mb-4" id="display-recovery-code">
+        XXXX-XXXX-XXXX-XXXX
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <button onclick="copyRecoveryCode()" class="flex-1 py-2.5 rounded-pill bg-white hover:bg-paper border border-hairline text-xs font-semibold text-forest-ink transition-colors cursor-pointer flex items-center justify-center space-x-1.5">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span id="copy-text">Sao chép mã</span>
+        </button>
+        <button onclick="closeRecoveryModal()" class="flex-1 py-2.5 rounded-pill bg-pine hover:bg-emerald-600 text-white text-xs font-semibold transition-colors cursor-pointer">
+          Tôi đã lưu mã an toàn
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- 3. Modal Hồ sơ & Đổi Avatar (Lưu vào CSDL) -->
+  <div id="modal-profile" class="fixed inset-0 z-50 bg-forest-ink/40 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white border border-hairline rounded-card max-w-lg w-full p-6 shadow-float relative my-8 max-h-[92vh] flex flex-col">
+      <!-- Close button -->
+      <button onclick="closeProfileModal()" class="absolute top-4 right-4 p-1.5 rounded-full hover:bg-paper text-graphite hover:text-forest-ink cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Header -->
+      <div class="flex items-center space-x-3 mb-4 pb-3 border-b border-hairline">
+        <div class="w-10 h-10 rounded-full bg-mint-mist text-pine flex items-center justify-center text-lg shrink-0">
+          ✨
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-forest-ink font-display">Hồ sơ cá nhân & Đổi Avatar</h3>
+          <p class="text-[11px] text-graphite">Tùy chỉnh ảnh đại diện và thông tin cá nhân</p>
+        </div>
+      </div>
+
+      <div class="overflow-y-auto flex-1 pr-1 space-y-4">
+        <!-- Khu vực Avatar lớn & Xem trước -->
+        <div class="p-4 bg-paper/60 rounded-2xl border border-hairline flex flex-col sm:flex-row items-center gap-4">
+          <div class="relative group shrink-0">
+            <div id="profile-preview-avatar" class="w-20 h-20 rounded-full overflow-hidden bg-white border-2 border-pine shadow-sm flex items-center justify-center text-2xl font-bold text-pine">
+              🍃
+            </div>
+            <button type="button" onclick="document.getElementById('profile-file-input').click()" class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-pine hover:bg-emerald-600 text-white flex items-center justify-center shadow-md cursor-pointer transition-transform hover:scale-110" title="Tải ảnh mới từ máy tính / điện thoại">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+            </button>
+            <input type="file" id="profile-file-input" accept="image/png, image/jpeg, image/jpg, image/webp, image/gif, image/svg+xml" class="hidden" onchange="handleProfileAvatarFile(event)">
+          </div>
+
+          <div class="flex-1 text-center sm:text-left">
+            <div class="flex items-center justify-center sm:justify-start gap-2 mb-1">
+              <span id="profile-display-username" class="text-sm font-bold text-forest-ink">Ẩn danh</span>
+              <span id="profile-display-role" class="text-[10px] px-2 py-0.5 rounded-full bg-pine/10 text-pine font-mono font-bold">USER</span>
+            </div>
+            <p class="text-[11px] text-graphite mb-2">Chọn 1 trong 18 linh vật đáng yêu bên dưới hoặc tự tải ảnh từ máy tính/điện thoại.</p>
+            <button type="button" onclick="document.getElementById('profile-file-input').click()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-pill bg-white hover:bg-paper border border-hairline text-xs font-medium text-forest-ink transition-colors cursor-pointer shadow-xs">
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-pine"></i>
+              <span>Tải ảnh từ máy tính / điện thoại</span>
+            </button>
+            <span id="profile-upload-status" class="text-[11px] text-pine block mt-1 hidden"></span>
+          </div>
+        </div>
+
+        <!-- Bộ sưu tập 18 Avatar SVGs -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold text-forest-ink flex items-center space-x-1">
+              <i data-lucide="smile" class="w-3.5 h-3.5 text-pine"></i>
+              <span>Bộ sưu tập linh vật ẩn danh (18 mẫu có sẵn):</span>
+            </label>
+            <span class="text-[10px] text-graphite">Nhấp để chọn ảnh</span>
+          </div>
+          <div id="profile-avatar-grid" class="grid grid-cols-6 gap-2 p-2.5 bg-paper/40 rounded-xl border border-hairline max-h-44 overflow-y-auto">
+            <!-- Render động bằng JavaScript -->
+          </div>
+        </div>
+
+        <!-- Thông tin hồ sơ -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-forest-ink mb-1">Bút danh hiển thị ẩn danh (2 - 50 ký tự)</label>
+            <input type="text" id="profile-input-anon-name" maxlength="50" class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper" placeholder="vd: Nắng Ấm, Mây Trôi, Ban Mai...">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-forest-ink mb-1 flex items-center justify-between">
+              <span>Email liên hệ / khôi phục (Tùy chọn)</span>
+              <span class="text-[10px] text-graphite font-normal">Dùng để khôi phục tài khoản</span>
+            </label>
+            <input type="email" id="profile-input-email" maxlength="100" class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper" placeholder="vd: banmai@gmail.com">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-forest-ink mb-1">Giới thiệu ngắn / Châm ngôn sống (Bio)</label>
+            <textarea id="profile-input-bio" rows="2" maxlength="300" class="w-full px-3.5 py-2 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper resize-none" placeholder="Viết đôi dòng chia sẻ về tâm trạng hoặc phương châm của bạn..."></textarea>
+          </div>
+        </div>
+
+        <!-- Thông báo kết quả -->
+        <div id="profile-save-msg" class="p-2.5 rounded-xl text-xs font-medium hidden"></div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="pt-4 mt-2 border-t border-hairline flex items-center justify-end space-x-2 shrink-0">
+        <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-pill bg-paper hover:bg-gray-200 text-xs font-medium text-graphite transition-colors cursor-pointer">
+          Đóng
+        </button>
+        <button type="button" id="profile-save-btn" onclick="saveProfileChanges()" class="px-5 py-2 rounded-pill bg-pine hover:bg-emerald-600 text-xs font-semibold text-white transition-colors shadow-subtle cursor-pointer flex items-center space-x-1.5">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span>Lưu</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client State Management Script -->
+  <script>
+    var currentUser = null;
+    var currentToken = localStorage.getItem('heli_token') || '';
+    window.currentUser = currentUser;
+    window.currentToken = currentToken;
+    window.heliSocket = null;
+
+    if (typeof window.escapeHtml !== 'function') {
+      window.escapeHtml = function(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      };
+    }
+
+    function initHeliSocket(forceReconnect = false) {
+      if (typeof io !== 'function') return null;
+
+      if (window.heliSocket) {
+        if (!forceReconnect) {
+          return window.heliSocket;
+        }
+        try { window.heliSocket.disconnect(); } catch (e) {}
+        window.heliSocket = null;
+      }
+
+      const token = currentToken || localStorage.getItem('heli_token') || '';
+      const s = io({
+        auth: { token },
+        withCredentials: true,
+        transports: ['websocket', 'polling']
+      });
+
+      s.on('account-suspended', (data) => {
+        localStorage.removeItem('heli_token');
+        sessionStorage.clear();
+        currentToken = '';
+        currentUser = null;
+        document.cookie = "session_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+        try { s.disconnect(); } catch (e) {}
+        window.heliSocket = null;
+        alert((data && data.reason) || 'Tài khoản của bạn đã bị tạm khóa do vi phạm quy định.');
+        if (window.location.pathname.startsWith('/admin')) {
+          window.location.href = '/feed';
+        } else {
+          window.location.reload();
+        }
+      });
+
+      window.heliSocket = s;
+      return s;
+    }
+    window.initHeliSocket = initHeliSocket;
+
+    // Khởi tạo trạng thái phiên khi tải trang
+    async function initSession() {
+      try {
+        const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+        const res = await fetch('/api/auth/me', { headers, credentials: 'include' });
+        if (res.ok) {
+          const data = await res.json();
+          currentUser = data.user;
+          renderUserNav();
+        } else {
+          // Chưa đăng nhập -> Dừng ở trạng thái khách chưa đăng nhập, KHÔNG tự động đăng nhập ẩn danh
+          currentUser = null;
+          currentToken = '';
+          localStorage.removeItem('heli_token');
+          renderUserNav();
+        }
+      } catch (err) {
+        console.warn('Lỗi kiểm tra phiên:', err);
+        currentUser = null;
+        renderUserNav();
+      }
+    }
+
+    async function createAnonymousSession(showModal = false) {
+      try {
+        const res = await fetch('/api/auth/anonymous-session', { method: 'POST', credentials: 'include' });
+        const data = await res.json();
+        if (res.ok) {
+          currentUser = {
+            userId: data.userId,
+            username: null,
+            anonymousName: data.anonymousName,
+            role: 'user',
+            isGuest: true
+          };
+          if (data.token) {
+            currentToken = data.token;
+            localStorage.setItem('heli_token', data.token);
+          }
+          renderUserNav();
+
+          if (showModal && data.recoveryCode) {
+            showRecoveryModal(data.recoveryCode);
+          }
+        }
+      } catch (e) {
+        console.error('Lỗi tạo phiên ẩn danh:', e);
+      }
+    }
+
+    function renderUserNav() {
+      document.getElementById('user-loading').classList.add('hidden');
+      const adminNav = document.getElementById('nav-admin-link');
+
+      if (currentUser) {
+        document.getElementById('user-logged-in').classList.remove('hidden');
+        document.getElementById('user-anonymous').classList.add('hidden');
+        document.getElementById('nav-username').innerText = currentUser.anonymousName || currentUser.username || 'Ẩn danh';
+        document.getElementById('nav-role-badge').innerText = (currentUser.role || 'user').toUpperCase();
+        
+        const avtEl = document.getElementById('nav-avatar');
+        if (currentUser.avatarUrl && (currentUser.avatarUrl.startsWith('/') || currentUser.avatarUrl.startsWith('http'))) {
+          avtEl.innerHTML = `<img src="${currentUser.avatarUrl}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/images/avatars/avatar_fox.svg';" />`;
+        } else if (currentUser.avatarUrl) {
+          avtEl.innerText = currentUser.avatarUrl;
+        } else {
+          avtEl.innerText = (currentUser.anonymousName || 'US').slice(-2);
+        }
+
+        // Chỉ hiển thị tab Quản trị cho tài khoản Admin
+        if (adminNav) {
+          if (currentUser.role === 'admin') {
+            adminNav.classList.remove('hidden');
+          } else {
+            adminNav.classList.add('hidden');
+          }
+        }
+
+        // Tự động tải thông báo & khởi tạo kết nối Socket toàn cục (Active Socket Lockout <500ms)
+        loadNotifications();
+        initHeliSocket();
+      } else {
+        document.getElementById('user-logged-in').classList.add('hidden');
+        document.getElementById('user-anonymous').classList.remove('hidden');
+        if (adminNav) adminNav.classList.add('hidden');
+        if (window.heliSocket) {
+          try { window.heliSocket.disconnect(); } catch (e) {}
+          window.heliSocket = null;
+        }
+      }
+
+      if (typeof onSessionLoaded === 'function') {
+        onSessionLoaded(currentUser);
+      }
+    }
+
+    function openAuthModal(mode = 'login') {
+      document.getElementById('modal-auth').classList.remove('hidden');
+      switchAuthTab(mode);
+    }
+
+    function closeAuthModal() {
+      document.getElementById('modal-auth').classList.add('hidden');
+    }
+
+    function switchAuthTab(tab) {
+      ['login', 'register', 'recover'].forEach(t => {
+        document.getElementById(`form-${t}`).classList.add('hidden');
+        document.getElementById(`tab-btn-${t}`).className = 'pb-2.5 px-4 text-xs font-medium border-b-2 border-transparent text-graphite hover:text-forest-ink';
+      });
+      document.getElementById(`form-${tab}`).classList.remove('hidden');
+      document.getElementById(`tab-btn-${tab}`).className = 'pb-2.5 px-4 text-xs font-semibold border-b-2 border-pine text-pine';
+    }
+
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('login-username').value;
+      const password = document.getElementById('login-password').value;
+      const errEl = document.getElementById('login-error');
+      errEl.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          currentToken = data.token;
+          localStorage.setItem('heli_token', data.token);
+          currentUser = data;
+          closeAuthModal();
+          renderUserNav();
+          window.location.reload();
+        } else {
+          errEl.innerText = data.error || 'Đăng nhập không thành công.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.innerText = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const username = document.getElementById('reg-username').value;
+      const anonymousName = document.getElementById('reg-anon-name').value;
+      const password = document.getElementById('reg-password').value;
+      const recoveryEmail = document.getElementById('reg-email').value;
+      const errEl = document.getElementById('reg-error');
+      errEl.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ username, anonymousName, password, recoveryEmail })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          currentToken = data.token;
+          localStorage.setItem('heli_token', data.token);
+          currentUser = data;
+          closeAuthModal();
+          renderUserNav();
+          if (data.recoveryCode) {
+            showRecoveryModal(data.recoveryCode);
+          }
+        } else {
+          errEl.innerText = data.error || 'Đăng ký thất bại.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.innerText = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleRecoverSubmit(e) {
+      e.preventDefault();
+      const recoveryCode = document.getElementById('rec-code').value;
+      const email = document.getElementById('rec-email').value;
+      const errEl = document.getElementById('rec-error');
+      errEl.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/auth/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ recoveryCode, email })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          currentToken = data.token;
+          localStorage.setItem('heli_token', data.token);
+          currentUser = data;
+          closeAuthModal();
+          renderUserNav();
+          alert('Khôi phục tài khoản thành công!');
+          window.location.reload();
+        } else {
+          errEl.innerText = data.error || 'Không thể khôi phục tài khoản.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.innerText = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function showRecoveryModal(code) {
+      document.getElementById('display-recovery-code').innerText = code;
+      document.getElementById('modal-recovery-code').classList.remove('hidden');
+    }
+
+    function closeRecoveryModal() {
+      document.getElementById('modal-recovery-code').classList.add('hidden');
+    }
+
+    function copyRecoveryCode() {
+      const code = document.getElementById('display-recovery-code').innerText;
+      navigator.clipboard.writeText(code);
+      document.getElementById('copy-text').innerText = 'Đã sao chép!';
+      setTimeout(() => { document.getElementById('copy-text').innerText = 'Sao chép mã'; }, 2000);
+    }
+
+    async function handleLogout() {
+      if (!confirm('Bạn có chắc chắn muốn đăng xuất không?')) return;
+      try {
+        const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+        await fetch('/api/auth/logout', { method: 'POST', headers, credentials: 'include' });
+      } catch (e) {
+        console.warn('Lỗi gọi API đăng xuất:', e);
+      }
+
+      // Xóa triệt để token và thông tin lưu trữ
+      localStorage.removeItem('heli_token');
+      sessionStorage.clear();
+      currentToken = '';
+      currentUser = null;
+
+      // Xóa cookie phía client
+      document.cookie = "session_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+
+      // Cập nhật lại giao diện ngay lập tức
+      renderUserNav();
+
+      // Nếu đang ở trang Quản trị, điều hướng về Bảng tin
+      if (window.location.pathname.startsWith('/admin')) {
+        window.location.href = '/feed';
+      } else {
+        window.location.reload();
+      }
+    }
+
+
+    // ================= QUẢN LÝ AVATAR & HỒ SƠ NGƯỜI DÙNG (LƯU CSDL) =================
+    let selectedAvatarUrl = '';
+    const PRESET_AVATARS_LIST = [
+      { id: 'bear', name: 'Gấu Nâu', url: '/images/avatars/avatar_bear.svg' },
+      { id: 'corgi', name: 'Cún Corgi', url: '/images/avatars/avatar_corgi.svg' },
+      { id: 'cat', name: 'Mèo Con', url: '/images/avatars/avatar_cat.svg' },
+      { id: 'panda', name: 'Gấu Trúc', url: '/images/avatars/avatar_panda.svg' },
+      { id: 'fox', name: 'Cáo Nhỏ', url: '/images/avatars/avatar_fox.svg' },
+      { id: 'whale', name: 'Cá Voi Xanh', url: '/images/avatars/avatar_whale.svg' },
+      { id: 'dino', name: 'Khủng Long', url: '/images/avatars/avatar_dino.svg' },
+      { id: 'duck', name: 'Vịt Vàng', url: '/images/avatars/avatar_duck.svg' },
+      { id: 'hamster', name: 'Chuột Hamster', url: '/images/avatars/avatar_hamster.svg' },
+      { id: 'penguin', name: 'Cánh Cụt', url: '/images/avatars/avatar_penguin.svg' },
+      { id: 'rabbit', name: 'Thỏ Trắng', url: '/images/avatars/avatar_rabbit.svg' },
+      { id: 'bird', name: 'Chim Xanh', url: '/images/avatars/avatar_bird.svg' },
+      { id: 'plant', name: 'Mầm Cây', url: '/images/avatars/avatar_plant.svg' },
+      { id: 'coffee', name: 'Tách Cà Phê', url: '/images/avatars/avatar_coffee.svg' },
+      { id: 'cloud', name: 'Mây Trắng', url: '/images/avatars/avatar_cloud.svg' },
+      { id: 'sun', name: 'Mặt Trời', url: '/images/avatars/avatar_sun.svg' },
+      { id: 'moon', name: 'Ánh Trăng', url: '/images/avatars/avatar_moon.svg' },
+      { id: 'star', name: 'Ngôi Sao', url: '/images/avatars/avatar_star.svg' },
+    ];
+
+    function renderAvatarGrid() {
+      const grid = document.getElementById('profile-avatar-grid');
+      if (!grid) return;
+      grid.innerHTML = PRESET_AVATARS_LIST.map(avt => {
+        const isSelected = selectedAvatarUrl === avt.url;
+        return `
+          <button type="button" onclick="selectAvatar('${avt.url}')" title="${avt.name}" class="group relative flex flex-col items-center justify-center p-1.5 rounded-xl border transition-all cursor-pointer ${isSelected ? 'border-pine bg-mint-mist/70 ring-2 ring-pine/50 scale-105' : 'border-hairline bg-white hover:border-pine/40 hover:bg-paper'}">
+            <img src="${avt.url}" alt="${avt.name}" class="w-8 h-8 object-contain rounded-full" />
+            <span class="text-[9px] text-graphite truncate max-w-[48px] mt-0.5 group-hover:text-forest-ink">${avt.name}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectAvatar(url) {
+      selectedAvatarUrl = url;
+      updateProfileAvatarPreview(url);
+      renderAvatarGrid();
+    }
+
+    function updateProfileAvatarPreview(url) {
+      const preview = document.getElementById('profile-preview-avatar');
+      if (!preview) return;
+      if (url && (url.startsWith('/') || url.startsWith('http'))) {
+        preview.innerHTML = `<img src="${url}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/images/avatars/avatar_fox.svg';" />`;
+      } else if (url) {
+        preview.innerText = url;
+      } else {
+        const name = currentUser ? (currentUser.anonymousName || currentUser.username || 'US') : 'US';
+        preview.innerText = name.slice(-2);
+      }
+    }
+
+    async function openProfileModal() {
+      if (!currentUser) {
+        openAuthModal('login');
+        return;
+      }
+
+      // Nạp dữ liệu hiện tại của user
+      selectedAvatarUrl = currentUser.avatarUrl || '/images/avatars/avatar_fox.svg';
+      document.getElementById('profile-display-username').innerText = currentUser.anonymousName || currentUser.username || 'Người dùng';
+      document.getElementById('profile-display-role').innerText = (currentUser.role || 'USER').toUpperCase();
+      document.getElementById('profile-input-anon-name').value = currentUser.anonymousName || '';
+      document.getElementById('profile-input-email').value = currentUser.recoveryEmail || currentUser.recovery_email || '';
+      document.getElementById('profile-input-bio').value = currentUser.bio || '';
+      
+      const statusEl = document.getElementById('profile-upload-status');
+      if (statusEl) { statusEl.classList.add('hidden'); statusEl.innerText = ''; }
+      const msgEl = document.getElementById('profile-save-msg');
+      if (msgEl) { msgEl.classList.add('hidden'); }
+
+      updateProfileAvatarPreview(selectedAvatarUrl);
+      renderAvatarGrid();
+      document.getElementById('modal-profile').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeProfileModal() {
+      document.getElementById('modal-profile').classList.add('hidden');
+    }
+
+    async function handleProfileAvatarFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById('profile-upload-status');
+      statusEl.innerText = 'Đang tải ảnh lên...';
+      statusEl.classList.remove('hidden', 'text-signal-red');
+      statusEl.classList.add('text-pine');
+
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+        const res = await fetch('/api/users/upload-avatar', {
+          method: 'POST',
+          headers,
+          credentials: 'include',
+          body: formData
+        });
+        const data = await res.json();
+        if (res.ok && data.avatarUrl) {
+          selectedAvatarUrl = data.avatarUrl;
+          updateProfileAvatarPreview(selectedAvatarUrl);
+          renderAvatarGrid();
+          statusEl.innerText = '✓ Đã tải ảnh lên thành công. Nhấn "Lưu" để hoàn tất!';
+        } else {
+          statusEl.innerText = data.detail || data.error || 'Lỗi tải ảnh.';
+          statusEl.classList.remove('text-pine');
+          statusEl.classList.add('text-signal-red');
+        }
+      } catch (err) {
+        statusEl.innerText = 'Lỗi kết nối khi tải ảnh: ' + err.message;
+        statusEl.classList.remove('text-pine');
+        statusEl.classList.add('text-signal-red');
+      }
+    }
+
+    async function saveProfileChanges() {
+      const btn = document.getElementById('profile-save-btn');
+      const msgEl = document.getElementById('profile-save-msg');
+      msgEl.classList.add('hidden');
+
+      const anonymousName = document.getElementById('profile-input-anon-name').value.trim();
+      const email = document.getElementById('profile-input-email').value.trim();
+      const bio = document.getElementById('profile-input-bio').value.trim();
+      const avatarUrl = selectedAvatarUrl;
+
+      if (anonymousName && (anonymousName.length < 2 || anonymousName.length > 50)) {
+        msgEl.innerText = 'Bút danh phải có độ dài từ 2 đến 50 ký tự.';
+        msgEl.className = 'p-2.5 rounded-xl text-xs font-medium bg-red-50 text-signal-red border border-red-200 block';
+        return;
+      }
+
+      if (email && (!email.includes('@') || !email.includes('.'))) {
+        msgEl.innerText = 'Email không hợp lệ. Vui lòng nhập đúng định dạng (vd: name@example.com).';
+        msgEl.className = 'p-2.5 rounded-xl text-xs font-medium bg-red-50 text-signal-red border border-red-200 block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = `<span class="inline-block animate-spin mr-1">⏳</span> Đang lưu...`;
+
+      try {
+        const headers = {
+          'Content-Type': 'application/json',
+          ...(currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {})
+        };
+
+        const res = await fetch('/api/users/profile', {
+          method: 'PUT',
+          headers,
+          credentials: 'include',
+          body: JSON.stringify({
+            anonymousName: anonymousName || undefined,
+            avatarUrl: avatarUrl || undefined,
+            bio: bio,
+            recoveryEmail: email !== undefined ? email : undefined
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok) {
+          // Cập nhật currentUser trên bộ nhớ
+          if (data.user) {
+            currentUser = { ...currentUser, ...data.user };
+          } else {
+            if (anonymousName) currentUser.anonymousName = anonymousName;
+            if (avatarUrl) currentUser.avatarUrl = avatarUrl;
+            currentUser.bio = bio;
+            currentUser.recoveryEmail = email;
+          }
+
+          // Cập nhật lại navbar ngay lập tức
+          renderUserNav();
+
+          msgEl.innerText = '✓ Đã cập nhật thông tin thành công!';
+          msgEl.className = 'p-2.5 rounded-xl text-xs font-medium bg-emerald-50 text-pine border border-emerald-200 block';
+
+          setTimeout(() => {
+            closeProfileModal();
+          }, 1200);
+        } else {
+          msgEl.innerText = data.detail || data.error || 'Không thể lưu hồ sơ.';
+          msgEl.className = 'p-2.5 rounded-xl text-xs font-medium bg-red-50 text-signal-red border border-red-200 block';
+        }
+      } catch (err) {
+        msgEl.innerText = 'Lỗi kết nối máy chủ: ' + err.message;
+        msgEl.className = 'p-2.5 rounded-xl text-xs font-medium bg-red-50 text-signal-red border border-red-200 block';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Lưu</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // ================= QUẢN LÝ THÔNG BÁO (NOTIFICATION BELL) =================
+    async function loadNotifications() {
+      if (!currentUser) return;
+      try {
+        const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+        const res = await fetch('/api/notifications/', { headers, credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        renderNotifications(data.notifications || [], data.unreadCount || 0);
+      } catch (e) {
+        console.warn('Lỗi tải thông báo:', e);
+      }
+    }
+
+    function renderNotifications(notifs, unreadCount) {
+      const badge = document.getElementById('notif-badge');
+      const headerCount = document.getElementById('notif-header-count');
+      const list = document.getElementById('notif-list');
+      const empty = document.getElementById('notif-empty');
+
+      if (!badge || !list) return;
+
+      if (unreadCount > 0) {
+        badge.innerText = unreadCount > 99 ? '99+' : unreadCount;
+        badge.classList.remove('hidden');
+        if (headerCount) {
+          headerCount.innerText = `${unreadCount} mới`;
+          headerCount.classList.remove('hidden');
+        }
+      } else {
+        badge.classList.add('hidden');
+        if (headerCount) headerCount.classList.add('hidden');
+      }
+
+      if (!notifs || notifs.length === 0) {
+        list.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+
+      if (empty) empty.classList.add('hidden');
+      list.innerHTML = notifs.map(n => {
+        const isUnread = !n.is_read && !n.isRead;
+        const notifType = String(n.type || '').toUpperCase();
+        let icon = '🔔';
+        if (notifType === 'POST_APPROVED') icon = '✅';
+        else if (notifType === 'POST_REJECTED') icon = '⚠️';
+        else if (notifType === 'AI_COMFORT' || notifType === 'COMFORT') icon = '💚';
+        else if (notifType === 'AI_MODERATION') icon = '🤖';
+
+        const time = n.created_at ? new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        const safeId = window.escapeHtml(n.id || '');
+        const safeLink = window.escapeHtml(n.link || '/saved?tab=my-posts');
+        const safeTitle = window.escapeHtml(n.title || 'Thông báo');
+        const safeBody = window.escapeHtml(n.message || n.content || '');
+        return `
+          <div class="notif-item p-3 transition-colors hover:bg-paper/80 ${isUnread ? 'bg-mint-mist/30 font-medium' : 'bg-white opacity-80'}" data-notif-id="${safeId}" data-notif-link="${safeLink}">
+            <div class="flex items-start space-x-2.5 cursor-pointer">
+              <span class="text-base shrink-0">${icon}</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-semibold text-forest-ink truncate">${safeTitle}</h4>
+                  <span class="text-[10px] text-graphite ml-2 shrink-0">${window.escapeHtml(time)}</span>
+                </div>
+                <p class="text-[11px] text-graphite mt-0.5 line-clamp-2">${safeBody}</p>
+              </div>
+              ${isUnread ? '<span class="w-2 h-2 rounded-full bg-signal-red shrink-0 mt-1"></span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.notif-item').forEach(el => {
+        el.addEventListener('click', () => {
+          markNotificationRead(el.dataset.notifId, el.dataset.notifLink);
+        });
+      });
+    }
+
+    function toggleNotificationDropdown(event) {
+      if (event) event.stopPropagation();
+      const dd = document.getElementById('notif-dropdown');
+      if (!dd) return;
+      const isHidden = dd.classList.contains('hidden');
+      if (isHidden) {
+        dd.classList.remove('hidden');
+        loadNotifications();
+      } else {
+        dd.classList.add('hidden');
+      }
+    }
+
+    async function markNotificationRead(notifId, link) {
+      try {
+        const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+        await fetch(`/api/notifications/${notifId}/read`, { method: 'POST', headers, credentials: 'include' });
+        loadNotifications();
+      } catch (e) {
+        console.warn(e);
+      }
+      if (link && String(link).startsWith('/')) window.location.href = link;
+    }
+
+    async function markAllNotificationsRead() {
+      try {
+        const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+        await fetch('/api/notifications/read-all', { method: 'POST', headers, credentials: 'include' });
+        loadNotifications();
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const container = document.getElementById('notif-bell-container');
+      const dd = document.getElementById('notif-dropdown');
+      if (dd && !dd.classList.contains('hidden') && container && !container.contains(e.target)) {
+        dd.classList.add('hidden');
+      }
+    });
+
+    // Khởi động icons và session
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initSession();
+    });
+  </script>
+</body>
+</html>

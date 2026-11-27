@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" rx="60" fill="#fffbeb" />
+  <!-- Sun Rays -->
+  <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
+    <line x1="60" y1="16" x2="60" y2="24" />
+    <line x1="60" y1="96" x2="60" y2="104" />
+    <line x1="16" y1="60" x2="24" y2="60" />
+    <line x1="96" y1="60" x2="104" y2="60" />
+    <line x1="29" y1="29" x2="35" y2="35" />
+    <line x1="85" y1="85" x2="91" y2="91" />
+    <line x1="29" y1="91" x2="35" y2="85" />
+    <line x1="85" y1="35" x2="91" y2="29" />
+  </g>
+  <!-- Face -->
+  <circle cx="60" cy="60" r="30" fill="#fbbf24" />
+  <!-- Happy Eyes -->
+  <path d="M 46 56 Q 51 50 56 56" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round" />
+  <path d="M 64 56 Q 69 50 74 56" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round" />
+  <path d="M 52 66 Q 60 74 68 66" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round" />
+  <circle cx="43" cy="64" r="4" fill="#f87171" opacity="0.6" />
+  <circle cx="77" cy="64" r="4" fill="#f87171" opacity="0.6" />
+</svg>

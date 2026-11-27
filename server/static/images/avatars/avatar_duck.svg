@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" rx="60" fill="#cffafe" />
+  <!-- Head -->
+  <circle cx="60" cy="64" r="32" fill="#fef08a" />
+  <!-- Cheeks & Eyes -->
+  <circle cx="48" cy="58" r="4" fill="#713f12" />
+  <circle cx="49" cy="57" r="1.5" fill="#ffffff" />
+  <circle cx="72" cy="58" r="4" fill="#713f12" />
+  <circle cx="73" cy="57" r="1.5" fill="#ffffff" />
+  <!-- Big Cute Beak -->
+  <ellipse cx="60" cy="70" rx="12" ry="7" fill="#fb923c" />
+  <!-- Bow -->
+  <polygon points="54,36 66,36 60,42" fill="#f43f5e" />
+  <circle cx="60" cy="38" r="3" fill="#e11d48" />
+  <circle cx="40" cy="68" r="4.5" fill="#f43f5e" opacity="0.4" />
+  <circle cx="80" cy="68" r="4.5" fill="#f43f5e" opacity="0.4" />
+</svg>

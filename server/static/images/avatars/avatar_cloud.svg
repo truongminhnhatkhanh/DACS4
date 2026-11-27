@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" rx="60" fill="#eff6ff" />
+  <!-- Cloud Shape -->
+  <circle cx="46" cy="60" r="18" fill="#93c5fd" opacity="0.5" />
+  <circle cx="72" cy="56" r="22" fill="#bfdbfe" />
+  <circle cx="48" cy="64" r="20" fill="#dbeafe" />
+  <circle cx="68" cy="68" r="22" fill="#ffffff" />
+  <rect x="36" y="66" width="46" height="20" rx="10" fill="#ffffff" />
+  <!-- Eyes -->
+  <circle cx="52" cy="68" r="3" fill="#1e3a8a" />
+  <circle cx="68" cy="68" r="3" fill="#1e3a8a" />
+  <!-- Mouth -->
+  <path d="M 57 74 Q 60 78 63 74" fill="none" stroke="#1e3a8a" stroke-width="2" stroke-linecap="round" />
+  <circle cx="45" cy="74" r="3.5" fill="#f472b6" opacity="0.5" />
+  <circle cx="75" cy="74" r="3.5" fill="#f472b6" opacity="0.5" />
+</svg>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-23T17:00:00.000Z" agent="DACS4-VKU-Heli" version="24.0.0">
+  <diagram id="act_mood" name="Hình 3.3.4 Activity Theo Dõi Cảm Xúc &amp; Tự Chăm Sóc">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+    <mxCell id="lane_mu" value="Người Dùng (Client)" style="swimlane;startSize=28;fillColor=#ECFDF5;strokeColor=#059669;fontStyle=1;fontSize=12;fontColor=#065F46;" vertex="1" parent="1"><mxGeometry x="60" y="40" width="280" height="740" as="geometry" /></mxCell>
+    <mxCell id="lane_ms" value="Máy Chủ Cảm Xúc (FastAPI MoodRoutes)" style="swimlane;startSize=28;fillColor=#EFF6FF;strokeColor=#2563EB;fontStyle=1;fontSize=12;fontColor=#1E40AF;" vertex="1" parent="1"><mxGeometry x="340" y="40" width="340" height="740" as="geometry" /></mxCell>
+    <mxCell id="lane_mai" value="Google Gemini AI Engine" style="swimlane;startSize=28;fillColor=#FFFBEB;strokeColor=#D97706;fontStyle=1;fontSize=12;fontColor=#92400E;" vertex="1" parent="1"><mxGeometry x="680" y="40" width="260" height="740" as="geometry" /></mxCell>
+    <mxCell id="lane_mdb" value="Cơ Sở Dữ Liệu (MySQL)" style="swimlane;startSize=28;fillColor=#F8FAFC;strokeColor=#475569;fontStyle=1;fontSize=12;fontColor=#334155;" vertex="1" parent="1"><mxGeometry x="940" y="40" width="260" height="740" as="geometry" /></mxCell>
+
+    <mxCell id="m_start" value="" style="ellipse;fillColor=#0F172A;strokeColor=none;" vertex="1" parent="lane_mu"><mxGeometry x="125" y="45" width="30" height="30" as="geometry" /></mxCell>
+    <mxCell id="m_select" value="Chọn thang điểm cảm xúc (1-5),&#xa;gắn nhãn tâm trạng &amp; ghi chú ngắn" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#059669;fontSize=11;" vertex="1" parent="lane_mu"><mxGeometry x="35" y="105" width="210" height="50" as="geometry" /></mxCell>
+    <mxCell id="m_sub" value="Bấm 'Lưu cảm xúc hôm nay'&#xa;(POST /api/mood/check-in)" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#059669;fontSize=11;fontStyle=1;" vertex="1" parent="lane_mu"><mxGeometry x="45" y="185" width="190" height="45" as="geometry" /></mxCell>
+    <mxCell id="m_render" value="Cập nhật biểu đồ cảm xúc 14 ngày,&#xa;hiển thị lời khuyên AI &amp; Huy hiệu mới" style="rounded=1;arcSize=18;fillColor=#ECFDF5;strokeColor=#059669;fontSize=11;fontStyle=1;" vertex="1" parent="lane_mu"><mxGeometry x="35" y="610" width="210" height="55" as="geometry" /></mxCell>
+    <mxCell id="m_end" value="" style="ellipse;shape=endState;fillColor=#059669;strokeColor=#FFFFFF;strokeWidth=2;" vertex="1" parent="lane_mu"><mxGeometry x="125" y="690" width="30" height="30" as="geometry" /></mxCell>
+
+    <mxCell id="m_jwt" value="Xác thực token JWT&#xa;Lấy userId từ phiên đăng nhập" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="lane_ms"><mxGeometry x="65" y="185" width="210" height="45" as="geometry" /></mxCell>
+    <mxCell id="m_call_ai" value="Gửi moodTag &amp; note tới Gemini:&#xa;Yêu cầu sinh lời an ủi cá nhân hóa" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="lane_ms"><mxGeometry x="65" y="260" width="210" height="50" as="geometry" /></mxCell>
+    <mxCell id="m_save_mood" value="Chuẩn bị bản ghi moodTracking:&#xa;(userId, score, tag, note, aiAdvice)" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="lane_ms"><mxGeometry x="65" y="370" width="210" height="50" as="geometry" /></mxCell>
+    <mxCell id="m_eval_chal" value="Kiểm tra tiến độ Thử thách 7 ngày&#xa;&amp; Tính toán huy hiệu thành tựu" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#2563EB;fontSize=11;" vertex="1" parent="lane_ms"><mxGeometry x="65" y="470" width="210" height="50" as="geometry" /></mxCell>
+    <mxCell id="m_res" value="Tổng hợp dữ liệu trả về:&#xa;HTTP 200 { stats, advice, badge }" style="rounded=1;arcSize=18;fillColor=#ECFDF5;strokeColor=#059669;fontSize=11;" vertex="1" parent="lane_ms"><mxGeometry x="65" y="570" width="210" height="45" as="geometry" /></mxCell>
+
+    <mxCell id="m_ai_gen" value="Phân tích ngữ cảnh tâm trạng&#xa;&amp; Tạo lời nhắn ấm áp, bài tập thở" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#D97706;fontSize=11;fontStyle=1;" vertex="1" parent="lane_mai"><mxGeometry x="30" y="260" width="200" height="55" as="geometry" /></mxCell>
+
+    <mxCell id="m_db_ins" value="INSERT INTO moodTracking&#xa;Lưu điểm số &amp; cảm xúc hôm nay" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#475569;fontSize=11;" vertex="1" parent="lane_mdb"><mxGeometry x="30" y="370" width="200" height="50" as="geometry" /></mxCell>
+    <mxCell id="m_db_upd" value="UPDATE selfCareProgress&#xa;Đánh dấu hoàn thành ngày hiện tại" style="rounded=1;arcSize=18;fillColor=#FFFFFF;strokeColor=#475569;fontSize=11;" vertex="1" parent="lane_mdb"><mxGeometry x="30" y="470" width="200" height="50" as="geometry" /></mxCell>
+
+    <mxCell id="me1" style="strokeColor=#059669;strokeWidth=1.5;" edge="1" parent="1" source="m_start" target="m_select"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="me2" style="strokeColor=#059669;strokeWidth=1.5;" edge="1" parent="1" source="m_select" target="m_sub"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="me3" style="strokeColor=#059669;strokeWidth=1.5;" edge="1" parent="1" source="m_sub" target="m_jwt"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="me4" style="strokeColor=#2563EB;strokeWidth=1.5;" edge="1" parent="1" source="m_jwt" target="m_call_ai"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="me5" style="strokeColor=#D97706;strokeWidth=1.5;" edge="1" parent="1" source="m_call_ai" target="m_ai_gen"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="me6" style="strokeColor=#D97706;strokeWidth=1.5;" edge="1" parent="1" source="m_ai_gen" target="m_save_mood"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="810" y="395" /></Array></mxGeometry></mxCell>
+    <mxCell id="me7" style="strokeColor=#2563EB;strokeWidth=1.5;" edge="1" parent="1" source="m_save_mood" target="m_db_ins"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="me8" style="strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="m_db_ins" target="m_eval_chal"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1040" y="445" /><mxPoint x="510" y="445" /></Array></mxGeometry></mxCell>
+    <mxCell id="me9" style="strokeColor=#2563EB;strokeWidth=1.5;" edge="1" parent="1" source="m_eval_chal" target="m_db_upd"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="me10" style="strokeColor=#475569;strokeWidth=1.5;" edge="1" parent="1" source="m_db_upd" target="m_res"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1040" y="550" /><mxPoint x="510" y="550" /></Array></mxGeometry></mxCell>
+    <mxCell id="me11" style="strokeColor=#059669;strokeWidth=1.5;" edge="1" parent="1" source="m_res" target="m_render"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="510" y="637" /></Array></mxGeometry></mxCell>
+    <mxCell id="me12" style="strokeColor=#059669;strokeWidth=1.5;" edge="1" parent="1" source="m_render" target="m_end"><mxGeometry relative="1" as="geometry" /></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

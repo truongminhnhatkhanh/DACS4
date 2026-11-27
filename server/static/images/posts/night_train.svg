@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#020617" />
+      <stop offset="60%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="trainWindowLight" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#fef08a" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="480" fill="url(#nightSky)" />
+
+  <!-- Ánh trăng tròn đêm muộn -->
+  <circle cx="680" cy="110" r="38" fill="#fef08a" />
+  <circle cx="680" cy="110" r="50" fill="#fef08a" opacity="0.15" />
+
+  <!-- Dãy núi mờ xa -->
+  <polygon points="0,320 180,210 360,320" fill="#0f172a" opacity="0.7" />
+  <polygon points="260,320 480,180 700,320" fill="#0f172a" opacity="0.6" />
+  <polygon points="540,320 680,230 800,320" fill="#0f172a" opacity="0.7" />
+
+  <!-- Đường ray xe lửa -->
+  <rect y="360" width="800" height="120" fill="#020617" />
+  <line x1="0" y1="365" x2="800" y2="365" stroke="#475569" stroke-width="6" />
+  <line x1="0" y1="385" x2="800" y2="385" stroke="#475569" stroke-width="6" />
+
+  <!-- Thanh tà vẹt gỗ -->
+  <g stroke="#334155" stroke-width="4">
+    <line x1="40" y1="360" x2="40" y2="390" />
+    <line x1="120" y1="360" x2="120" y2="390" />
+    <line x1="200" y1="360" x2="200" y2="390" />
+    <line x1="280" y1="360" x2="280" y2="390" />
+    <line x1="360" y1="360" x2="360" y2="390" />
+    <line x1="440" y1="360" x2="440" y2="390" />
+    <line x1="520" y1="360" x2="520" y2="390" />
+    <line x1="600" y1="360" x2="600" y2="390" />
+    <line x1="680" y1="360" x2="680" y2="390" />
+    <line x1="760" y1="360" x2="760" y2="390" />
+  </g>
+
+  <!-- Đoàn tàu hỏa đêm chuyển bánh -->
+  <!-- Toa xe 1 -->
+  <g transform="translate(140, 240)">
+    <rect width="260" height="110" rx="10" fill="#1e3a8a" stroke="#1d4ed8" stroke-width="3" />
+    <rect y="85" width="260" height="15" fill="#dc2626" />
+
+    <!-- Cửa sổ toa sáng đèn vàng ấm cúng -->
+    <rect x="25" y="25" width="45" height="42" rx="4" fill="url(#trainWindowLight)" />
+    <rect x="85" y="25" width="45" height="42" rx="4" fill="url(#trainWindowLight)" />
+    <rect x="145" y="25" width="45" height="42" rx="4" fill="url(#trainWindowLight)" />
+    <rect x="205" y="25" width="35" height="42" rx="4" fill="url(#trainWindowLight)" />
+
+    <!-- Bóng hành khách bên cửa sổ -->
+    <ellipse cx="48" cy="48" rx="8" ry="10" fill="#1e293b" opacity="0.8" />
+    <circle cx="48" cy="34" r="6" fill="#1e293b" opacity="0.8" />
+
+    <!-- Bánh xe tàu -->
+    <circle cx="45" cy="118" r="14" fill="#64748b" stroke="#334155" stroke-width="4" />
+    <circle cx="95" cy="118" r="14" fill="#64748b" stroke="#334155" stroke-width="4" />
+    <circle cx="170" cy="118" r="14" fill="#64748b" stroke="#334155" stroke-width="4" />
+    <circle cx="220" cy="118" r="14" fill="#64748b" stroke="#334155" stroke-width="4" />
+  </g>
+
+  <!-- Toa xe 2 -->
+  <g transform="translate(420, 240)">
+    <rect width="260" height="110" rx="10" fill="#1e3a8a" stroke="#1d4ed8" stroke-width="3" />
+    <rect y="85" width="260" height="15" fill="#dc2626" />
+
+    <!-- Cửa sổ toa sáng đèn -->
+    <rect x="25" y="25" width="45" height="42" rx="4" fill="url(#trainWindowLight)" />
+    <rect x="85" y="25" width="45" height="42" rx="4" fill="url(#trainWindowLight)" />
+    <rect x="145" y="25" width="45" height="42" rx="4" fill="url(#trainWindowLight)" />
+    <rect x="205" y="25" width="35" height="42" rx="4" fill="url(#trainWindowLight)" />
+
+    <!-- Bánh xe tàu -->
+    <circle cx="45" cy="118" r="14" fill="#64748b" stroke="#334155" stroke-width="4" />
+    <circle cx="95" cy="118" r="14" fill="#64748b" stroke="#334155" stroke-width="4" />
+    <circle cx="170" cy="118" r="14" fill="#64748b" stroke="#334155" stroke-width="4" />
+    <circle cx="220" cy="118" r="14" fill="#64748b" stroke="#334155" stroke-width="4" />
+  </g>
+
+  <!-- Nối toa -->
+  <rect x="400" y="300" width="20" height="12" fill="#0f172a" />
+
+  <!-- Cột đèn tín hiệu đường sắt -->
+  <g transform="translate(60, 260)">
+    <line x1="15" y1="0" x2="15" y2="100" stroke="#94a3b8" stroke-width="4" />
+    <circle cx="15" cy="15" r="10" fill="#22c55e" />
+    <circle cx="15" cy="15" r="16" fill="#22c55e" opacity="0.3" />
+  </g>
+</svg>

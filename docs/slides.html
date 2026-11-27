@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HELI - English Defense Presentation Slides (VKU DACS4)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .slide { display: none; }
+    .slide.active { display: flex; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen overflow-hidden flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
+
+  <!-- Top Bar -->
+  <header class="h-14 border-b border-slate-800/80 bg-slate-900/60 backdrop-blur px-6 flex items-center justify-between shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">
+        🌿
+      </div>
+      <div>
+        <h1 class="text-xs font-bold text-slate-200 tracking-wide">VKU CAPSTONE DEFENSE (DACS4)</h1>
+        <p class="text-[10px] text-slate-400">HELI: Anonymous Peer-Support Platform (Hybrid P2P & AI Shield)</p>
+      </div>
+    </div>
+    <div class="flex items-center space-x-4">
+      <span class="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/60 border border-emerald-800/50 px-2.5 py-0.5 rounded-full">
+        QA: 73/73 & 33/33 PASS • Lockout: 448.3ms
+      </span>
+      <span id="slide-counter" class="text-xs font-mono text-emerald-400 font-semibold bg-emerald-950/60 border border-emerald-800/50 px-3 py-1 rounded-full">
+        Slide 1 / 14
+      </span>
+      <button onclick="toggleSpeakerNotes()" class="text-xs px-3 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition-colors">
+        🎙️ Speaker Notes (<span id="notes-state">Hidden</span>)
+      </button>
+      <button onclick="toggleFullScreen()" class="text-xs px-3 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium transition-colors">
+        ⛶ Fullscreen
+      </button>
+    </div>
+  </header>
+
+  <!-- Slide Canvas Container (16:9 Aspect Ratio) -->
+  <main class="flex-1 flex items-center justify-center p-4 relative overflow-hidden">
+    <div id="slide-container" class="w-full max-w-6xl aspect-[16/9] bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl overflow-hidden relative flex flex-col">
+
+      <!-- SLIDE 1: Title -->
+      <div class="slide active flex-col justify-between p-12 h-full bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40" data-notes="Good morning honorable committee members and our supervisor Dr. Lý Quỳnh Trân. We are Trương Minh Nhật Khánh and Lê Thị Hồng Hạnh from class 24GITe. Today we present our Capstone Project 4: Anonymous Peer-Support Platform applying Hybrid P2P and AI Content Moderation.">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-4">
+          <div class="text-xs font-semibold text-emerald-400 tracking-wider uppercase">VIETNAM - KOREA UNIVERSITY OF INFORMATION & COMMUNICATION TECHNOLOGY (VKU)</div>
+          <div class="text-xs text-slate-400 font-mono">FACULTY OF COMPUTER SCIENCE • 2026</div>
+        </div>
+        <div class="my-auto space-y-4">
+          <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
+            Capstone Project 4 (Đồ án Cơ sở 4 — DACS4)
+          </div>
+          <h1 class="text-3xl lg:text-4xl font-extrabold text-white leading-tight tracking-tight">
+            Anonymous Peer-Support & Psychological Relief Platform Applying <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Hybrid P2P Model</span> and <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 to-cyan-400">AI Content Moderation</span> (HELI)
+          </h1>
+          <p class="text-sm text-slate-300 max-w-3xl leading-relaxed">
+            A high-privacy distributed network architecture engineered for zero-storage ephemeral peer communications (HeliPeerChat), sub-500ms active socket lockout (verified 448.3ms), and dual-tier AI safety protection.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 gap-8 border-t border-slate-800/80 pt-6">
+          <div>
+            <span class="text-[11px] text-slate-400 uppercase tracking-wider block">Student Researchers (Class 24GITe)</span>
+            <p class="text-sm font-bold text-slate-200 mt-1">Trương Minh Nhật Khánh (24ITE047) • Lê Thị Hồng Hạnh (24ITE034)</p>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 uppercase tracking-wider block">Academic Supervisor</span>
+            <p class="text-sm font-bold text-emerald-400 mt-1">Dr. Lý Quỳnh Trân (TS. Lý Quỳnh Trân)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2: Problem Statement -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="University students face tremendous academic burnout and anxiety, yet traditional counseling fails due to social stigma. Meanwhile, centralized apps like Messenger store all messages on disk, risking leaks.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">01. MOTIVATION & PROBLEM STATEMENT</span>
+          <span class="text-xs text-slate-500 font-mono">The Privacy Paradox in Mental Wellness</span>
+        </div>
+        <div class="grid grid-cols-2 gap-6 my-auto">
+          <div class="p-5 rounded-xl bg-slate-800/50 border border-slate-700/60 space-y-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">⚠️</div>
+            <h3 class="text-base font-bold text-white">Student Mental Health & Stigma</h3>
+            <ul class="text-xs text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
+              <li>Rising academic stress, depression, and capstone deadlines.</li>
+              <li><strong>Fear of Stigma:</strong> Over 70% of struggling students hesitate to seek institutional counseling due to identity disclosure fears.</li>
+              <li>Need for safe, uninhibited venting without lingering social judgment.</li>
+            </ul>
+          </div>
+          <div class="p-5 rounded-xl bg-slate-800/50 border border-slate-700/60 space-y-3">
+            <div class="w-8 h-8 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center font-bold">🛑</div>
+            <h3 class="text-base font-bold text-white">Centralized Server Vulnerabilities</h3>
+            <ul class="text-xs text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
+              <li>Traditional platforms (Messenger, Zalo, Discord) record <strong>all chat logs indefinitely</strong> on centralized database servers.</li>
+              <li>High exposure to database breaches, rogue administrator sniffing, or accidental exposure.</li>
+              <li>Lack of real-time proactive safety guardrails against severe self-harm ideation.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-lg bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300">
+          💡 <strong>Core Engineering Question:</strong> How can network engineering guarantee 100% ephemeral privacy (zero chat logs) while autonomously safeguarding vulnerable users from toxicity and self-harm?
+        </div>
+      </div>
+
+      <!-- SLIDE 3: Objectives & Scope -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="We established 4 clear objectives: Hybrid P2P architecture, Zero server storage RAM chat, dual-tier AI safety shield, and Zero-PII authentication with O(1) recovery.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">02. OBJECTIVES & SYSTEM SCOPE</span>
+          <span class="text-xs text-slate-500 font-mono">VKU 94/TB-KHMT Standards</span>
+        </div>
+        <div class="grid grid-cols-2 gap-4 my-auto">
+          <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 space-y-2">
+            <div class="text-emerald-400 font-bold text-sm">1. Hybrid P2P Network Architecture</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Combines centralized discovery & signaling broker with decentralized WebRTC P2P DataChannels (`HeliPeerChat`) for private 1-on-1 conversations.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 space-y-2">
+            <div class="text-teal-400 font-bold text-sm">2. Zero Server Storage (RAM-Only Chat)</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Chat messages transfer directly between client browsers in volatile RAM. Verified: exactly 0 bytes of peer messages are committed to server disk/store.json.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 space-y-2">
+            <div class="text-cyan-400 font-bold text-sm">3. Dual-Tier AI Content Moderation</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Sub-5ms regex pattern shield paired with Google Gemini 1.5 Flash (google-genai SDK) and emergency hotline (111, 1900 6006) trigger.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700/60 space-y-2">
+            <div class="text-sky-400 font-bold text-sm">4. Zero-PII Security & O(1) Recovery</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Total anonymity with no phone or email collected. Deterministic HMAC-SHA256 hashed recovery tokens yield instant constant-time lookup.</p>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2 flex justify-between">
+          <span>Technology Stack: Python FastAPI ASGI • Socket.IO • WebRTC HeliPeerChat • MySQL 8.0 / JSON Fallback • Tailwind CSS</span>
+          <span class="text-emerald-400 font-mono">100% Pure Python Ecosystem</span>
+        </div>
+      </div>
+
+      <!-- SLIDE 4: Network Architecture -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="This is our hybrid topology. The FastAPI server acts as control plane and signaling broker. Once matched, browsers connect directly via WebRTC RTCDataChannel over DTLS and SCTP.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">03. HYBRID P2P NETWORK ARCHITECTURE</span>
+          <span class="text-xs text-slate-500 font-mono">Control Plane vs. Data Plane Separation</span>
+        </div>
+        <div class="my-auto space-y-4">
+          <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/30 text-center space-y-2">
+            <span class="text-[11px] font-mono text-emerald-400 uppercase tracking-widest font-bold">CONTROL & SIGNALING BROKER (FastAPI ASGI + Socket.IO)</span>
+            <p class="text-xs text-slate-300">Manages User Auth, Feed Posts, Mood Logs, Active Seeker Queue, SDP Offer/Answer Relay & Global Active Lockout (448.3ms)</p>
+          </div>
+          <div class="flex justify-around items-center text-xs font-mono text-slate-400">
+            <span>⇅ HTTP/1.1 REST (JWT)</span>
+            <span>⇅ WebSocket (RFC 6455) Handshake</span>
+            <span>⇅ STUN NAT Resolution</span>
+          </div>
+          <div class="grid grid-cols-2 gap-6">
+            <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 text-center">
+              <span class="text-xs font-bold text-slate-200">Peer Client Browser A</span>
+              <p class="text-[10px] text-slate-400 mt-1">Volatile Memory RAM Chat Buffer</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-800/60 border border-slate-700 text-center">
+              <span class="text-xs font-bold text-slate-200">Peer Client Browser B</span>
+              <p class="text-[10px] text-slate-400 mt-1">Volatile Memory RAM Chat Buffer</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-lg bg-emerald-900/30 border border-emerald-700/60 text-center text-xs text-emerald-300 font-mono">
+            ◄═══════════ WebRTC RTCDataChannel Direct Peer Connection ('heli-p2p-chat') ═══════════►
+            <span class="block text-[10px] text-emerald-400 mt-0.5">★ Server Bypassed During Chat • Zero Disk Logging • Sub-5ms Packet Latency • Live Diagnostics Bar ★</span>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2 flex justify-between">
+          <span>Advantage: Solves pure P2P discovery challenges while maintaining zero-knowledge privacy.</span>
+          <span class="text-teal-400 font-mono">Fallback: In-memory p2p-relay-message under Symmetric NAT</span>
+        </div>
+      </div>
+
+      <!-- SLIDE 5: Protocol Stack -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="We mapped our implementation directly to the OSI and TCP/IP models across application, transport, network, and security layers.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">04. PROTOCOL STACK & OSI MAPPING</span>
+          <span class="text-xs text-slate-500 font-mono">VKU Network Programming Alignment</span>
+        </div>
+        <div class="my-auto overflow-hidden rounded-xl border border-slate-800">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-800/80 text-emerald-400 uppercase font-mono text-[10px]">
+              <tr>
+                <th class="p-3">Network Layer</th>
+                <th class="p-3">Protocol Deployed</th>
+                <th class="p-3">Codebase Module</th>
+                <th class="p-3">Functional Role</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60 text-slate-300">
+              <tr class="bg-slate-900/40">
+                <td class="p-3 font-bold text-slate-200">L7 - Application</td>
+                <td class="p-3 font-mono text-emerald-300">HTTP/1.1 REST</td>
+                <td class="p-3 font-mono">server/main.py</td>
+                <td class="p-3">CRUD operations for posts, user auth, mood logs</td>
+              </tr>
+              <tr class="bg-slate-900/70">
+                <td class="p-3 font-bold text-slate-200">L7 - Application</td>
+                <td class="p-3 font-mono text-teal-300">WebSocket (RFC 6455)</td>
+                <td class="p-3 font-mono">signalingHandler.py</td>
+                <td class="p-3">Full-duplex signaling broker & Active Socket Lockout</td>
+              </tr>
+              <tr class="bg-slate-900/40">
+                <td class="p-3 font-bold text-slate-200">L7 - Application</td>
+                <td class="p-3 font-mono text-cyan-300">RTCDataChannel</td>
+                <td class="p-3 font-mono">chat.html (HeliPeerChat)</td>
+                <td class="p-3">Ephemeral, direct peer-to-peer message streaming ('heli-p2p-chat')</td>
+              </tr>
+              <tr class="bg-slate-900/70">
+                <td class="p-3 font-bold text-slate-200">L4 - Transport</td>
+                <td class="p-3 font-mono text-amber-300">TCP vs. SCTP/UDP</td>
+                <td class="p-3 font-mono">ASGI / WebRTC stack</td>
+                <td class="p-3">TCP for reliable REST/Auth; SCTP/UDP for zero-delay P2P</td>
+              </tr>
+              <tr class="bg-slate-900/40">
+                <td class="p-3 font-bold text-slate-200">L3 - Network</td>
+                <td class="p-3 font-mono text-purple-300">STUN / ICE Protocol</td>
+                <td class="p-3 font-mono">iceServers.py</td>
+                <td class="p-3">Google STUN resolves NAT/firewall public IP/port</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+          Security: TLS 1.3 encryption on REST/WSS links • DTLS/SRTP cryptographic handshake on direct P2P data channels.
+        </div>
+      </div>
+
+      <!-- SLIDE 6: Socket.IO & Active Lockout -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="Our signaling handler manages registration, matchmaking, and SDP exchange. When an admin bans a user, Active Socket Lockout terminates the connection in under 500ms (verified 448.3ms).">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">05. SIGNALING ENGINE & ACTIVE LOCKOUT</span>
+          <span class="text-xs text-slate-500 font-mono">Real-time Session Revocation (Verified 448.3ms)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-6 my-auto">
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wide">Signaling & Matchmaking Lifecycle</h4>
+            <div class="p-3 rounded-lg bg-slate-800/40 border border-slate-700/60 text-xs space-y-2 text-slate-300">
+              <p><strong>1. Discovery:</strong> <code>register-seeker</code> broadcasts mood tag & note.</p>
+              <p><strong>2. Pairing:</strong> <code>join-queue</code> (random) or <code>request-chat</code> (direct).</p>
+              <p><strong>3. Room Allocation:</strong> Broker creates dynamic <code>room_&lt;uuid&gt;</code>.</p>
+              <p><strong>4. P2P Handshake:</strong> Relays <code>signal-offer</code>, <code>signal-answer</code>, and trickle <code>signal-ice-candidate</code>.</p>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold text-red-400 uppercase tracking-wide">Global Active Socket Lockout</h4>
+            <div class="p-3 rounded-lg bg-red-950/20 border border-red-800/50 text-xs space-y-2 text-slate-300">
+              <p><strong>Global Guard:</strong> <code>base.html</code> initializes <code>window.heliSocket</code> across all application pages.</p>
+              <p><strong>Revocation Trigger:</strong> Admin locks account $\rightarrow$ Server executes <code>disconnect_user_sockets(user_id)</code>.</p>
+              <p><strong>Verified Benchmark:</strong> Violator socket dropped & peer notified in exactly <strong>448.3 ms</strong> (&lt; 500 ms SLA confirmed live).</p>
+            </div>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg bg-slate-800/50 border border-slate-700 text-xs text-slate-300 font-mono flex justify-between">
+          <span>Active Lockout Benchmark: <strong class="text-emerald-400">448.3 ms</strong></span>
+          <span class="text-emerald-400">Global Cross-Page Enforcement (SLA &lt; 500ms)</span>
+        </div>
+      </div>
+
+      <!-- SLIDE 7: Dual-Tier AI Shield -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="We balance speed and intelligence with a Dual-Tier AI architecture. Fast regex filters run under 5ms, followed by Gemini 1.5 Flash for deep semantic assessment.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">06. DUAL-TIER AI SAFETY SHIELD</span>
+          <span class="text-xs text-slate-500 font-mono">Fast Heuristic + Google Gemini 1.5 Flash</span>
+        </div>
+        <div class="grid grid-cols-2 gap-6 my-auto">
+          <div class="p-5 rounded-xl bg-slate-800/50 border border-slate-700 space-y-3">
+            <span class="text-[10px] font-mono text-emerald-400 uppercase tracking-widest font-bold">TIER 1: HEURISTIC PATTERN FILTER</span>
+            <h4 class="text-sm font-bold text-white">Deterministic Regex (&lt;5ms)</h4>
+            <ul class="text-xs text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
+              <li>Sub-5ms lightning evaluation prior to LLM invocation.</li>
+              <li>Scans for immediate crisis indicators: suicide ideation, self-harm keywords, extreme profanity, and cross-border trafficking job traps (<em>'việc nhẹ lương cao'</em>).</li>
+            </ul>
+          </div>
+          <div class="p-5 rounded-xl bg-slate-800/50 border border-slate-700 space-y-3">
+            <span class="text-[10px] font-mono text-teal-400 uppercase tracking-widest font-bold">TIER 2: GEMINI 1.5 FLASH LLM</span>
+            <h4 class="text-sm font-bold text-white">Deep Contextual Evaluation (`google-genai`)</h4>
+            <ul class="text-xs text-slate-300 space-y-2 list-disc pl-4 leading-relaxed">
+              <li>Semantic intent parsing and emotional risk scoring (<code>SAFE</code>, <code>WARNING</code>, <code>DANGER</code>).</li>
+              <li>Autonomous post auto-rejection before DB commit.</li>
+              <li>Generates compassionate explanations (<code>rejectionReason</code>).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-red-950/40 border border-red-800/60 text-xs text-red-200 flex items-center justify-between">
+          <span>🚨 <strong>Crisis Intervention Protocol:</strong> High-risk triggers immediately activate direct emergency links:</span>
+          <span class="font-mono font-bold text-white">National Hotline: 111 • Ngày Mai Hotline: 1900 6006</span>
+        </div>
+      </div>
+
+      <!-- SLIDE 8: Zero-PII & O(1) Recovery -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="We eliminate all personal identifiable information. To solve password recovery without phone or email, we use deterministic HMAC-SHA256 digests in an indexed column for O(1) constant-time lookup.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">07. ZERO-PII SECURITY & O(1) RECOVERY</span>
+          <span class="text-xs text-slate-500 font-mono">Cryptographic Privacy Architecture</span>
+        </div>
+        <div class="grid grid-cols-2 gap-6 my-auto">
+          <div class="p-5 rounded-xl bg-slate-800/50 border border-slate-700 space-y-3">
+            <div class="text-xs font-bold text-emerald-400 uppercase">1. Zero Personally Identifiable Data</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Strictly zero collection of phone numbers, emails, real names, or GPS locations. Users operate under pseudonyms (e.g. <em>'Lữ Khách 4f2a'</em>) with 18 randomized SVG avatars.
+            </p>
+            <div class="p-2 rounded bg-slate-900 text-[11px] font-mono text-slate-400">Production Auth: Pure Zero-PII Anonymous Sessions</div>
+          </div>
+          <div class="p-5 rounded-xl bg-slate-800/50 border border-slate-700 space-y-3">
+            <div class="text-xs font-bold text-cyan-400 uppercase">2. The O(1) Recovery Bottleneck Solution</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Standard bcrypt recovery codes force an $O(N)$ full-table iteration. We generate a 16-character token (<code>FSWA-34V5-8MM5-9HFS</code>) and index its deterministic <strong>HMAC-SHA256</strong> digest.
+            </p>
+            <div class="p-2 rounded bg-slate-900 text-[11px] font-mono text-emerald-400">Lookup Complexity: O(1) Constant-Time • Rainbow-Proof</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300 font-mono">
+          Result: Instant password reset with zero personal data leakage and zero denial-of-service table scan overhead.
+        </div>
+      </div>
+
+      <!-- SLIDE 9: Database & Fallback -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="We use MySQL 8.0 in 3rd normal form with 9 core tables. In addition, our automated fallback driver switches seamlessly to store.json if MySQL is offline during live demo.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">08. DATABASE ARCHITECTURE & FALLBACK</span>
+          <span class="text-xs text-slate-500 font-mono">Relational 3NF + Fail-Safe Storage Engine</span>
+        </div>
+        <div class="grid grid-cols-2 gap-6 my-auto">
+          <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700 space-y-2">
+            <h4 class="text-xs font-bold text-emerald-400 uppercase">Cleaned MySQL 8.0 Schema (database.sql)</h4>
+            <p class="text-xs text-slate-300">9 normalized relational tables (3NF):</p>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] font-mono text-slate-400 pt-1">
+              <span>• users</span>
+              <span>• posts</span>
+              <span>• comments</span>
+              <span>• postLikes</span>
+              <span>• savedPosts</span>
+              <span>• postReports</span>
+              <span>• safetyLogs</span>
+              <span>• aiChatHistory</span>
+              <span>• notifications</span>
+              <span>• moodTracking / selfCare</span>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700 space-y-2">
+            <h4 class="text-xs font-bold text-teal-400 uppercase">High-Availability Fallback Driver</h4>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Engineered in <code>server/config/db.py</code>: Automatically tests MySQL connectivity on startup. If MySQL times out (e.g. offline evaluation), shifts instantly to <code>store.json</code>.
+            </p>
+            <div class="p-2 rounded bg-slate-900 text-[11px] font-mono text-teal-300">
+              Uptime Guarantee: 100% demo continuity during defense
+            </div>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2 flex justify-between">
+          <span>Integrity: Foreign key cascades • Indexed query paths (`username`, `recovery_code_hash`)</span>
+          <span class="text-emerald-400 font-mono">Dual-Engine Resiliency</span>
+        </div>
+      </div>
+
+      <!-- SLIDE 10: System UI & Demo -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="Our live demo highlights 4 core flows: anonymous community feed, live P2P seeker hub with live diagnostics bar, 3 specialized AI bot companions, and the self-care mood tracker.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">09. USER INTERFACE & LIVE DEMO FLOW</span>
+          <span class="text-xs text-slate-500 font-mono">Tailwind CSS Calming Aesthetic</span>
+        </div>
+        <div class="grid grid-cols-4 gap-4 my-auto">
+          <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700/80 text-center space-y-2">
+            <span class="text-2xl block">🌿</span>
+            <h5 class="text-xs font-bold text-slate-200">Anonymous Feed</h5>
+            <p class="text-[11px] text-slate-400">Mood filtering, nested comments, sympathy likes, bookmarking.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700/80 text-center space-y-2">
+            <span class="text-2xl block">💬</span>
+            <h5 class="text-xs font-bold text-slate-200">Seeker Hub & P2P</h5>
+            <p class="text-[11px] text-slate-400">'Ready to Listen' toggle, WebRTC HeliPeerChat, live diagnostics bar.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700/80 text-center space-y-2">
+            <span class="text-2xl block">🤖</span>
+            <h5 class="text-xs font-bold text-slate-200">3 AI Companions</h5>
+            <p class="text-[11px] text-slate-400">Heli (Advisor), White Nightingale (Exams), 52Hz Whale (Solace).</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700/80 text-center space-y-2">
+            <span class="text-2xl block">🧘</span>
+            <h5 class="text-xs font-bold text-slate-200">Self-Care Suite</h5>
+            <p class="text-[11px] text-slate-400">Daily mood tracker, 7-day challenge, 4-7-8 Web Audio breathing.</p>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg bg-emerald-950/40 border border-emerald-800/60 text-xs text-emerald-300 font-mono text-center">
+          Live Demonstration Transition: Seamless real-time switching between browser instances with live P2P diagnostics.
+        </div>
+      </div>
+
+      <!-- SLIDE 11: Testing & Metrics -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="We ran 73 unit tests in testAllFeatures.py and 33 live E2E tests, achieving 100 percent pass rate. Headless browser tests confirmed WebRTC ICE connection and exactly 0 bytes disk logs. Active lockout was verified at 448.3ms.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">10. TESTING, QA & PERFORMANCE BENCHMARKS</span>
+          <span class="text-xs text-slate-500 font-mono">100% Pass Rate: 73/73 Unit + 33/33 Live E2E</span>
+        </div>
+        <div class="grid grid-cols-2 gap-6 my-auto">
+          <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 space-y-2">
+            <h4 class="text-xs font-bold text-emerald-400 uppercase">Automated Test Suites</h4>
+            <div class="text-xs text-slate-300 space-y-1.5 font-mono">
+              <p>✔ testAllFeatures.py: <strong class="text-emerald-400">73 / 73 PASSED (100%)</strong></p>
+              <p>✔ testLiveHttpAndSocket.py: <strong class="text-emerald-400">33 / 33 PASSED (100%)</strong></p>
+              <p>✔ WebRTC 2-Browser Test: <strong class="text-emerald-400">ICE Connected • DataChannel Open</strong></p>
+              <p>✔ Server Chat Disk Retention: <strong class="text-emerald-400">EXACTLY 0 BYTES</strong></p>
+            </div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 space-y-2">
+            <h4 class="text-xs font-bold text-teal-400 uppercase">Verified Latency Benchmarks</h4>
+            <div class="text-xs text-slate-300 space-y-1.5 font-mono">
+              <p>• P2P DataChannel Latency: <strong class="text-emerald-400">&lt; 5ms</strong></p>
+              <p>• Heuristic Moderation Scan: <strong class="text-emerald-400">&lt; 5ms</strong></p>
+              <p>• Gemini AI Context Scan: <strong class="text-teal-400">~800ms - 1.2s</strong></p>
+              <p>• Active Socket Lockout: <strong class="text-cyan-400">448.3 ms (&lt; 500ms SLA)</strong></p>
+            </div>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2 flex justify-between">
+          <span>Zero 500 Internal Server Errors Recorded</span>
+          <span class="text-emerald-400 font-mono">100% Regression Verified</span>
+        </div>
+      </div>
+
+      <!-- SLIDE 12: Limitations & Future -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="We honestly reflect on network limitations. Behind symmetric NAT, STUN alone requires TURN relay. In the future, we plan multi-broker clustering via Redis and on-device WebLLM inference.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">11. NETWORK LIMITATIONS & FUTURE WORK</span>
+          <span class="text-xs text-slate-500 font-mono">Technical Self-Critique & Roadmap</span>
+        </div>
+        <div class="grid grid-cols-3 gap-4 my-auto">
+          <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700 space-y-2">
+            <span class="text-xs font-bold text-amber-400 block">Symmetric NAT Edge Cases</span>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Google STUN cannot punch NAT holes across symmetric firewalls (cellular 4G/5G).
+            </p>
+            <span class="text-[10px] text-slate-400 block pt-1 border-t border-slate-700/60">
+              Mitigation: Zero-storage `p2p-relay-message` fallback. Roadmap: Deploy TURN relay server (RFC 5766).
+            </span>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700 space-y-2">
+            <span class="text-xs font-bold text-teal-400 block">Horizontal Scaling</span>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Current signaling broker operates on a single ASGI worker instance.
+            </p>
+            <span class="text-[10px] text-slate-400 block pt-1 border-t border-slate-700/60">
+              Roadmap: Integrate Redis Pub/Sub adapter (<code>socketio.AsyncRedisManager</code>) for distributed multi-broker scaling.
+            </span>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/40 border border-slate-700 space-y-2">
+            <span class="text-xs font-bold text-cyan-400 block">On-Device AI Inference</span>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Cloud LLM API calls involve network round-trip latency and external dependencies.
+            </p>
+            <span class="text-[10px] text-slate-400 block pt-1 border-t border-slate-700/60">
+              Roadmap: Transition to WebLLM / ONNX Runtime Web for local client-side moderation in browser.
+            </span>
+          </div>
+        </div>
+        <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+          Demonstrates thorough software engineering reflection and continuous technical evolution.
+        </div>
+      </div>
+
+      <!-- SLIDE 13: VKU Compliance -->
+      <div class="slide flex-col justify-between p-10 h-full bg-slate-900" data-notes="Our project fulfills 100 percent of the criteria in Decision 94/TB-KHMT: client-server and P2P implementation, AI moderation, full UML diagrams, Vietnamese thesis report, and English slides.">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <span class="text-xs font-bold text-emerald-400">12. VKU 94/TB-KHMT COMPLIANCE</span>
+          <span class="text-xs text-slate-500 font-mono">Academic Criteria Fulfillment</span>
+        </div>
+        <div class="grid grid-cols-2 gap-6 my-auto">
+          <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 space-y-2 text-xs">
+            <h4 class="font-bold text-emerald-400 uppercase">Department Criteria Checklist</h4>
+            <p>✅ <strong>Client-Server & P2P App:</strong> FastAPI ASGI + WebRTC HeliPeerChat</p>
+            <p>✅ <strong>AI Integration:</strong> Google Gemini 1.5 + Dual-Tier Safety Shield</p>
+            <p>✅ <strong>UML & Architecture:</strong> Complete Use Case, Class, Sequence in .drawio</p>
+            <p>✅ <strong>Thesis Documentation:</strong> &gt;=20-page comprehensive technical report</p>
+            <p>✅ <strong>English Presentation:</strong> 14-slide structured deck + speaker guide</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-800/50 border border-slate-700 space-y-2 text-xs">
+            <h4 class="font-bold text-teal-400 uppercase">Core Scientific Contributions</h4>
+            <p>• Mathematical Zero-Server-Storage ephemeral communication architecture.</p>
+            <p>• O(1) constant-time anonymous password recovery algorithm via HMAC-SHA256.</p>
+            <p>• Sub-500ms Active Socket Lockout session termination (verified 448.3ms).</p>
+            <p>• Meaningful psychological relief platform for university students.</p>
+          </div>
+        </div>
+        <div class="text-[11px] text-emerald-400 border-t border-slate-800 pt-2 font-mono">
+          Status: 100% Complete & Conforming to Capstone 4 Evaluation Rubrics
+        </div>
+      </div>
+
+      <!-- SLIDE 14: Conclusion & Q&A -->
+      <div class="slide flex-col justify-between p-12 h-full bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 text-center" data-notes="We sincerely thank our supervisor Dr. Lý Quỳnh Trân and the examination committee. We welcome any questions and feedback.">
+        <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+          <span class="text-xs font-semibold text-emerald-400 tracking-wider">DEFENSE CONCLUSION & ACADEMIC Q&A</span>
+          <span class="text-xs text-slate-400 font-mono">VKU FACULTY OF COMPUTER SCIENCE</span>
+        </div>
+        <div class="my-auto space-y-4">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-3xl flex items-center justify-center mx-auto shadow-lg shadow-emerald-950">
+            🌿
+          </div>
+          <h2 class="text-3xl font-extrabold text-white tracking-tight">THANK YOU FOR YOUR ATTENTION!</h2>
+          <p class="text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
+            We sincerely express our deepest gratitude to our Academic Supervisor, <strong class="text-emerald-400">Dr. Lý Quỳnh Trân</strong>, and the Honorable Defense Committee for their guidance and mentorship.
+          </p>
+          <div class="p-3 rounded-full bg-emerald-950/60 border border-emerald-800/50 inline-block px-6 text-xs text-emerald-300 font-mono">
+            We warmly welcome questions, evaluations, and discussion from the Committee.
+          </div>
+        </div>
+        <div class="text-xs text-slate-400 border-t border-slate-800/80 pt-4 flex justify-between">
+          <span>HELI Platform • Capstone Project 4 (DACS4)</span>
+          <span>Trương Minh Nhật Khánh & Lê Thị Hồng Hạnh (24GITe)</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Speaker Notes Drawer (Toggled) -->
+  <div id="speaker-notes-drawer" class="hidden h-28 border-t border-slate-800 bg-slate-900/95 px-8 py-3 shrink-0 flex items-start space-x-4">
+    <div class="text-xs font-mono font-bold text-emerald-400 shrink-0 uppercase tracking-wider pt-1">
+      🎙️ Speaker Script:
+    </div>
+    <div id="speaker-notes-content" class="text-xs text-slate-200 leading-relaxed overflow-y-auto h-full font-sans">
+      Loading notes...
+    </div>
+  </div>
+
+  <!-- Bottom Navigation Control -->
+  <footer class="h-16 border-t border-slate-800/80 bg-slate-900/60 px-6 flex items-center justify-between shrink-0">
+    <div class="flex items-center space-x-2 text-xs text-slate-400 font-mono">
+      <span>Use <strong>[←]</strong> / <strong>[→]</strong> keys or buttons to navigate</span>
+    </div>
+    <div class="flex items-center space-x-3">
+      <button onclick="prevSlide()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors flex items-center space-x-1">
+        <span>← Previous</span>
+      </button>
+      <button onclick="nextSlide()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors flex items-center space-x-1 shadow-md shadow-emerald-950">
+        <span>Next Slide →</span>
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let currentSlide = 0;
+    let showNotes = false;
+
+    function updateSlide() {
+      slides.forEach((s, idx) => {
+        if (idx === currentSlide) {
+          s.classList.add('active');
+        } else {
+          s.classList.remove('active');
+        }
+      });
+      document.getElementById('slide-counter').innerText = `Slide ${currentSlide + 1} / ${slides.length}`;
+      
+      const currentNotes = slides[currentSlide].getAttribute('data-notes') || 'No notes for this slide.';
+      document.getElementById('speaker-notes-content').innerText = currentNotes;
+    }
+
+    function prevSlide() {
+      if (currentSlide > 0) {
+        currentSlide--;
+        updateSlide();
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlide < slides.length - 1) {
+        currentSlide++;
+        updateSlide();
+      }
+    }
+
+    function toggleSpeakerNotes() {
+      showNotes = !showNotes;
+      const drawer = document.getElementById('speaker-notes-drawer');
+      const state = document.getElementById('notes-state');
+      if (showNotes) {
+        drawer.classList.remove('hidden');
+        state.innerText = 'Visible';
+      } else {
+        drawer.classList.add('hidden');
+        state.innerText = 'Hidden';
+      }
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      } else if (e.key === 'n' || e.key === 'N') {
+        toggleSpeakerNotes();
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullScreen();
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>

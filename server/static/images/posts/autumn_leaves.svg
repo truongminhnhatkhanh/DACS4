@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fed7aa" />
+      <stop offset="60%" stop-color="#ffedd5" />
+      <stop offset="100%" stop-color="#fef3c7" />
+    </linearGradient>
+    <linearGradient id="roadGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a8a29e" />
+      <stop offset="100%" stop-color="#78716c" />
+    </linearGradient>
+  </defs>
+
+  <!-- Bầu trời mùa thu ấm áp -->
+  <rect width="800" height="480" fill="url(#skyGrad)" />
+
+  <!-- Dãy cây xa xa -->
+  <ellipse cx="120" cy="280" rx="90" ry="140" fill="#f97316" opacity="0.4" />
+  <ellipse cx="250" cy="270" rx="100" ry="150" fill="#ea580c" opacity="0.3" />
+  <ellipse cx="680" cy="280" rx="110" ry="140" fill="#d97706" opacity="0.4" />
+
+  <!-- Con đường mùa thu rợp bóng lá -->
+  <polygon points="340,240 460,240 680,480 120,480" fill="url(#roadGrad)" />
+  <polygon points="390,240 410,240 420,480 380,480" fill="#e7e5e4" opacity="0.4" />
+
+  <!-- Hàng cây bên lề đường -->
+  <path d="M 180 440 L 195 240 Q 190 200 160 170 Q 210 190 200 240 L 215 440 Z" fill="#44403c" />
+  <ellipse cx="190" cy="160" rx="75" ry="90" fill="#ea580c" />
+  <ellipse cx="210" cy="130" rx="60" ry="70" fill="#f97316" />
+  <ellipse cx="170" cy="140" rx="55" ry="60" fill="#eab308" />
+
+  <path d="M 620 440 L 605 240 Q 610 200 640 170 Q 590 190 600 240 L 585 440 Z" fill="#44403c" />
+  <ellipse cx="610" cy="160" rx="75" ry="90" fill="#d97706" />
+  <ellipse cx="590" cy="130" rx="60" ry="70" fill="#ca8a04" />
+  <ellipse cx="630" cy="140" rx="55" ry="60" fill="#f59e0b" />
+
+  <!-- Ghế gỗ công viên -->
+  <g transform="translate(260, 310)">
+    <rect x="0" y="40" width="110" height="12" rx="4" fill="#78350f" />
+    <rect x="0" y="24" width="110" height="10" rx="3" fill="#92400e" />
+    <rect x="0" y="10" width="110" height="10" rx="3" fill="#b45309" />
+    <rect x="15" y="48" width="6" height="35" fill="#292524" />
+    <rect x="85" y="48" width="6" height="35" fill="#292524" />
+  </g>
+
+  <!-- Lá phong rơi -->
+  <g fill="#ea580c" opacity="0.8">
+    <ellipse cx="320" cy="180" rx="8" ry="5" transform="rotate(25 320 180)" />
+    <ellipse cx="440" cy="130" rx="7" ry="4" transform="rotate(-30 440 130)" />
+    <ellipse cx="370" cy="270" rx="9" ry="5" transform="rotate(45 370 270)" />
+    <ellipse cx="520" cy="210" rx="8" ry="4" transform="rotate(15 520 210)" />
+  </g>
+  <g fill="#eab308" opacity="0.85">
+    <ellipse cx="290" cy="220" rx="7" ry="4" transform="rotate(-40 290 220)" />
+    <ellipse cx="480" cy="170" rx="9" ry="5" transform="rotate(35 480 170)" />
+    <ellipse cx="560" cy="260" rx="8" ry="4" transform="rotate(-20 560 260)" />
+  </g>
+
+  <!-- Thảm lá vàng trên mặt đường -->
+  <g fill="#d97706" opacity="0.7">
+    <ellipse cx="240" cy="420" rx="14" ry="4" />
+    <ellipse cx="310" cy="450" rx="18" ry="5" />
+    <ellipse cx="430" cy="430" rx="16" ry="4" />
+    <ellipse cx="510" cy="460" rx="20" ry="6" />
+    <ellipse cx="570" cy="410" rx="12" ry="4" />
+  </g>
+</svg>

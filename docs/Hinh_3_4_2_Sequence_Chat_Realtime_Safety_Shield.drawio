@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-23T18:00:00.000Z" agent="DACS4-VKU-Report-Style" version="24.0.0">
+  <diagram id="fig_7_seq_safety" name="Figure 7. Biểu đồ tuần tự Chat 1-1 Realtime &amp; AI Safety Shield">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+    <mxCell id="f_box" value="" style="shape=rect;rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+      <mxGeometry x="50" y="30" width="900" height="920" as="geometry" />
+    </mxCell>
+    <mxCell id="t_seq" value="Trình tự Trò chuyện Realtime &amp; AI Safety Shield" style="text;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="310" y="45" width="380" height="30" as="geometry" />
+    </mxCell>
+
+    <!-- Top Headers: Nguoi_dung_A, He_thong, AI_Safety_Shield, CSDL, Nguoi_dung_B -->
+    <mxCell id="u1_top" value="Người_dùng_A" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="100" y="90" width="30" height="60" as="geometry" /></mxCell>
+    <mxCell id="sys_top" value="Hệ_thống" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="300" y="115" width="90" height="35" as="geometry" /></mxCell>
+    <mxCell id="ai_top" value="AI_Safety" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="490" y="115" width="90" height="35" as="geometry" /></mxCell>
+    <mxCell id="db_top" value="CSDL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#E1D5E7;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="680" y="95" width="50" height="55" as="geometry" /></mxCell>
+    <mxCell id="u2_top" value="Người_dùng_B" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="840" y="90" width="30" height="60" as="geometry" /></mxCell>
+
+    <!-- Bottom Headers -->
+    <mxCell id="u1_bot" value="Người_dùng_A" style="shape=umlActor;verticalLabelPosition=top;verticalAlign=bottom;html=1;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="100" y="860" width="30" height="60" as="geometry" /></mxCell>
+    <mxCell id="sys_bot" value="Hệ_thống" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="300" y="875" width="90" height="35" as="geometry" /></mxCell>
+    <mxCell id="ai_bot" value="AI_Safety" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="490" y="875" width="90" height="35" as="geometry" /></mxCell>
+    <mxCell id="db_bot" value="CSDL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#E1D5E7;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="680" y="865" width="50" height="55" as="geometry" /></mxCell>
+    <mxCell id="u2_bot" value="Người_dùng_B" style="shape=umlActor;verticalLabelPosition=top;verticalAlign=bottom;html=1;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="840" y="860" width="30" height="60" as="geometry" /></mxCell>
+
+    <!-- Dashed Lifelines -->
+    <mxCell id="lu1" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="u1_top" target="u1_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="lsys" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="sys_top" target="sys_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="lai" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="ai_top" target="ai_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="ldb" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="db_top" target="db_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="lu2" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="u2_top" target="u2_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+    <!-- Messages -->
+    <mxCell id="sm1" value="Gửi tin nhắn trong phòng chat 1-1 (Nội dung)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="115" y="190" as="sourcePoint" /><mxPoint x="345" y="190" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="sm2" value="Yêu cầu quét rủi ro trực tuyến (SafetyShield)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="345" y="225" as="sourcePoint" /><mxPoint x="535" y="225" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="sm3" value="Đánh giá 4 nhóm nguy cơ (Lừa đảo, đe dọa, việc làm, riêng tư)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="535" y="255" as="sourcePoint" /><mxPoint x="535" y="280" as="targetPoint" /><Array as="points"><mxPoint x="570" y="255" /><mxPoint x="570" y="280" /></Array></mxGeometry></mxCell>
+    <mxCell id="sm4" value="Trả về kết quả đánh giá { threatLevel, issues }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="535" y="315" as="sourcePoint" /><mxPoint x="345" y="315" as="targetPoint" /></mxGeometry></mxCell>
+
+    <!-- alt Fragment: [Phát hiện rủi ro DANGER/WARNING] / [Tin nhắn an toàn SAFE] -->
+    <mxCell id="salt_box" value="" style="shape=rect;rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="65" y="345" width="870" height="495" as="geometry" /></mxCell>
+    <mxCell id="stab_alt" value="alt" style="shape=card;whiteSpace=wrap;html=1;size=15;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=11;align=center;" vertex="1" parent="1"><mxGeometry x="65" y="345" width="60" height="22" as="geometry" /></mxCell>
+    <mxCell id="sguard_danger" value="[Phát hiện nguy cơ rủi ro: DANGER / WARNING]" style="text;html=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="135" y="347" width="280" height="20" as="geometry" /></mxCell>
+
+    <mxCell id="sm5" value="Ghi nhật ký kiểm toán vào safetyAuditLogs" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="345" y="390" as="sourcePoint" /><mxPoint x="705" y="390" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="sm6" value="Xác nhận ghi nhật ký" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="705" y="420" as="sourcePoint" /><mxPoint x="345" y="420" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="sm7" value="Cảnh báo Người_dùng_A: 'Tin nhắn có dấu hiệu vi phạm'" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="345" y="460" as="sourcePoint" /><mxPoint x="115" y="460" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="sm8" value="BẬT MODAL CẢNH BÁO ĐỎ tới Người_dùng_B (Nguy cơ lừa đảo/tống tiền)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1.2;fontStyle=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="345" y="505" as="sourcePoint" /><mxPoint x="855" y="505" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="sm9" value="Cung cấp nút 'Chặn &amp; Báo cáo đối phương' ngay trên Modal" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="345" y="545" as="sourcePoint" /><mxPoint x="855" y="545" as="targetPoint" /></mxGeometry></mxCell>
+
+    <!-- alt else: [Tin nhắn an toàn SAFE] -->
+    <mxCell id="sline_else" value="" style="line;strokeWidth=1;dashed=1;strokeColor=#000000;" vertex="1" parent="1"><mxGeometry x="65" y="605" width="870" height="10" as="geometry" /></mxCell>
+    <mxCell id="sguard_safe" value="[Tin nhắn an toàn: SAFE]" style="text;html=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="75" y="615" width="180" height="20" as="geometry" /></mxCell>
+    <mxCell id="sm10" value="Chuyển tiếp tin nhắn an toàn tới Người_dùng_B" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="345" y="660" as="sourcePoint" /><mxPoint x="855" y="660" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="sm11" value="Hiển thị tin nhắn trò chuyện bình thường" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="855" y="700" as="sourcePoint" /><mxPoint x="855" y="725" as="targetPoint" /><Array as="points"><mxPoint x="880" y="700" /><mxPoint x="880" y="725" /></Array></mxGeometry></mxCell>
+    <mxCell id="sm12" value="Xác nhận đã gửi tin nhắn thành công" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="345" y="760" as="sourcePoint" /><mxPoint x="115" y="760" as="targetPoint" /></mxGeometry></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,620 @@
+{% extends "base.html" %}
+
+{% block title %}Bảng Điều Khiển Quản Trị - HELI Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <!-- Tiêu đề & Nút làm mới -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-forest-ink font-display flex items-center space-x-2">
+        <span>Bảng Điều Khiển Quản Trị</span>
+        <span class="px-2.5 py-0.5 rounded-pill bg-mint-mist text-pine border border-emerald-pulse/30 text-xs font-semibold">
+          Heli Admin
+        </span>
+      </h1>
+      <p class="text-xs text-graphite mt-1">
+        Quản trị tài khoản, kiểm duyệt nội dung độc hại, quản lý bình luận, báo cáo vi phạm và giám sát mạng
+      </p>
+    </div>
+
+    <button id="btn-refresh-data" onclick="fetchAdminData()" class="px-4 py-2 rounded-pill bg-white hover:bg-paper text-forest-ink text-xs font-medium border border-hairline flex items-center space-x-1.5 transition-colors shadow-subtle cursor-pointer hidden">
+      <i data-lucide="refresh-cw" id="refresh-icon" class="w-3.5 h-3.5"></i>
+      <span>Làm mới dữ liệu</span>
+    </button>
+  </div>
+
+  <!-- Loading indicator -->
+  <div id="admin-loading" class="text-center py-12 text-xs text-graphite font-mono">Đang kiểm tra quyền quản trị...</div>
+
+  <!-- Vùng thông báo nếu KHÔNG PHẢI ADMIN (Người dùng thông thường hoặc chưa đăng nhập) -->
+  <div id="admin-auth-guard" class="hidden bg-white border border-red-200 rounded-card p-8 text-center max-w-lg mx-auto my-8 shadow-card">
+    <div class="w-14 h-14 rounded-full bg-red-50 text-signal-red mx-auto flex items-center justify-center text-2xl mb-4 border border-red-100">
+      🔒
+    </div>
+    <h3 class="text-base font-bold text-forest-ink">Không có quyền truy cập trang Quản trị</h3>
+    <p class="text-xs text-graphite mt-2 mb-6 leading-relaxed">
+      Tài khoản người dùng thông thường không có quyền truy cập vào bảng điều khiển này. Trang này được thiết lập bảo mật chỉ dành riêng cho Quản trị viên (Admin).
+    </p>
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+      <a href="/" class="w-full sm:w-auto px-5 py-2.5 rounded-pill bg-mint-mist hover:bg-emerald-100 text-pine text-xs font-semibold border border-emerald-pulse/30 transition-colors">
+        Quay lại Bảng tin cộng đồng
+      </a>
+      <button onclick="openAuthModal('login')" class="w-full sm:w-auto px-5 py-2.5 rounded-pill bg-forest-ink hover:bg-black text-white text-xs font-semibold transition-colors cursor-pointer">
+        Đăng nhập tài khoản Admin
+      </button>
+    </div>
+  </div>
+
+  <!-- Nội dung Quản trị chính (Chỉ hiển thị khi đã xác thực quyền Admin) -->
+  <div id="admin-main-content" class="hidden">
+    <!-- Thẻ thống kê 5 cột thời gian thực -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4 mb-8">
+      <div class="bg-white border border-hairline rounded-card p-4 shadow-subtle flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="users" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[11px] text-graphite font-medium">Người dùng</span>
+          <p id="stat-users" class="text-xl font-bold text-forest-ink font-display">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white border border-hairline rounded-card p-4 shadow-subtle flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-mint-mist border border-emerald-pulse/30 text-pine flex items-center justify-center shrink-0">
+          <i data-lucide="file-text" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[11px] text-graphite font-medium">Bài tâm sự</span>
+          <p id="stat-posts" class="text-xl font-bold text-forest-ink font-display">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white border border-hairline rounded-card p-4 shadow-subtle flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-600 flex items-center justify-center shrink-0">
+          <i data-lucide="message-square" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[11px] text-graphite font-medium">Bình luận</span>
+          <p id="stat-comments" class="text-xl font-bold text-forest-ink font-display">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white border border-hairline rounded-card p-4 shadow-subtle flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="flag" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[11px] text-graphite font-medium">Báo cáo chờ</span>
+          <p id="stat-reports" class="text-xl font-bold text-forest-ink font-display">0</p>
+        </div>
+      </div>
+
+      <div class="bg-white border border-hairline rounded-card p-4 shadow-subtle flex items-center space-x-3 col-span-2 md:col-span-1">
+        <div class="w-10 h-10 rounded-xl bg-red-50 border border-red-200 text-signal-red flex items-center justify-center shrink-0">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-[11px] text-graphite font-medium">Lượt Safety</span>
+          <p id="stat-safety" class="text-xl font-bold text-forest-ink font-display">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Điều hướng 5 Tab quản trị -->
+    <div class="flex border-b border-hairline mb-6 space-x-2 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('users')" id="tab-btn-users" class="pb-3 px-4 text-xs font-semibold border-b-2 border-emerald-pulse text-forest-ink whitespace-nowrap cursor-pointer">
+        Quản lý Người Dùng (<span id="count-tab-users">0</span>)
+      </button>
+      <button onclick="switchTab('posts')" id="tab-btn-posts" class="pb-3 px-4 text-xs font-medium border-b-2 border-transparent text-graphite hover:text-forest-ink whitespace-nowrap cursor-pointer">
+        Quản lý Bài viết (<span id="count-tab-posts">0</span>)
+      </button>
+      <button onclick="switchTab('comments')" id="tab-btn-comments" class="pb-3 px-4 text-xs font-medium border-b-2 border-transparent text-graphite hover:text-forest-ink whitespace-nowrap cursor-pointer">
+        Quản lý Bình luận (<span id="count-tab-comments">0</span>)
+      </button>
+      <button onclick="switchTab('reports')" id="tab-btn-reports" class="pb-3 px-4 text-xs font-medium border-b-2 border-transparent text-graphite hover:text-forest-ink whitespace-nowrap cursor-pointer">
+        Báo cáo Vi phạm (<span id="count-tab-reports">0</span>)
+      </button>
+      <button onclick="switchTab('safety')" id="tab-btn-safety" class="pb-3 px-4 text-xs font-medium border-b-2 border-transparent text-graphite hover:text-forest-ink whitespace-nowrap cursor-pointer">
+        Nhật ký Safety Shield (<span id="count-tab-safety">0</span>)
+      </button>
+    </div>
+
+    <!-- ================= TAB 1: NGƯỜI DÙNG ================= -->
+    <div id="tab-pane-users" class="space-y-3"></div>
+
+    <!-- ================= TAB 2: BÀI VIẾT ================= -->
+    <div id="tab-pane-posts" class="space-y-3 hidden"></div>
+
+    <!-- ================= TAB 3: BÌNH LUẬN ================= -->
+    <div id="tab-pane-comments" class="space-y-3 hidden"></div>
+
+    <!-- ================= TAB 4: BÁO CÁO VI PHẠM ================= -->
+    <div id="tab-pane-reports" class="space-y-4 hidden">
+      <!-- Bộ lọc trạng thái báo cáo -->
+      <div class="flex items-center space-x-2 text-xs">
+        <span class="text-graphite font-medium flex items-center space-x-1">
+          <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+          <span>Lọc trạng thái:</span>
+        </span>
+        <button onclick="filterReports('ALL')" id="rep-filter-ALL" class="px-3 py-1 rounded-pill text-[11px] font-medium border bg-forest-ink text-white border-forest-ink cursor-pointer">Tất cả</button>
+        <button onclick="filterReports('PENDING')" id="rep-filter-PENDING" class="px-3 py-1 rounded-pill text-[11px] font-medium border bg-white text-graphite border-hairline cursor-pointer">Chờ xử lý</button>
+        <button onclick="filterReports('RESOLVED')" id="rep-filter-RESOLVED" class="px-3 py-1 rounded-pill text-[11px] font-medium border bg-white text-graphite border-hairline cursor-pointer">Đã giải quyết</button>
+        <button onclick="filterReports('REJECTED')" id="rep-filter-REJECTED" class="px-3 py-1 rounded-pill text-[11px] font-medium border bg-white text-graphite border-hairline cursor-pointer">Đã bác bỏ</button>
+      </div>
+      <div id="reports-list-container" class="space-y-3"></div>
+    </div>
+
+    <!-- ================= TAB 5: SAFETY SHIELD ================= -->
+    <div id="tab-pane-safety" class="space-y-3 hidden"></div>
+  </div>
+</div>
+
+<script>
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  let adminUsers = [];
+  let adminPosts = [];
+  let adminComments = [];
+  let adminReports = [];
+  let adminSafetyLogs = [];
+  let currentReportFilter = 'ALL';
+
+  async function fetchAdminData() {
+    const icon = document.getElementById('refresh-icon');
+    if (icon) icon.classList.add('animate-spin');
+    document.getElementById('admin-loading').classList.remove('hidden');
+
+    // Chặn tức thì người dùng không có quyền quản trị
+    if (currentUser && currentUser.role !== 'admin') {
+      document.getElementById('admin-auth-guard').classList.remove('hidden');
+      document.getElementById('admin-main-content').classList.add('hidden');
+      document.getElementById('btn-refresh-data').classList.add('hidden');
+      document.getElementById('admin-loading').classList.add('hidden');
+      if (icon) icon.classList.remove('animate-spin');
+      return;
+    }
+
+    try {
+      const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+      
+      const [statsRes, postsRes, usersRes, reportsRes, commentsRes] = await Promise.all([
+        fetch('/api/admin/stats', { headers, credentials: 'include' }),
+        fetch('/api/admin/posts', { headers, credentials: 'include' }),
+        fetch('/api/admin/users', { headers, credentials: 'include' }),
+        fetch('/api/admin/reports', { headers, credentials: 'include' }),
+        fetch('/api/admin/comments', { headers, credentials: 'include' })
+      ]);
+
+      if (statsRes.status === 401 || statsRes.status === 403) {
+        document.getElementById('admin-auth-guard').classList.remove('hidden');
+        document.getElementById('admin-main-content').classList.add('hidden');
+        document.getElementById('btn-refresh-data').classList.add('hidden');
+        document.getElementById('admin-loading').classList.add('hidden');
+        return;
+      }
+
+      document.getElementById('admin-auth-guard').classList.add('hidden');
+      document.getElementById('admin-main-content').classList.remove('hidden');
+      document.getElementById('btn-refresh-data').classList.remove('hidden');
+
+      const statsData = await statsRes.json();
+      const postsData = await postsRes.json();
+      const usersData = await usersRes.json();
+      const reportsData = await reportsRes.json();
+      const commentsData = await commentsRes.json();
+
+      adminUsers = usersData.users || [];
+      adminPosts = postsData.posts || [];
+      adminReports = reportsData.reports || [];
+      adminComments = commentsData.comments || [];
+      adminSafetyLogs = statsData.recentSafetyLogs || [];
+
+      // Render stats
+      const s = statsData.stats || {};
+      document.getElementById('stat-users').innerText = s.totalUsers || adminUsers.length;
+      document.getElementById('stat-posts').innerText = s.totalPosts || adminPosts.length;
+      document.getElementById('stat-comments').innerText = s.totalComments || adminComments.length;
+      document.getElementById('stat-reports').innerText = s.pendingReports || adminReports.filter(r => r.status === 'PENDING').length;
+      document.getElementById('stat-safety').innerText = s.totalSafetyCalls || adminSafetyLogs.length;
+
+      document.getElementById('count-tab-users').innerText = adminUsers.length;
+      document.getElementById('count-tab-posts').innerText = adminPosts.length;
+      document.getElementById('count-tab-comments').innerText = adminComments.length;
+      document.getElementById('count-tab-reports').innerText = adminReports.length;
+      document.getElementById('count-tab-safety').innerText = adminSafetyLogs.length;
+
+      renderUsersTab();
+      renderPostsTab();
+      renderCommentsTab();
+      renderReportsTab();
+      renderSafetyTab();
+
+    } catch (err) {
+      console.error('Lỗi nạp dữ liệu admin:', err);
+    } finally {
+      document.getElementById('admin-loading').classList.add('hidden');
+      if (icon) icon.classList.remove('animate-spin');
+    }
+  }
+
+  // Chuyển Tab
+  function switchTab(tabKey) {
+    ['users', 'posts', 'comments', 'reports', 'safety'].forEach(k => {
+      document.getElementById(`tab-pane-${k}`).classList.add('hidden');
+      document.getElementById(`tab-btn-${k}`).className = 'pb-3 px-4 text-xs font-medium border-b-2 border-transparent text-graphite hover:text-forest-ink whitespace-nowrap cursor-pointer';
+    });
+    document.getElementById(`tab-pane-${tabKey}`).classList.remove('hidden');
+    document.getElementById(`tab-btn-${tabKey}`).className = 'pb-3 px-4 text-xs font-semibold border-b-2 border-emerald-pulse text-forest-ink whitespace-nowrap cursor-pointer';
+    lucide.createIcons();
+  }
+
+  // 1. Render Users Tab (ĐÃ SỬA LỖI AVATAR TRÀN CHỮ)
+  function renderUsersTab() {
+    const container = document.getElementById('tab-pane-users');
+    if (!adminUsers.length) {
+      container.innerHTML = '<p class="text-center py-12 text-xs text-graphite">Chưa có người dùng nào.</p>';
+      return;
+    }
+
+    container.innerHTML = adminUsers.map(u => {
+      const isSuspended = u.status === 'SUSPENDED';
+      const isAdmin = u.role === 'admin';
+      const hasImg = u.avatar_url && (u.avatar_url.startsWith('/') || u.avatar_url.startsWith('http'));
+
+      let avatarHtml = `<span class="text-xs font-bold text-forest-ink">${escapeHtml((u.anonymous_name || 'US').slice(-2))}</span>`;
+      if (hasImg) {
+        avatarHtml = `<img src="${escapeHtml(u.avatar_url)}" alt="Avatar" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+      } else if (u.avatar_url) {
+        avatarHtml = `<span class="text-base">${escapeHtml(u.avatar_url)}</span>`;
+      }
+
+      const roleBadge = isAdmin 
+        ? '<span class="text-[10px] px-2 py-0.5 rounded-pill font-mono bg-purple-50 text-purple-700 border border-purple-200">ADMIN</span>'
+        : u.is_guest 
+        ? '<span class="text-[10px] px-2 py-0.5 rounded-pill font-mono bg-paper text-graphite border border-hairline">GUEST</span>'
+        : '<span class="text-[10px] px-2 py-0.5 rounded-pill font-mono bg-mint-mist text-pine border border-emerald-pulse/30">REGISTERED</span>';
+
+      const safeName = escapeHtml(u.anonymous_name || 'Người dùng');
+      const jsSafeName = safeName.replace(/'/g, "\\'");
+
+      return `
+        <div class="bg-white border rounded-card p-4 shadow-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${isSuspended ? 'border-red-200 bg-red-50/20' : 'border-hairline'}">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-full bg-paper border border-hairline flex items-center justify-center overflow-hidden shrink-0">
+              ${avatarHtml}
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="text-sm font-bold text-forest-ink">${safeName}</span>
+                ${u.username ? `<span class="text-xs font-mono text-graphite">(@${escapeHtml(u.username)})</span>` : ''}
+                ${roleBadge}
+              </div>
+              <div class="flex items-center space-x-3 text-[11px] text-graphite mt-1 flex-wrap gap-y-1">
+                <span>Trạng thái: <strong class="${isSuspended ? 'text-signal-red font-semibold' : 'text-pine font-semibold'}">${escapeHtml(u.status)}</strong></span>
+                ${u.recovery_email ? `<span>Email: ${escapeHtml(u.recovery_email)}</span>` : ''}
+                <span>Tạo lúc: ${new Date(u.created_at).toLocaleDateString('vi-VN')}</span>
+              </div>
+            </div>
+          </div>
+
+          ${!isAdmin ? `
+            <div class="self-end sm:self-center">
+              <button onclick="toggleUserStatus('${escapeHtml(u.id)}', '${escapeHtml(u.status)}', '${jsSafeName}')" class="px-3.5 py-1.5 rounded-pill text-xs font-medium border flex items-center space-x-1.5 transition-colors cursor-pointer ${
+                isSuspended 
+                  ? 'bg-mint-mist hover:bg-emerald-100 text-pine border-emerald-pulse/40' 
+                  : 'bg-red-50 hover:bg-red-100 text-signal-red border-red-200'
+              }">
+                <i data-lucide="${isSuspended ? 'unlock' : 'lock'}" class="w-3.5 h-3.5"></i>
+                <span>${isSuspended ? 'Mở khóa' : 'Khóa tài khoản'}</span>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  // 2. Render Posts Tab
+  function renderPostsTab() {
+    const container = document.getElementById('tab-pane-posts');
+    if (!adminPosts.length) {
+      container.innerHTML = '<p class="text-center py-12 text-xs text-graphite">Chưa có bài viết nào.</p>';
+      return;
+    }
+
+    container.innerHTML = adminPosts.map(p => `
+      <div class="bg-white border border-hairline rounded-card p-4 shadow-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div class="space-y-1.5 flex-1 pr-4">
+          <div class="flex items-center space-x-2">
+            <span class="text-xs font-semibold text-forest-ink font-mono">${escapeHtml(p.anonymous_name || 'Người dùng')}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-pill bg-paper text-graphite border border-hairline">${escapeHtml(p.mood_tag || 'Cảm xúc')}</span>
+            ${p.is_private ? '<span class="text-[10px] px-2 py-0.5 rounded-pill bg-amber-50 text-amber-700 border border-amber-200">Chỉ mình tôi</span>' : ''}
+            <span class="text-[10px] px-2 py-0.5 rounded-pill font-medium border ${p.status === 'APPROVED' ? 'bg-mint-mist text-pine border-emerald-pulse/30' : 'bg-red-50 text-signal-red border-red-200'}">
+              ${escapeHtml(p.status)}
+            </span>
+          </div>
+          <p class="text-xs text-forest-ink line-clamp-2">${escapeHtml(p.content)}</p>
+          <div class="flex items-center space-x-4 text-[10px] text-graphite">
+            <span>${new Date(p.created_at).toLocaleDateString('vi-VN')}</span>
+            <span>${p.comment_count || 0} bình luận</span>
+            <span>${p.like_count || 0} lượt thích</span>
+            ${p.report_count > 0 ? `<span class="text-signal-red font-semibold">${p.report_count} báo cáo</span>` : ''}
+          </div>
+        </div>
+
+        <button onclick="deletePost('${escapeHtml(p.id)}')" class="p-2 rounded-pill bg-paper hover:bg-red-50 hover:text-signal-red text-graphite border border-hairline transition-colors cursor-pointer" title="Xóa bài viết">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  // 3. Render Comments Tab (MỚI)
+  function renderCommentsTab() {
+    const container = document.getElementById('tab-pane-comments');
+    if (!adminComments.length) {
+      container.innerHTML = '<p class="text-center py-12 text-xs text-graphite">Chưa có bình luận nào trên hệ thống.</p>';
+      return;
+    }
+
+    container.innerHTML = adminComments.map(c => {
+      const hasImg = c.avatar_url && (c.avatar_url.startsWith('/') || c.avatar_url.startsWith('http'));
+      let avt = `<span class="text-[10px] font-bold text-forest-ink">${escapeHtml((c.author_name || 'CM').slice(-2))}</span>`;
+      if (hasImg) {
+        avt = `<img src="${escapeHtml(c.avatar_url)}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/images/avatars/avatar_plant.svg';" />`;
+      } else if (c.avatar_url) {
+        avt = `<span class="text-xs">${escapeHtml(c.avatar_url)}</span>`;
+      }
+
+      return `
+        <div class="bg-white border border-hairline rounded-card p-4 shadow-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div class="space-y-1.5 flex-1 pr-4">
+            <div class="flex items-center space-x-2">
+              <div class="w-6 h-6 rounded-full bg-paper border border-hairline flex items-center justify-center overflow-hidden shrink-0">
+                ${avt}
+              </div>
+              <span class="text-xs font-semibold text-forest-ink font-mono">${escapeHtml(c.author_name)}</span>
+              ${c.is_ai_bot ? '<span class="text-[10px] px-2 py-0.5 rounded-pill bg-mint-mist text-pine border border-emerald-pulse/30 font-semibold">AI Bot</span>' : ''}
+              <span class="text-[10px] text-graphite">${new Date(c.created_at).toLocaleString('vi-VN')}</span>
+            </div>
+            
+            <p class="text-xs text-forest-ink bg-paper p-2.5 rounded-xl border border-hairline/70">
+              "${escapeHtml(c.content)}"
+            </p>
+
+            <div class="text-[10px] text-graphite flex items-center space-x-1">
+              <span>Thuộc bài viết:</span>
+              <span class="italic truncate max-w-md text-forest-ink">"${escapeHtml(c.post_content || 'Chi tiết bài viết')}"</span>
+              ${c.post_mood ? `<span class="px-1.5 py-0.2 rounded-md bg-paper border border-hairline text-[9px]">${escapeHtml(c.post_mood)}</span>` : ''}
+            </div>
+          </div>
+
+          <button onclick="deleteComment('${escapeHtml(c.id)}')" class="p-2 rounded-pill bg-paper hover:bg-red-50 hover:text-signal-red text-graphite border border-hairline transition-colors cursor-pointer" title="Xóa bình luận">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  // 4. Render Reports Tab (NÂNG CẤP BỘ LỌC)
+  function renderReportsTab() {
+    const container = document.getElementById('reports-list-container');
+    const filtered = adminReports.filter(r => currentReportFilter === 'ALL' || r.status === currentReportFilter);
+
+    if (!filtered.length) {
+      container.innerHTML = '<p class="text-center py-12 text-xs text-graphite">Không có báo cáo vi phạm nào ở mục này.</p>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(r => {
+      const isPending = r.status === 'PENDING';
+      const badgeClass = r.status === 'RESOLVED' 
+        ? 'bg-mint-mist text-pine border-emerald-pulse/30' 
+        : r.status === 'REJECTED' 
+        ? 'bg-paper text-graphite border-hairline' 
+        : 'bg-amber-100 text-amber-800 border-amber-300 font-bold';
+
+      return `
+        <div class="bg-white border rounded-card p-4 shadow-subtle ${isPending ? 'border-amber-300 bg-amber-50/10' : 'border-hairline'}">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 mb-2">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-bold text-signal-red flex items-center space-x-1">
+                <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                <span>${escapeHtml(r.reason)}</span>
+              </span>
+              <span class="text-[10px] px-2 py-0.5 rounded-pill font-mono border ${badgeClass}">
+                ${escapeHtml(r.status)}
+              </span>
+            </div>
+            <span class="text-[10px] text-graphite font-mono">
+              ${new Date(r.created_at).toLocaleString('vi-VN')}
+            </span>
+          </div>
+
+          <div class="bg-paper p-3 rounded-xl border border-hairline text-xs mb-3 space-y-1">
+            <div class="flex items-center justify-between text-graphite text-[11px] flex-wrap gap-1">
+              <span>Tác giả: <strong>${escapeHtml(r.author_name || 'Người dùng')}</strong> (${escapeHtml(r.post_mood || 'Cảm xúc')})</span>
+              <span>Người báo cáo: <strong>${escapeHtml(r.reporter_name || 'Người ẩn danh')}</strong></span>
+            </div>
+            <p class="text-forest-ink italic">"${escapeHtml(r.post_content || '')}"</p>
+            ${r.details ? `<p class="text-[11px] text-graphite pt-1 border-t border-hairline/60">Chi tiết: ${escapeHtml(r.details)}</p>` : ''}
+          </div>
+
+          ${isPending ? `
+            <div class="flex items-center justify-end space-x-2 flex-wrap gap-y-2">
+              <button onclick="resolveReport('${escapeHtml(r.id)}', 'REJECTED')" class="px-3 py-1.5 rounded-pill bg-paper hover:bg-gray-200 text-graphite text-xs font-medium border border-hairline transition-colors cursor-pointer">
+                Bác bỏ (Không vi phạm)
+              </button>
+              <button onclick="resolveReport('${escapeHtml(r.id)}', 'RESOLVED', false)" class="px-3 py-1.5 rounded-pill bg-white hover:bg-mint-mist text-pine border border-emerald-pulse/40 text-xs font-medium transition-colors cursor-pointer">
+                Đánh dấu đã nhắc nhở
+              </button>
+              <button onclick="resolveReport('${escapeHtml(r.id)}', 'RESOLVED', true, '${escapeHtml(r.post_id)}')" class="px-3 py-1.5 rounded-pill bg-signal-red hover:bg-red-700 text-white text-xs font-medium shadow-subtle transition-colors cursor-pointer">
+                Xác nhận vi phạm & Xóa bài viết
+              </button>
+            </div>
+          ` : `
+            <div class="text-right text-[11px] text-graphite">
+              Báo cáo đã xử lý với trạng thái: <strong>${r.status}</strong>
+            </div>
+          `}
+        </div>
+      `;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  function filterReports(status) {
+    currentReportFilter = status;
+    ['ALL', 'PENDING', 'RESOLVED', 'REJECTED'].forEach(k => {
+      document.getElementById(`rep-filter-${k}`).className = k === status 
+        ? 'px-3 py-1 rounded-pill text-[11px] font-medium border bg-forest-ink text-white border-forest-ink cursor-pointer'
+        : 'px-3 py-1 rounded-pill text-[11px] font-medium border bg-white text-graphite border-hairline cursor-pointer';
+    });
+    renderReportsTab();
+  }
+
+  // 5. Render Safety Tab
+  function renderSafetyTab() {
+    const container = document.getElementById('tab-pane-safety');
+    if (!adminSafetyLogs.length) {
+      container.innerHTML = '<p class="text-center py-12 text-xs text-graphite">Chưa có lượt quét an toàn nào.</p>';
+      return;
+    }
+
+    container.innerHTML = adminSafetyLogs.map(log => {
+      const isDanger = log.risk_level === 'DANGER';
+      const isWarning = log.risk_level === 'WARNING';
+      const issues = Array.isArray(log.flagged_issues) ? log.flagged_issues : [];
+
+      return `
+        <div class="bg-white border rounded-xl p-4 shadow-subtle ${isDanger ? 'border-signal-red/40 bg-red-50/20' : isWarning ? 'border-amber-200 bg-amber-50/20' : 'border-hairline'}">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-semibold text-forest-ink font-mono">${escapeHtml(log.anonymous_name || 'Người dùng')}</span>
+              <span class="text-[10px] px-2.5 py-0.5 rounded-pill font-medium border ${isDanger ? 'bg-red-50 text-signal-red border-signal-red/30' : isWarning ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-mint-mist text-pine border-emerald-pulse/30'}">
+                ${escapeHtml(log.risk_level)}
+              </span>
+              ${log.emergency_alert ? '<span class="text-[10px] px-2.5 py-0.5 rounded-pill bg-signal-red text-white font-bold animate-pulse">CẢNH BÁO KHẨN CẤP</span>' : ''}
+            </div>
+            <span class="text-[10px] text-graphite">${new Date(log.created_at).toLocaleString('vi-VN')}</span>
+          </div>
+
+          <ul class="text-xs text-forest-ink space-y-1">
+            ${issues.map(iss => `<li class="flex items-start space-x-1.5"><span class="text-signal-red mt-0.5">•</span><span>${escapeHtml(iss)}</span></li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }).join('');
+    lucide.createIcons();
+  }
+
+  // Action Handlers
+  async function toggleUserStatus(userId, currentStatus, name) {
+    const isLocking = currentStatus === 'ACTIVE';
+    const newStatus = isLocking ? 'SUSPENDED' : 'ACTIVE';
+    if (!confirm(`Bạn có chắc chắn muốn ${isLocking ? 'KHÓA' : 'MỞ KHÓA'} tài khoản "${name}" không?`)) return;
+
+    try {
+      const headers = { 'Content-Type': 'application/json', ...(currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {}) };
+      const res = await fetch(`/api/admin/users/${userId}/status`, {
+        method: 'PUT',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (res.ok) {
+        fetchAdminData();
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Lỗi khi cập nhật trạng thái.');
+      }
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  async function deletePost(postId) {
+    if (!confirm('Bạn có chắc chắn muốn xóa bài viết này không?')) return;
+    try {
+      const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+      const res = await fetch(`/api/admin/posts/${postId}`, { method: 'DELETE', headers, credentials: 'include' });
+      if (res.ok) {
+        fetchAdminData();
+      } else {
+        alert('Lỗi xóa bài viết.');
+      }
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  async function deleteComment(commentId) {
+    if (!confirm('Bạn có chắc chắn muốn xóa bình luận này không?')) return;
+    try {
+      const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+      const res = await fetch(`/api/admin/comments/${commentId}`, { method: 'DELETE', headers, credentials: 'include' });
+      if (res.ok) {
+        fetchAdminData();
+      } else {
+        alert('Lỗi xóa bình luận.');
+      }
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  async function resolveReport(reportId, status, shouldDeletePost = false, postId = null) {
+    try {
+      const headers = { 'Content-Type': 'application/json', ...(currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {}) };
+      const res = await fetch(`/api/admin/reports/${reportId}`, {
+        method: 'PUT',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({ status })
+      });
+
+      if (shouldDeletePost && postId) {
+        await fetch(`/api/admin/posts/${postId}`, { method: 'DELETE', headers, credentials: 'include' });
+      }
+
+      if (res.ok) {
+        fetchAdminData();
+      } else {
+        alert('Lỗi khi xử lý báo cáo.');
+      }
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  // Tự động tải lại dữ liệu khi phiên người dùng sẵn sàng
+  function onSessionLoaded(user) {
+    if (!user || user.role !== 'admin') {
+      document.getElementById('admin-auth-guard').classList.remove('hidden');
+      document.getElementById('admin-main-content').classList.add('hidden');
+      document.getElementById('btn-refresh-data').classList.add('hidden');
+      document.getElementById('admin-loading').classList.add('hidden');
+    } else {
+      fetchAdminData();
+    }
+  }
+
+  // Tự động tải dữ liệu khi trang mở
+  document.addEventListener('DOMContentLoaded', () => {
+    fetchAdminData();
+  });
+</script>
+{% endblock %}

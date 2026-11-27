@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-23T18:00:00.000Z" agent="DACS4-VKU-Report-Style" version="24.0.0">
+  <diagram id="fig_8_2_seq_mood" name="Figure 8.2. Biểu đồ tuần tự Theo dõi cảm xúc &amp; Tự chăm sóc">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+    <mxCell id="f_box" value="" style="shape=rect;rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+      <mxGeometry x="60" y="30" width="880" height="920" as="geometry" />
+    </mxCell>
+    <mxCell id="t_seq" value="Trình tự Theo dõi cảm xúc &amp; Thử thách 7 ngày tự chăm sóc" style="text;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="270" y="45" width="460" height="30" as="geometry" />
+    </mxCell>
+
+    <mxCell id="act_top" value="Người_dùng" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="135" y="90" width="30" height="60" as="geometry" /></mxCell>
+    <mxCell id="sys_top" value="Hệ_thống" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="380" y="115" width="100" height="35" as="geometry" /></mxCell>
+    <mxCell id="ai_top" value="Gemini_AI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="600" y="115" width="100" height="35" as="geometry" /></mxCell>
+    <mxCell id="db_top" value="CSDL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#E1D5E7;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="815" y="95" width="50" height="55" as="geometry" /></mxCell>
+
+    <mxCell id="act_bot" value="Người_dùng" style="shape=umlActor;verticalLabelPosition=top;verticalAlign=bottom;html=1;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="135" y="860" width="30" height="60" as="geometry" /></mxCell>
+    <mxCell id="sys_bot" value="Hệ_thống" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="380" y="875" width="100" height="35" as="geometry" /></mxCell>
+    <mxCell id="ai_bot" value="Gemini_AI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="600" y="875" width="100" height="35" as="geometry" /></mxCell>
+    <mxCell id="db_bot" value="CSDL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#E1D5E7;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="815" y="865" width="50" height="55" as="geometry" /></mxCell>
+
+    <mxCell id="line_act" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="act_top" target="act_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="line_sys" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="sys_top" target="sys_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="line_ai" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="ai_top" target="ai_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="line_db" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="db_top" target="db_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+    <mxCell id="mm1" value="Gửi điểm số cảm xúc (1-5), nhãn tâm trạng ('Hy vọng'...) &amp; ghi chú" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="150" y="190" as="sourcePoint" /><mxPoint x="430" y="190" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="mm2" value="Gửi thông tin cảm xúc tới Gemini API" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="235" as="sourcePoint" /><mxPoint x="650" y="235" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="mm3" value="Tạo lời khuyên động viên &amp; bài tập thở cá nhân hóa" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="650" y="265" as="sourcePoint" /><mxPoint x="650" y="290" as="targetPoint" /><Array as="points"><mxPoint x="685" y="265" /><mxPoint x="685" y="290" /></Array></mxGeometry></mxCell>
+    <mxCell id="mm4" value="Trả về lời khuyên tâm lý động viên" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="650" y="330" as="sourcePoint" /><mxPoint x="430" y="330" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="mm5" value="INSERT INTO moodTracking (userId, score, tag, note, aiAdvice)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="380" as="sourcePoint" /><mxPoint x="840" y="380" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="mm6" value="Xác nhận lưu cảm xúc hôm nay" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="840" y="415" as="sourcePoint" /><mxPoint x="430" y="415" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="mm7" value="UPDATE selfCareProgress SET completed=1 WHERE dayNumber=?" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="470" as="sourcePoint" /><mxPoint x="840" y="470" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="mm8" value="Đếm số ngày hoàn thành &amp; tính toán huy hiệu mới" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="520" as="sourcePoint" /><mxPoint x="840" y="520" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="mm9" value="Trả về { completedCount, badge: 'Kiên Trì' }" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="840" y="560" as="sourcePoint" /><mxPoint x="430" y="560" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="mm10" value="Phản hồi HTTP 200 OK kèm lời khuyên AI &amp; Huy hiệu mới" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="620" as="sourcePoint" /><mxPoint x="150" y="620" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="mm11" value="Cập nhật biểu đồ cảm xúc 14 ngày &amp; mở khóa huy hiệu thành tựu" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="150" y="660" as="sourcePoint" /><mxPoint x="150" y="685" as="targetPoint" /><Array as="points"><mxPoint x="180" y="660" /><mxPoint x="180" y="685" /></Array></mxGeometry></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

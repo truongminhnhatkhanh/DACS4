@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-23T18:00:00.000Z" agent="DACS4-VKU-Report-Style" version="24.0.0">
+  <diagram id="fig_8_1_seq_ai_chat" name="Figure 8.1. Biểu đồ tuần tự Tâm sự cùng Trợ lý AI">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+    <mxCell id="f_box" value="" style="shape=rect;rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1">
+      <mxGeometry x="60" y="30" width="880" height="920" as="geometry" />
+    </mxCell>
+    <mxCell id="t_seq" value="Trình tự Tâm sự cùng Trợ lý AI (Heli Listener / Healing)" style="text;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="290" y="45" width="420" height="30" as="geometry" />
+    </mxCell>
+
+    <mxCell id="act_top" value="Người_dùng" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="135" y="90" width="30" height="60" as="geometry" /></mxCell>
+    <mxCell id="sys_top" value="Hệ_thống" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="380" y="115" width="100" height="35" as="geometry" /></mxCell>
+    <mxCell id="ai_top" value="Gemini_AI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="600" y="115" width="100" height="35" as="geometry" /></mxCell>
+    <mxCell id="db_top" value="CSDL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#E1D5E7;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="815" y="95" width="50" height="55" as="geometry" /></mxCell>
+
+    <mxCell id="act_bot" value="Người_dùng" style="shape=umlActor;verticalLabelPosition=top;verticalAlign=bottom;html=1;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="135" y="860" width="30" height="60" as="geometry" /></mxCell>
+    <mxCell id="sys_bot" value="Hệ_thống" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="380" y="875" width="100" height="35" as="geometry" /></mxCell>
+    <mxCell id="ai_bot" value="Gemini_AI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="600" y="875" width="100" height="35" as="geometry" /></mxCell>
+    <mxCell id="db_bot" value="CSDL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#E1D5E7;strokeColor=#000000;strokeWidth=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="815" y="865" width="50" height="55" as="geometry" /></mxCell>
+
+    <mxCell id="line_act" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="act_top" target="act_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="line_sys" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="sys_top" target="sys_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="line_ai" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="ai_top" target="ai_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="line_db" value="" style="edgeStyle=none;dashed=1;strokeColor=#666666;strokeWidth=1;endArrow=none;" edge="1" parent="1" source="db_top" target="db_bot"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+    <mxCell id="am1" value="Chọn 1 trong 3 Trợ lý AI (Heli Lắng Nghe / An Nhiên / Minh Trí)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="150" y="190" as="sourcePoint" /><mxPoint x="430" y="190" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="am2" value="Truy vấn lịch sử trò chuyện cũ (aiChatHistory)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="230" as="sourcePoint" /><mxPoint x="840" y="230" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="am3" value="Trả về danh sách tin nhắn cũ đã lưu" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="840" y="265" as="sourcePoint" /><mxPoint x="430" y="265" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="am4" value="Hiển thị lại toàn bộ lịch sử cuộc trò chuyện" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="300" as="sourcePoint" /><mxPoint x="150" y="300" as="targetPoint" /></mxGeometry></mxCell>
+
+    <!-- Loop: [Cuộc hội thoại tiếp diễn] -->
+    <mxCell id="aloop_box" value="" style="shape=rect;rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;strokeWidth=1.5;" vertex="1" parent="1"><mxGeometry x="75" y="340" width="850" height="500" as="geometry" /></mxCell>
+    <mxCell id="atab_loop" value="loop" style="shape=card;whiteSpace=wrap;html=1;size=15;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontStyle=1;fontSize=11;align=center;" vertex="1" parent="1"><mxGeometry x="75" y="340" width="60" height="22" as="geometry" /></mxCell>
+    <mxCell id="aguard_loop" value="[Người dùng tiếp tục tâm sự cùng AI]" style="text;html=1;fontStyle=1;fontSize=11;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="145" y="342" width="250" height="20" as="geometry" /></mxCell>
+
+    <mxCell id="am5" value="Gửi tin nhắn tâm sự (message)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="150" y="380" as="sourcePoint" /><mxPoint x="430" y="380" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="am6" value="Lưu tin nhắn người dùng vào aiChatHistory (sender='user')" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="420" as="sourcePoint" /><mxPoint x="840" y="420" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="am7" value="Gửi prompt persona + ngữ cảnh tới Gemini API" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="470" as="sourcePoint" /><mxPoint x="650" y="470" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="am8" value="Phân tích tâm lý &amp; sinh lời an ủi thấu cảm" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="650" y="500" as="sourcePoint" /><mxPoint x="650" y="525" as="targetPoint" /><Array as="points"><mxPoint x="685" y="500" /><mxPoint x="685" y="525" /></Array></mxGeometry></mxCell>
+    <mxCell id="am9" value="Trả về lời phản hồi ấm áp từ AI" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="650" y="565" as="sourcePoint" /><mxPoint x="430" y="565" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="am10" value="Lưu tin nhắn phản hồi vào aiChatHistory (sender='ai')" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="615" as="sourcePoint" /><mxPoint x="840" y="615" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="am11" value="Xác nhận lưu lịch sử hoàn tất" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="840" y="650" as="sourcePoint" /><mxPoint x="430" y="650" as="targetPoint" /></mxGeometry></mxCell>
+    <mxCell id="am12" value="Hiển thị tin nhắn hồi đáp của Trợ lý AI trên giao diện" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=6;strokeColor=#000000;strokeWidth=1;fontSize=11;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="430" y="700" as="sourcePoint" /><mxPoint x="150" y="700" as="targetPoint" /></mxGeometry></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

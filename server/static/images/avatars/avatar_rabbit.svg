@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" rx="60" fill="#fce7f3" />
+  <!-- Rabbit Ears -->
+  <ellipse cx="44" cy="32" rx="10" ry="24" fill="#ffffff" transform="rotate(-10 44 32)" />
+  <ellipse cx="44" cy="32" rx="5" ry="17" fill="#f472b6" transform="rotate(-10 44 32)" opacity="0.6" />
+  <ellipse cx="76" cy="32" rx="10" ry="24" fill="#ffffff" transform="rotate(10 76 32)" />
+  <ellipse cx="76" cy="32" rx="5" ry="17" fill="#f472b6" transform="rotate(10 76 32)" opacity="0.6" />
+  <!-- Head -->
+  <circle cx="60" cy="72" r="32" fill="#ffffff" />
+  <!-- Eyes -->
+  <ellipse cx="48" cy="68" rx="3.5" ry="5" fill="#831843" />
+  <circle cx="47" cy="66" r="1.5" fill="#ffffff" />
+  <ellipse cx="72" cy="68" rx="3.5" ry="5" fill="#831843" />
+  <circle cx="71" cy="66" r="1.5" fill="#ffffff" />
+  <!-- Nose & Mouth -->
+  <polygon points="58,74 62,74 60,77" fill="#ec4899" />
+  <path d="M 56 79 Q 60 83 64 79" fill="none" stroke="#831843" stroke-width="2" stroke-linecap="round" />
+  <!-- Cheeks -->
+  <circle cx="41" cy="75" r="5" fill="#f472b6" opacity="0.5" />
+  <circle cx="79" cy="75" r="5" fill="#f472b6" opacity="0.5" />
+</svg>

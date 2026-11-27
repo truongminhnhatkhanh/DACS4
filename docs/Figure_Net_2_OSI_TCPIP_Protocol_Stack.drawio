@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-27T12:00:00.000Z" agent="DACS4-Network-Diagrams" version="24.0.0">
+  <diagram id="net_diag" name="Figure Net-2 OSI TCP-IP Protocol Stack">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+<mxCell id="box_frame_2" value="MÔ HÌNH CHỒNG GIAO THỨC TCP/IP &amp; ÁNH XẠ CÔNG NGHỆ MẠNG (HELI PLATFORM)" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;fillColor=#F8FAFC;strokeColor=#0F172A;strokeWidth=2;fontSize=14;fontColor=#0F172A;" vertex="1" parent="1">
+  <mxGeometry x="60" y="40" width="1400" height="850" as="geometry" />
+</mxCell>
+
+<mxCell id="l_app" value="TẦNG ỨNG DỤNG (APPLICATION LAYER)&#xa;• Luồng 1 (REST API): HTTP/1.1 &amp; HTTP/2 (JSON, Bearer JWT)&#xa;• Luồng 2 (Realtime Signaling): WebSocket (RFC 6455) &amp; Socket.IO Protocol&#xa;• Luồng 3 (P2P Data): RTCDataChannel Ephemeral JSON String (Zero-Storage)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.5;fontStyle=1;fontSize=12;fontColor=#166534;align=left;spacingLeft=20;" vertex="1" parent="1">
+  <mxGeometry x="100" y="100" width="1320" height="100" as="geometry" />
+</mxCell>
+
+<mxCell id="l_sec" value="TẦNG BẢO MẬT &amp; MÃ HÓA (SECURITY LAYER)&#xa;• Client - Server: TLS 1.3 (HTTPS &amp; WSS)&#xa;• Peer - to - Peer: DTLS 1.2 / 1.3 (Datagram Transport Layer Security - RFC 6347)&#xa;• Thuật toán bắt tay: ECDHE + AES-128-GCM, xác thực hàm băm HMAC-SHA256" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;fontStyle=1;fontSize=12;fontColor=#1E40AF;align=left;spacingLeft=20;" vertex="1" parent="1">
+  <mxGeometry x="100" y="230" width="1320" height="100" as="geometry" />
+</mxCell>
+
+<mxCell id="l_trans" value="TẦNG VẬN CHUYỂN (TRANSPORT LAYER)&#xa;• Luồng Client - Server &amp; Socket.IO: TCP (RFC 793) - Hướng kết nối tin cậy, Flow Control, Congestion Control&#xa;• Luồng WebRTC P2P DataChannel: SCTP (Stream Control Transmission Protocol - RFC 4960) đóng gói trong UDP&#xa;• NAT Traversal: UDP (RFC 768) cho các gói tin STUN Binding Request / Response" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=1.5;fontStyle=1;fontSize=12;fontColor=#6B21A8;align=left;spacingLeft=20;" vertex="1" parent="1">
+  <mxGeometry x="100" y="360" width="1320" height="110" as="geometry" />
+</mxCell>
+
+<mxCell id="l_net" value="TẦNG MẠNG / INTERNET (INTERNET LAYER)&#xa;• Giao thức định tuyến: IPv4 / IPv6, ICMP&#xa;• Xuyên tường lửa &amp; Ánh xạ địa chỉ NAT: STUN (RFC 5389), ICE (RFC 8445) với các loại ứng viên host, srflx, prflx" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontStyle=1;fontSize=12;fontColor=#92400E;align=left;spacingLeft=20;" vertex="1" parent="1">
+  <mxGeometry x="100" y="500" width="1320" height="90" as="geometry" />
+</mxCell>
+
+<mxCell id="l_link" value="TẦNG GIAO TIẾP MẠNG &amp; VẬT LÝ (NETWORK INTERFACE &amp; PHYSICAL LAYER)&#xa;• Ethernet (IEEE 802.3), Wi-Fi (IEEE 802.11ax/ac/n), Giao thức phân giải địa chỉ ARP&#xa;• Môi trường truyền dẫn: Cáp xoắn đôi UTP Cat6, Cáp quang FTTH, Sóng điện từ vô tuyến" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontStyle=1;fontSize=12;fontColor=#334155;align=left;spacingLeft=20;" vertex="1" parent="1">
+  <mxGeometry x="100" y="620" width="1320" height="90" as="geometry" />
+</mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

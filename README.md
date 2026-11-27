@@ -1,13 +1,37 @@
 # HELI - ANONYMOUS MENTAL WELLNESS & SAFETY PLATFORM
-### HỆ THỐNG CHIA SẺ TÂM SỰ ẨN DANH HYBRID P2P & TRỢ LÝ AI AN TOÀN
+### HỆ THỐNG CHIA SẺ TÂM SỰ ẨN DANH HYBRID P2P & TRỢ LÝ AI AN TOÀN (PHIÊN BẢN THUẦN PYTHON)
 
 [![VKU Graduation Project](https://img.shields.io/badge/VKU-DACS4%20Capstone-blue.svg)](http://vku.udn.vn/)
-[![Node.js](https://img.shields.io/badge/Node.js-v18+-green.svg)](https://nodejs.org/)
-[![React](https://img.shields.io/badge/React-v18+-cyan.svg)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-v5+-purple.svg)](https://vitejs.dev/)
-[![MySQL](https://img.shields.io/badge/MySQL-8.0-orange.svg)](https://www.mysql.com/)
-[![WebRTC](https://img.shields.io/badge/WebRTC-P2P%20DataChannel-red.svg)](https://webrtc.org/)
-[![Google Gemini](https://img.shields.io/badge/AI-Google%20Gemini%201.5-blueviolet.svg)](https://ai.google.dev/)
+[![Python](https://img.shields.io/badge/Python-3.10+-3776AB.svg?logo=python&logoColor=white)](https://python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![TailwindCSS](https://img.shields.io/badge/Tailwind-CSS%203.4-38B2AC.svg?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-ASGI-black.svg?logo=socket.io&logoColor=white)](https://socket.io/)
+[![Google Gemini](https://img.shields.io/badge/AI-Google%20GenAI%201.5-blueviolet.svg?logo=google&logoColor=white)](https://ai.google.dev/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-orange.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Tests](https://img.shields.io/badge/Tests-73%2F73%20PASS-brightgreen.svg)](#)
+
+---
+
+## 🚀 HƯỚNG DẪN KHỞI CHẠY HỆ THỐNG THUẦN PYTHON (1-CLICK RUN)
+
+Toàn bộ hệ thống (Backend FastAPI, Frontend Jinja2 SSR + Tailwind CSS, Realtime Socket.IO, WebRTC Signaling Broker và AI Services) là **100% Python**:
+
+1. **Khởi động nhanh**: Nhấp đúp vào file `startPythonServer.bat`
+2. **Khởi động bằng lệnh Terminal**:
+   ```bash
+   pip install -r requirements.txt
+   python -m server.main
+   ```
+3. **Chạy kiểm thử tự động toàn diện (73/73 Tests PASS)**:
+   ```bash
+   python server/testAllFeatures.py
+   ```
+4. **Mở trình duyệt**:
+   - 🌿 Bảng tin tâm sự: [http://localhost:5000/feed](http://localhost:5000/feed)
+   - 💬 Trò chuyện & Tìm bạn WebRTC P2P: [http://localhost:5000/chat](http://localhost:5000/chat)
+   - 🧘 Không gian thư giãn (Relax & Breathe): [http://localhost:5000/relax](http://localhost:5000/relax)
+   - 📊 Theo dõi cảm xúc (Mood Tracker & 7-Day Challenge): [http://localhost:5000/mood](http://localhost:5000/mood)
+   - 🛡️ Bảng quản trị Admin: [http://localhost:5000/admin](http://localhost:5000/admin) *(Đã tích hợp Quản lý bài viết, Bình luận, Báo cáo & Khóa tài khoản tức thời)*
 
 ---
 
@@ -28,10 +52,10 @@
 
 1. **Khôi phục tài khoản hoàn toàn ẩn danh qua Recovery Code HMAC-SHA256 ($O(1)$)**:
    - Giải quyết triệt để bài toán: *"Làm sao khôi phục tài khoản khi quên mật khẩu mà không cần thu thập Email hay Số điện thoại (Zero PII)?"*.
-   - Sử dụng hàm sinh ngẫu nhiên an toàn mật mã `crypto.randomBytes(16)` kết hợp hàm băm xác định **HMAC-SHA256**.
-   - Tra cứu trên chỉ mục cơ sở dữ liệu với tốc độ hằng số **$O(1)$**, khắc phục hoàn toàn nhược điểm nghẽn cổ chai $O(N)$ của bcrypt truyền thống.
+   - Sử dụng hàm sinh ngẫu nhiên an toàn mật mã kết hợp hàm băm xác định **HMAC-SHA256**.
+   - Tra cứu trên chỉ mục cơ sở dữ liệu với tốc độ hằng số **$O(1)$**, khắc phục hoàn toàn nhược điểm nghẽn cổ chai $O(N)$ của bcrypt truyền thống khi tìm kiếm.
 
-2. **Quyền riêng tư tuyệt đối với kiến trúc P2P WebRTC (Zero Server Storage)**:
+2. **Quyền riêng tư tuyệt đối với kiến trúc Hybrid P2P WebRTC (Zero Server Storage)**:
    - Các cuộc trò chuyện 1-1 riêng tư kết nối trực tiếp qua kênh dữ liệu **RTCDataChannel** (mã hóa DTLS/SCTP).
    - Máy chủ trung tâm chỉ làm nhiệm vụ báo hiệu (**Signaling Broker**) để bắt tay phiên. Toàn bộ nội dung tin nhắn chỉ nằm trong bộ nhớ RAM tạm thời của 2 trình duyệt máy khách, **hoàn toàn không lưu trữ log tin nhắn vào CSDL máy chủ**. Đóng tab là dữ liệu tự hủy sạch sẽ.
 
@@ -42,14 +66,14 @@
 4. **Chế độ bài viết linh hoạt (Công khai vs "Chỉ mình tôi") & Tương tác đa cấp**:
    - Tùy chọn `is_private = 1` biến bài viết thành cuốn nhật ký trị liệu cảm xúc cá nhân an toàn.
    - Bình luận phân cấp đệ quy nhiều tầng (`parent_id`) kết hợp tương tác thả tim đồng cảm (`post_likes`) và lưu bài viết (`saved_posts`).
-   - Hỗ trợ tranh minh họa cảm xúc chất lượng cao (SVG) và bộ nhận diện avatar ẩn danh đa dạng.
+   - Hỗ trợ bộ nhận diện 18 Avatar SVG động vật dễ thương và 20 hình minh họa bài viết SVG phong phú.
 
 5. **Quản trị thời gian thực với cơ chế ngắt Socket chủ động (Active Socket Lockout)**:
    - Khi Admin khóa tài khoản vi phạm, hệ thống cập nhật CSDL đồng thời phát sự kiện qua WebSocket ngắt kết nối client và hủy token trong vòng **< 500ms**, cô lập ngay lập tức các tác nhân xấu.
 
 ---
 
-## 🏗️ KIẾN TRÚC HỆ THỐNG (HYBRID ARCHITECTURE)
+## 🏗️ KIẾN TRÚC HỆ THỐNG MẠNG (HYBRID ARCHITECTURE)
 
 ```
 [ Trình duyệt Client A ] <==== (WebRTC P2P DataChannel Encrypted) ====> [ Trình duyệt Client B ]
@@ -59,13 +83,14 @@
           v                                                                      v
 +-----------------------------------------------------------------------------------------+
 |                                HELI APPLICATION SERVER                                  |
-|   - Node.js & Express.js REST API            - Socket.IO WebRTC Signaling Broker        |
+|   - Python FastAPI (ASGI Async I/O Engine)   - Socket.IO WebRTC Signaling Broker        |
 |   - Xác thực JWT & Phân quyền Role Guard     - Cơ chế ngắt kết nối Socket tức thời      |
 |   - Tích hợp Google Gemini AI 1.5 SDK        - Lá chắn phát hiện nguy cơ Safety Shield  |
+|   - Jinja2 SSR Templates + Tailwind CSS      - Quản trị Bể kết nối MySQL / JSON Store   |
 +-----------------------------------------------------------------------------------------+
           |                                                                      |
           v                                                                      v
-[ Cơ sở Dữ liệu MySQL (11 Bảng 3NF) ]                           [ Google Gemini 1.5 Pro / Flash ]
+[ Cơ sở Dữ liệu MySQL / Local Store ]                           [ Google Gemini 1.5 Pro / Flash ]
 (Tài khoản, Bài viết, Bình luận, Báo cáo)                       (Phân tích cảm xúc & Kiểm duyệt)
 ```
 
@@ -75,83 +100,53 @@
 
 ```
 DACS4/
-├── client/                                # Ứng dụng Frontend (React.js + TailwindCSS)
-│   ├── public/                            # Tài nguyên tĩnh
-│   │   ├── images/
-│   │   │   ├── avatars/                   # 8 avatar SVG ẩn danh (cat, fox, bird, moon,...)
-│   │   │   └── posts/                     # 7 tranh minh họa cảm xúc (study, rain, sunset,...)
-│   │   ├── favicon.svg                    # Icon website
-│   │   └── icons.svg
-│   ├── src/
-│   │   ├── api/axiosClient.js             # Axios cấu hình withCredentials
-│   │   ├── components/                    # Thành phần giao diện dùng lại
-│   │   │   ├── Navbar.jsx                 # Thanh điều hướng chuẩn Upstash style
-│   │   │   ├── AuthModal.jsx              # Đăng ký / Đăng nhập
-│   │   │   ├── PostCard.jsx               # Thẻ bài viết kèm ảnh & bình luận đa cấp
-│   │   │   ├── CreatePostModal.jsx        # Đăng bài kèm bộ chọn ảnh minh họa
-│   │   │   ├── ProfileModal.jsx           # Hồ sơ cá nhân & đổi avatar/mật khẩu
-│   │   │   ├── RecoveryCodeModal.jsx      # Lưu trữ Recovery Code
-│   │   │   ├── RecoverAccountModal.jsx    # Khôi phục tài khoản
-│   │   │   ├── ReportPostModal.jsx        # Báo cáo vi phạm bài viết
-│   │   │   └── SafetyShieldModal.jsx      # Hộp thoại cảnh báo AI Safety Shield
-│   │   ├── contexts/AuthContext.jsx       # State quản lý đăng nhập & socket
-│   │   ├── pages/                         # Các trang chính
-│   │   │   ├── FeedPage.jsx               # Bảng tin cộng đồng & lọc tâm trạng
-│   │   │   ├── MyPostsPage.jsx            # Bài viết cá nhân & nhật ký riêng tư
-│   │   │   ├── P2PChatPage.jsx            # Phòng chat P2P WebRTC 1-1 (Sảnh danh sách người muốn tâm sự, Chế độ Chấp nhận tâm sự, Chọn người trò chuyện & Ghép ngẫu nhiên)
-│   │   │   ├── AdminLoginPage.jsx         # Đăng nhập Admin
-│   │   │   └── AdminDashboardPage.jsx     # Bảng điều khiển quản trị thời gian thực
-│   │   ├── utils/webrtc.js                # Lớp xử lý PeerConnection & DataChannel
-│   │   ├── App.jsx                        # Quản lý Router & Modal cấp cao
-│   │   └── main.jsx                       # Entry point React
-│   ├── package.json
-│   ├── vite.config.js
-│   └── tailwind.config.js
-│
-├── server/                                # Ứng dụng Backend (Node.js + Express)
+├── server/                                # Ứng dụng Toàn diện Backend & SSR Frontend (Python)
+│   ├── config/                            # Cấu hình môi trường, CSDL & STUN/ICE
+│   │   ├── env.py                         # Đọc cấu hình biến môi trường & JWT
+│   │   ├── db.py                          # Kết nối MySQL & Local Fallback Store (`store.json`)
+│   │   └── iceServers.py                  # Cấu hình danh sách STUN/TURN ICE Servers
 │   ├── data/
 │   │   └── store.json                     # Local persistent store (tự động fallback khi offline MySQL)
-│   ├── src/
-│   │   ├── config/                        # Cấu hình hệ thống
-│   │   │   ├── db.js                      # MySQL Pool & tự động migration cấu trúc
-│   │   │   ├── env.js                     # Biến môi trường
-│   │   │   └── iceServers.js              # Cấu hình STUN/TURN
-│   │   ├── middleware/                    # auth, admin, rateLimiter, socketAuth
-│   │   ├── models/                        # userModel, postModel, commentModel, safetyModel
-│   │   ├── routes/                        # authRoutes, postRoutes, aiRoutes, adminRoutes
-│   │   ├── services/                      # aiModerationService, safetyShieldService
-│   │   ├── sockets/                       # signalingHandler.js (WebRTC & ngắt socket)
-│   │   └── server.js                      # Entry point Express & Socket.IO
-│   ├── database.sql                       # Toàn bộ schema CSDL & Dữ liệu mẫu
-│   ├── seedData.js                        # Script nạp nhanh Mock Data & Image Assets
-│   ├── generateAssets.js                  # Script tạo tài nguyên ảnh SVG
-│   ├── package.json
-│   └── .env.example
+│   ├── middleware/                        # auth.py, admin.py
+│   ├── models/                            # userModel.py, postModel.py, commentModel.py, safetyModel.py
+│   ├── routes/                            # authRoutes.py, postRoutes.py, aiRoutes.py, adminRoutes.py
+│   ├── services/                          # aiModerationService.py, safetyShieldService.py, geminiClient.py
+│   ├── sockets/                           # signalingHandler.py (Socket.IO Signaling Broker & Lockout)
+│   ├── static/                            # CSS, JS, SVG Avatars & Tranh minh họa bài viết
+│   ├── templates/                         # Jinja2 Templates (feed.html, chat.html, admin.html, mood.html, relax.html, saved.html)
+│   ├── createCuteAssets.py                # Script sinh tài nguyên SVG động vật & bài viết
+│   ├── seedData.py                        # Script nạp nhanh Mock Data vào Local Store
+│   ├── seedMysql.py                       # Script nạp dữ liệu mẫu vào MySQL
+│   ├── testAllFeatures.py                 # Bộ kiểm thử tự động toàn diện (73/73 PASS)
+│   └── main.py                            # Entry point FastAPI & Socket.IO ASGI
 │
-├── docs/                                  # TÀI LIỆU HỌC THUẬT & BẢO VỆ ĐỒ ÁN
-│   ├── BAO_CAO_DO_AN_DACS4_HOAN_CHINH.docx # Báo cáo tốt nghiệp Word chuẩn in ấn VKU
-│   ├── BAO_CAO_DO_AN_DACS4_HOAN_CHINH.md   # Báo cáo tốt nghiệp bản Markdown chi tiết
-│   ├── SLIDES_DEFENSE_PRESENTATION_EN.html # Slide bảo vệ Web tương tác (Tiếng Anh)
-│   ├── SLIDES_DEFENSE_PRESENTATION_EN.md   # Slide bảo vệ chuẩn Marp Markdown (Tiếng Anh)
-│   ├── Hinh_3_2_1_Use_Case_Tong_Quat.drawio
-│   ├── Hinh_3_2_2_Use_Case_Xac_Thuc_Tai_Khoan.drawio
-│   ├── Hinh_3_2_3_Use_Case_Cong_Dong_Tam_Su.drawio
-│   ├── Hinh_3_2_4_Use_Case_Tro_Ly_AI_Heli.drawio
-│   ├── Hinh_3_2_5_Use_Case_AI_Safety_Shield.drawio
-│   ├── Hinh_3_2_6_Use_Case_Chat_P2P_WebRTC.drawio
-│   ├── Hinh_3_2_7_Use_Case_Quan_Tri_Admin.drawio
-│   ├── Hinh_3_3_1_Activity_Dang_Bai_Kiem_Duyet_AI.drawio
-│   ├── Hinh_3_3_2_Activity_Khoi_Phuc_Recovery_Code.drawio
-│   ├── Hinh_3_3_3_Activity_Quet_Rui_Ro_Safety_Shield.drawio
-│   ├── Hinh_3_3_4_Activity_Admin_Khoa_Tai_Khoan.drawio
-│   ├── Hinh_3_4_ERD_Co_So_Du_Lieu.drawio
-│   ├── Hinh_3_5_Class_Diagram.drawio
-│   └── SO_DO_TONG_HOP_TOAN_BO_BAO_CAO.drawio
+├── docs/                                  # HỒ SƠ HỌC THUẬT, BÁO CÁO & SLIDES
+│   ├── BAO_CAO_DACS4_24ITE047_24ITE034.docx # Báo cáo tốt nghiệp Word chuẩn in ấn VKU
+│   ├── SLIDES_DEFENSE_PRESENTATION_EN.md  # Slide bảo vệ chuẩn Marp Markdown (Tiếng Anh)
+│   ├── slides.html                        # Slide bảo vệ Web tương tác chuẩn bị sẵn
+│   ├── Figure_Net_1_Hybrid_P2P_Architecture.drawio # Sơ đồ Kiến trúc Mạng Hybrid P2P
+│   ├── Figure_Net_2_OSI_TCPIP_Protocol_Stack.drawio# Sơ đồ Ngăn xếp Giao thức Mạng
+│   ├── Figure_Net_3_WebRTC_NAT_Signaling_Flow.drawio# Sơ đồ Báo hiệu WebRTC & STUN NAT
+│   ├── Figure_1_Bieu_do_Use_case.drawio   # Toàn bộ 14 sơ đồ UML chuẩn học thuật
+│   ├── Figure_2_Bieu_do_lop.drawio
+│   ├── Figure_3_Bieu_do_hoat_dong_Dang_bai_kiem_duyet_AI.drawio
+│   ├── Figure_4_Bieu_do_hoat_dong_Khoi_phuc_tai_khoan.drawio
+│   ├── Figure_5_Bieu_do_hoat_dong_Quet_an_toan_AI_Safety_Shield.drawio
+│   ├── Figure_6_Bieu_do_tuan_tu_Dang_bai_kiem_duyet_AI.drawio
+│   ├── Figure_7_Bieu_do_tuan_tu_Chat_1_1_Realtime_Safety_Shield.drawio
+│   ├── Figure_8_Bieu_do_tuan_tu_Khoi_phuc_tai_khoan.drawio
+│   ├── Figure_8_1_Bieu_do_tuan_tu_Tam_su_cung_Tro_ly_AI.drawio
+│   ├── Figure_8_2_Bieu_do_tuan_tu_Theo_doi_cam_xuc_Tu_cham_soc.drawio
+│   ├── Figure_9_So_do_co_so_du_lieu_ERD.drawio
+│   ├── rendered_diagrams/                 # Bản vẽ PNG độ nét cao xuất từ Draw.io
+│   └── app_screenshots/                   # Ảnh chụp giao diện thực tế hệ thống
 │
-├── database.sql                           # Bản sao đồng bộ CSDL tại thư mục gốc
-├── requirements.txt                       # Thư viện Python phục vụ tự động hóa báo cáo
-├── start.bat                              # File batch 1-click khởi chạy toàn bộ hệ thống
-└── README.md                              # Tài liệu hướng dẫn dự án
+├── database.sql                           # Schema CSDL MySQL & Dữ liệu mẫu hoàn chỉnh
+├── requirements.txt                       # Thư viện Python phục vụ Backend & Báo cáo
+├── startPythonServer.bat                  # File batch 1-click khởi chạy toàn bộ máy chủ
+├── .env.example                           # Mẫu cấu hình biến môi trường
+├── READMENOW.md                           # Hồ sơ minh chứng đối chiếu 9 bài học môn Lập trình Mạng
+└── README.md                              # Tài liệu hướng dẫn đồ án
 ```
 
 ---
@@ -159,55 +154,39 @@ DACS4/
 ## 🚀 HƯỚNG DẪN CÀI ĐẶT & KHỞI CHẠY DỰ ÁN
 
 ### Yêu cầu tiên quyết:
-- **Node.js**: Phiên bản 18.x trở lên.
-- **MySQL**: Phiên bản 8.0 (nếu dùng MySQL, hệ thống có sẵn cơ chế fallback chạy độc lập với `store.json` không bắt buộc phải bật MySQL khi demo).
-- **Python**: Phiên bản 3.10+ (tùy chọn, dùng để chỉnh sửa tài liệu hoặc chạy script docx).
+- **Python**: Phiên bản 3.10 trở lên.
+- **MySQL**: Phiên bản 8.0 (tùy chọn; hệ thống tự động fallback sử dụng `store.json` độc lập nên không bắt buộc phải cài MySQL khi demo nghiệm thu).
 
 ---
 
-### Cách 1: Khởi chạy 1-Click bằng file `start.bat` (Khuyên dùng)
-Tại thư mục gốc dự án `D:\DACS4`, chỉ cần **nhấp đúp chuột vào file `start.bat`**:
-- Cửa sổ 1: Tự động khởi động Backend Server tại `http://localhost:5000`.
-- Cửa sổ 2: Tự động khởi động Frontend Client tại `http://localhost:5173`.
+### Cách 1: Khởi chạy 1-Click bằng file `startPythonServer.bat` (Khuyên dùng)
+Tại thư mục gốc dự án `D:\DACS4`, chỉ cần **nhấp đúp chuột vào file `startPythonServer.bat`**:
+- Hệ thống tự động cài đặt gói cần thiết và khởi động Uvicorn ASGI Server tại `http://localhost:5000`.
 
 ---
 
-### Cách 2: Khởi chạy thủ công từng phần
-
-#### Bước 1: Cài đặt thư viện Backend & Khởi chạy:
+### Cách 2: Khởi chạy thủ công bằng Terminal:
 ```bash
-cd server
-npm install
-npm start
-```
-- Server Backend hoạt động tại: **`http://localhost:5000`**
-- API Health Check: **`http://localhost:5000/api/health`**
-
-#### Bước 2: Cài đặt thư viện Frontend & Khởi chạy:
-Mở một terminal mới:
-```bash
-cd client
-npm install
-npm run dev
-```
-- Truy cập giao diện Web tại: **`http://localhost:5173`**
-
-#### Bước 3: Cài đặt thư viện Python (Nếu cần xuất lại báo cáo):
-```bash
+# 1. Cài đặt các thư viện cần thiết
 pip install -r requirements.txt
+
+# 2. Khởi chạy máy chủ FastAPI & Socket.IO
+python -m server.main
 ```
+- Server hoạt động tại: **`http://localhost:5000`**
+- API Health Check: **`http://localhost:5000/api/health`**
 
 ---
 
 ## 💾 CƠ SỞ DỮ LIỆU & NẠP DỮ LIỆU MẪU (MOCK DATA)
 
-Hệ thống đã chuẩn bị sẵn bộ dữ liệu mẫu gồm 12 tài khoản, 9 bài viết tâm sự kèm tranh minh họa, 17 bình luận đa cấp, lượt thích và nhật ký cảnh báo an toàn.
+Hệ thống đã chuẩn bị sẵn bộ dữ liệu mẫu gồm 27 tài khoản, 23 bài viết tâm sự kèm tranh minh họa, bình luận, và nhật ký cảnh báo an toàn.
 
-Để nạp mới hoặc reset lại toàn bộ dữ liệu mẫu bất kỳ lúc nào, chỉ cần chạy lệnh:
+Để nạp mới hoặc làm sạch dữ liệu mẫu bất kỳ lúc nào, chỉ cần chạy lệnh:
 ```bash
-node server/seedData.js
+python server/seedData.py
 ```
-*(Lệnh trên sẽ tự động cập nhật cả `server/data/store.json` và chuẩn bị sẵn câu lệnh SQL trong `database.sql`).*
+*(Nếu muốn nạp trực tiếp vào CSDL MySQL khi có MySQL cục bộ, hãy chạy `python server/seedMysql.py`).*
 
 ---
 
@@ -225,56 +204,50 @@ node server/seedData.js
 
 ## 🧪 KỊCH BẢN KIỂM THỬ THỰC NGHIỆM ĐỒ ÁN (TEST SCENARIOS)
 
-### Kịch bản 1: Đăng bài viết kèm tranh minh họa cảm xúc
+### Kịch bản 1: Đăng bài viết kèm tranh minh họa cảm xúc & AI Auto-Duyệt
 1. Đăng nhập với tài khoản `demouser` / `123456`.
 2. Nhấn nút **Chia sẻ tâm sự mới**.
 3. Chọn nhãn tâm trạng: `Áp lực`, nhập nội dung chia sẻ.
-4. Nhấn **+ Chọn ảnh gợi ý** -> Nhấp chọn bức tranh `Bàn học đêm` hoặc dán link ảnh tùy thích.
-5. Nhấn **Chia sẻ tâm sự** -> Bài viết xuất hiện trên bảng tin với tranh minh họa bo tròn thẩm mỹ, kèm lời an ủi tự động từ **Heli AI Buddy**.
+4. Chọn hình minh họa phong phú hoặc tải lên ảnh.
+5. Nhấn **Chia sẻ tâm sự** -> AI kiểm duyệt tự động thông qua và bài viết xuất hiện trên bảng tin cộng đồng.
 
 ### Kịch bản 2: Bài viết riêng tư "Chỉ mình tôi" (Therapeutic Diary)
 1. Trong modal đăng bài, bấm chuyển chế độ từ **Công khai** sang **Riêng tư**.
-2. Đăng bài -> Bài viết được lưu với huy hiệu màu vàng `Chỉ mình tôi`.
-3. Kiểm tra: Bài viết này chỉ hiển thị trong tab **Bài viết của tôi** của chính tác giả, hoàn toàn không xuất hiện trên Bảng tin của những người dùng khác.
+2. Đăng bài -> Bài viết được lưu với nhãn `Chỉ mình tôi`.
+3. Kiểm tra: Bài viết này chỉ hiển thị trong tab **Bài viết của tôi** của chính tác giả, hoàn toàn không xuất hiện trên Bảng tin công cộng.
 
-### Kịch bản 3: Tương tác Cộng đồng & Bình luận đa cấp
+### Kịch bản 3: Tương tác Cộng đồng, Bình luận đa cấp & Chuông thông báo
 1. Nhấn nút **Trái tim** để bày tỏ sự đồng cảm -> Bộ đếm tăng tức thì.
-2. Nhấn nút **Lưu bài** để đưa bài viết vào thư viện yêu thích.
-3. Nhấn **Bình luận** -> Nhập phản hồi vào ô chat. Bấm **Trả lời** trên một bình luận con để tạo cây thảo luận lồng nhau.
+2. Nhấn nút **Lưu bài** để đưa bài viết vào thư viện đã lưu (`/saved`).
+3. Nhấn **Bình luận** -> Nhập phản hồi. Chuông thông báo của tác giả bài viết tự động cập nhật số lượng thông báo chưa đọc.
 
-### Kịch bản 4: Phòng Chat 1-1 P2P WebRTC, Danh sách người muốn tâm sự & AI Safety Shield
-**Cách 1: Trải nghiệm chọn bạn từ Danh sách (Hỗ trợ demo 1 máy mượt mà)**
-1. Vào mục **Chat P2P**, hệ thống lập tức hiển thị **"Danh sách người muốn tâm sự"** kèm avatar, bút danh, tâm trạng và lời nhắn.
-2. Bạn có toàn quyền chọn bất kỳ người bạn nào mình cảm thấy đồng điệu và nhấn **"Tâm sự với người này"** để kết nối ngay.
-3. Khi trò chuyện, bạn có thể thử gửi tin nhắn có yếu tố đáng ngờ hoặc rủ rê việc làm:
-   *"Em ơi qua Campuchia làm online lương 2000 USD, mai có xe đón tận nơi giấu bố mẹ nhé."*
-4. Nhấn nút đỏ **AI Safety Shield** ở góc trên bên phải -> AI phân tích tức thì:
-   - Cảnh báo cấp độ **DANGER** kèm dấu hiệu bẫy buôn người.
-   - Nổi bật nút gọi khẩn cấp đến **Tổng đài Quốc gia 111** và **Đường dây nóng 1900 6006**.
-   - Tin nhắn lưu hoàn toàn trong RAM trình duyệt, máy chủ không lưu trữ (Zero Server Storage).
-
-**Cách 2: Chế độ "Chấp nhận tâm sự" & Ghép nối 2 tài khoản thực tế**
-1. Mở 2 tab trình duyệt (Tab thường và Tab ẩn danh `Ctrl+Shift+N`).
-2. Tab A: Chuyển sang tab **"Chấp nhận tâm sự"** -> Chọn tâm trạng "Lắng nghe" -> Bấm **"Bật trạng thái: Sẵn sàng chấp nhận tâm sự"**.
-3. Tab B: Tại **"Danh sách người muốn tâm sự"**, lập tức xuất hiện thẻ của Tab A. Bấm **"Tâm sự với người này"**.
-4. Tab A: Xuất hiện hộp thoại thông báo **"Lời mời tâm sự ẩn danh"** kèm chủ đề và lời nhắn. Nhấn **"Chấp nhận tâm sự"**.
-5. Hai bên bắt tay WebRTC P2P DataChannel thành công và bước vào phòng trò chuyện riêng tư thời gian thực.
+### Kịch bản 4: Phòng Chat 1-1 P2P WebRTC, HeliPeerChat & AI Safety Shield
+1. Vào mục **Chat** (`/chat`), hệ thống hiển thị danh sách người đang sẵn sàng lắng nghe cùng 3 Trợ lý AI thường trực.
+2. Người dùng có thể bật chế độ **"Sẵn sàng lắng nghe"** để người khác kết nối.
+3. Khi 2 máy khách kết nối, module `HeliPeerChat` khởi tạo kênh `RTCDataChannel` mã hóa đầu cuối.
+4. Trong cuộc hội thoại, nếu xuất hiện tin nhắn có yếu tố đáng ngờ hoặc rủ rê vượt biên/lừa đảo tài chính, bấm **AI Safety Shield**:
+   - Cảnh báo cấp độ **DANGER** hoặc **WARNING**.
+   - Cung cấp nút liên hệ khẩn cấp tới **Tổng đài Quốc gia 111** và **Đường dây nóng 1900 6006**.
+   - Tin nhắn lưu trữ thuần túy trong RAM trình duyệt, không lưu trữ vào máy chủ (Zero Server Storage).
 
 ### Kịch bản 5: Bảng điều khiển Quản trị Admin & Khóa tài khoản tức thời
-1. Đăng nhập tài khoản `admin` / `admin123` và vào tab **Quản trị**.
-2. Quan sát biểu đồ thời gian thực: Tổng người dùng, số bài viết, số lượt cảnh báo an toàn.
-3. Tìm một tài khoản vi phạm và nhấn **Khóa tài khoản**.
-4. Phía máy khách của tài khoản bị khóa sẽ lập tức nhận sự kiện Socket, phiên đăng nhập bị hủy và bị điều hướng ra trang đăng nhập ngay lập tức trong vòng **< 500ms**.
+1. Đăng nhập tài khoản `admin` / `admin123` và vào tab **Quản trị** (`/admin`).
+2. Xem thống kê người dùng, bài viết, bình luận và báo cáo.
+3. Khi phát hiện vi phạm, nhấn **Khóa tài khoản**. Máy chủ lập tức phát lệnh ngắt socket, buộc máy khách đối tượng đăng xuất trong vòng **< 500ms**.
 
 ---
 
 ## 📄 HỒ SƠ TÀI LIỆU BẢO VỆ ĐỒ ÁN (THESIS ARTIFACTS)
 
 Tất cả các tài liệu chính thức đều được đặt tại thư mục [`docs/`](file:///D:/DACS4/docs/):
-- **Báo cáo tốt nghiệp hoàn chỉnh:** [`docs/BAO_CAO_DO_AN_DACS4_HOAN_CHINH.docx`](file:///D:/DACS4/docs/BAO_CAO_DO_AN_DACS4_HOAN_CHINH.docx) *(Chuẩn in ấn 4 chương VKU, font Times New Roman, danh mục hình vẽ & bảng biểu)*.
-- **Bản trình chiếu Slide bảo vệ Web (Tiếng Anh):** [`docs/SLIDES_DEFENSE_PRESENTATION_EN.html`](file:///D:/DACS4/docs/SLIDES_DEFENSE_PRESENTATION_EN.html) *(Mở trực tiếp trên Chrome/Edge để thuyết trình trước Hội đồng)*.
+- **Báo cáo tốt nghiệp hoàn chỉnh:** [`docs/BAO_CAO_DACS4_24ITE047_24ITE034.docx`](file:///D:/DACS4/docs/BAO_CAO_DACS4_24ITE047_24ITE034.docx) *(Chuẩn in ấn 4 chương VKU, font Times New Roman, danh mục hình vẽ & bảng biểu)*.
+- **Bản trình chiếu Slide bảo vệ Web (Tiếng Anh):** [`docs/slides.html`](file:///D:/DACS4/docs/slides.html) *(Mở trực tiếp trên Chrome/Edge để thuyết trình trước Hội đồng)*.
 - **Bản Slide Marp Markdown:** [`docs/SLIDES_DEFENSE_PRESENTATION_EN.md`](file:///D:/DACS4/docs/SLIDES_DEFENSE_PRESENTATION_EN.md).
-- **14 File sơ đồ thiết kế Draw.io:** Đặt tên và đánh số theo đúng chuẩn format học thuật VKU (`Hinh_3_2_1` đến `Hinh_3_5`).
+- **Bộ 3 sơ đồ chuyên sâu Lập trình Mạng:**
+  - [`Figure_Net_1_Hybrid_P2P_Architecture.drawio`](file:///D:/DACS4/docs/Figure_Net_1_Hybrid_P2P_Architecture.drawio)
+  - [`Figure_Net_2_OSI_TCPIP_Protocol_Stack.drawio`](file:///D:/DACS4/docs/Figure_Net_2_OSI_TCPIP_Protocol_Stack.drawio)
+  - [`Figure_Net_3_WebRTC_NAT_Signaling_Flow.drawio`](file:///D:/DACS4/docs/Figure_Net_3_WebRTC_NAT_Signaling_Flow.drawio)
+- **14 Sơ đồ thiết kế hệ thống Draw.io:** Đặt tên và đánh số theo đúng chuẩn format học thuật VKU (`Figure_1` đến `Figure_9`).
 
 ---
 

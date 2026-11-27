@@ -1,0 +1,772 @@
+{% extends "base.html" %}
+
+{% block title %}Góc Chữa Lành & Âm Thanh Thư Giãn - HELI{% endblock %}
+
+{% block content %}
+<style>
+  @keyframes eq-bounce-1 { 0%, 100% { height: 4px; } 50% { height: 16px; } }
+  @keyframes eq-bounce-2 { 0%, 100% { height: 14px; } 50% { height: 6px; } }
+  @keyframes eq-bounce-3 { 0%, 100% { height: 8px; } 50% { height: 18px; } }
+  @keyframes eq-bounce-4 { 0%, 100% { height: 16px; } 50% { height: 8px; } }
+  .eq-bar-1 { animation: eq-bounce-1 0.7s ease-in-out infinite; }
+  .eq-bar-2 { animation: eq-bounce-2 0.85s ease-in-out infinite; }
+  .eq-bar-3 { animation: eq-bounce-3 0.65s ease-in-out infinite; }
+  .eq-bar-4 { animation: eq-bounce-4 0.8s ease-in-out infinite; }
+</style>
+
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <!-- Tiêu đề trang -->
+  <div class="mb-8 text-center">
+    <div class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-pill bg-mint-mist text-pine text-xs font-semibold border border-emerald-pulse/30 mb-2">
+      <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+      <span>Không Gian Âm Thanh Tự Nhiên & Luyện Thở</span>
+    </div>
+    <h1 class="text-2xl font-bold text-forest-ink">Góc Chữa Lành & Thư Giãn Tâm Trí</h1>
+    <p class="text-xs text-graphite max-w-lg mx-auto mt-1">
+      Tạm gác lại những dòng code, deadline đồ án dồn dập và âu lo. Hãy nhắm mắt lại, lắng nghe thanh âm thiên nhiên và điều hòa nhịp thở.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+    
+    <!-- CỘT 1: BÀI TẬP THỞ 4-7-8 KHOA HỌC -->
+    <div class="bg-white border border-hairline rounded-card p-6 shadow-subtle flex flex-col items-center text-center">
+      <div class="w-full flex items-center justify-between mb-4 border-b border-hairline pb-3">
+        <div class="text-left">
+          <h2 class="text-sm font-bold text-forest-ink flex items-center space-x-1.5">
+            <i data-lucide="wind" class="w-4 h-4 text-cyan-600"></i>
+            <span>Luyện Thở 4-7-8 Giảm Căng Thẳng</span>
+          </h2>
+          <p class="text-[11px] text-graphite">Phương pháp kích hoạt hệ thần kinh phó giao cảm giúp hạ huyết áp & an thần tức thì.</p>
+        </div>
+        <span id="breath-cycle-count" class="text-xs font-mono font-bold bg-paper px-2 py-1 rounded-pill text-graphite border border-hairline">Chu kỳ: 0</span>
+      </div>
+
+      <!-- Vòng tròn hiển thị nhịp thở -->
+      <div class="py-8 relative flex items-center justify-center">
+        <!-- Vòng hào quang bên ngoài -->
+        <div id="breath-outer-ring" class="w-56 h-56 rounded-full bg-mint-mist/60 border border-emerald-pulse/30 flex items-center justify-center transition-all duration-1000">
+          <!-- Vòng tròn chính co giãn -->
+          <div id="breath-core-circle" class="w-40 h-40 rounded-full bg-gradient-to-tr from-emerald-400 to-pine text-white flex flex-col items-center justify-center shadow-float transition-all duration-1000 transform">
+            <span id="breath-instruction" class="text-sm font-bold text-white tracking-wide">Sẵn sàng</span>
+            <span id="breath-countdown" class="text-2xl font-extrabold font-mono mt-1">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trạng thái hướng dẫn chi tiết -->
+      <p id="breath-subtext" class="text-xs text-graphite min-h-[36px] max-w-sm mb-6 leading-relaxed">
+        Nhấn nút "Bắt đầu thở" bên dưới, ngồi thẳng lưng và thả lỏng hai vai để bắt đầu bài tập.
+      </p>
+
+      <!-- Nút điều khiển thở -->
+      <div class="flex items-center space-x-3">
+        <button onclick="toggleBreathwork()" id="btn-breath-toggle" class="px-6 py-2.5 rounded-pill bg-pine hover:bg-emerald-600 text-white font-medium text-xs shadow-subtle transition-all flex items-center space-x-2 cursor-pointer">
+          <i data-lucide="play" class="w-4 h-4"></i>
+          <span>Bắt Đầu Luyện Thở</span>
+        </button>
+        <button onclick="resetBreathwork()" class="p-2.5 rounded-full bg-paper hover:bg-gray-100 text-graphite hover:text-forest-ink border border-hairline transition-colors cursor-pointer" title="Đặt lại">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- CỘT 2: THANH ÂM THƯ GIÃN CHỌN LỌC (PROCEDURAL SOUND GENERATOR) -->
+    <div class="bg-white border border-hairline rounded-card p-6 shadow-subtle flex flex-col justify-between">
+      <div>
+        <!-- Header Thanh Âm -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4 border-b border-hairline pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-forest-ink flex items-center space-x-1.5">
+              <i data-lucide="volume-2" class="w-4 h-4 text-pine"></i>
+              <span>Thanh Âm Thư Giãn (Sound Generator)</span>
+            </h2>
+            <p class="text-[11px] text-graphite">Âm thanh trắng & sóng tự nhiên tổng hợp thời gian thực, không tải từ ngoài.</p>
+          </div>
+
+          <!-- Bộ chọn chế độ phát: Phát 1 âm đơn lẻ (Mặc định) hoặc Trộn âm -->
+          <div class="flex items-center space-x-2 shrink-0">
+            <div class="inline-flex p-0.5 bg-paper border border-hairline rounded-pill text-[10px] font-medium">
+              <button onclick="setPlayMode('single')" id="mode-btn-single" class="px-2.5 py-1 rounded-pill bg-white text-pine font-bold shadow-xs cursor-pointer transition-all">
+                Phát 1 âm
+              </button>
+              <button onclick="setPlayMode('mix')" id="mode-btn-mix" class="px-2.5 py-1 rounded-pill text-graphite hover:text-forest-ink cursor-pointer transition-all">
+                Trộn âm
+              </button>
+            </div>
+
+            <button onclick="stopAllSounds()" class="p-1.5 rounded-full text-graphite hover:text-signal-red hover:bg-red-50 border border-transparent hover:border-red-200 transition-colors cursor-pointer" title="Dừng tất cả âm thanh">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Now Playing Status Banner -->
+        <div id="now-playing-banner" class="mb-4 p-3 rounded-2xl bg-paper border border-hairline flex items-center justify-between text-xs transition-all">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <div id="now-playing-icon" class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center text-sm shrink-0">
+              🔇
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center space-x-2">
+                <span id="now-playing-title" class="font-bold text-forest-ink truncate">Chưa chọn âm thanh nào</span>
+                <div id="now-playing-eq" class="hidden items-end space-x-0.5 h-3.5">
+                  <span class="w-1 bg-pine rounded-full eq-bar-1"></span>
+                  <span class="w-1 bg-pine rounded-full eq-bar-2"></span>
+                  <span class="w-1 bg-pine rounded-full eq-bar-3"></span>
+                  <span class="w-1 bg-pine rounded-full eq-bar-4"></span>
+                </div>
+              </div>
+              <p id="now-playing-desc" class="text-[10px] text-graphite truncate">Bấm vào bất kỳ âm thanh bên dưới để bắt đầu nghe</p>
+            </div>
+          </div>
+          <button onclick="toggleMasterPlay()" id="btn-master-play" class="px-3 py-1.5 rounded-pill bg-pine hover:bg-emerald-600 text-white font-semibold text-xs transition-colors shrink-0 cursor-pointer hidden flex items-center space-x-1 shadow-xs">
+            <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+            <span>Tạm dừng</span>
+          </button>
+        </div>
+
+        <!-- Danh sách 4 loại âm thanh thư giãn -->
+        <div class="space-y-3 mb-6">
+          
+          <!-- Sound 1: Mưa Rơi -->
+          <div onclick="handleSoundCardClick('rain')" class="p-3.5 rounded-2xl border border-hairline bg-paper hover:bg-white hover:border-pine/50 flex items-center justify-between sound-card transition-all cursor-pointer group shadow-2xs" id="card-rain">
+            <div class="flex items-center space-x-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-white border border-hairline shadow-xs flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform" id="icon-rain">
+                🌧️
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center space-x-2">
+                  <h4 class="text-xs font-bold text-forest-ink">Mưa Rơi Đêm Khuya</h4>
+                  <span id="badge-rain" class="sound-badge text-[9px] px-2 py-0.2 rounded-pill font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 hidden flex items-center space-x-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                    <span>ĐANG PHÁT</span>
+                  </span>
+                </div>
+                <p class="text-[10px] text-graphite truncate mt-0.5">Tiếng mưa rơi tí tách êm ái bên khung cửa sổ</p>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-3 shrink-0" onclick="event.stopPropagation()">
+              <button onclick="handlePlayButtonClick('rain', event)" id="play-btn-rain" class="px-3 py-1.5 rounded-pill bg-white hover:bg-pine hover:text-white text-forest-ink border border-hairline text-[11px] font-semibold transition-all cursor-pointer flex items-center space-x-1 shadow-xs">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Phát</span>
+              </button>
+              <div class="flex items-center space-x-1.5 w-24">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-graphite"></i>
+                <input type="range" min="0" max="100" value="75" oninput="setSoundVolume('rain', this.value, event)" class="w-full accent-pine h-1 bg-hairline rounded-lg cursor-pointer" title="Âm lượng Mưa">
+              </div>
+            </div>
+          </div>
+
+          <!-- Sound 2: Sóng Biển -->
+          <div onclick="handleSoundCardClick('ocean')" class="p-3.5 rounded-2xl border border-hairline bg-paper hover:bg-white hover:border-pine/50 flex items-center justify-between sound-card transition-all cursor-pointer group shadow-2xs" id="card-ocean">
+            <div class="flex items-center space-x-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-white border border-hairline shadow-xs flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform" id="icon-ocean">
+                🌊
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center space-x-2">
+                  <h4 class="text-xs font-bold text-forest-ink">Sóng Biển Mỹ Khê</h4>
+                  <span id="badge-ocean" class="sound-badge text-[9px] px-2 py-0.2 rounded-pill font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 hidden flex items-center space-x-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                    <span>ĐANG PHÁT</span>
+                  </span>
+                </div>
+                <p class="text-[10px] text-graphite truncate mt-0.5">Những đợt sóng rì rào nhấp nhô vỗ bờ cát</p>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-3 shrink-0" onclick="event.stopPropagation()">
+              <button onclick="handlePlayButtonClick('ocean', event)" id="play-btn-ocean" class="px-3 py-1.5 rounded-pill bg-white hover:bg-pine hover:text-white text-forest-ink border border-hairline text-[11px] font-semibold transition-all cursor-pointer flex items-center space-x-1 shadow-xs">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Phát</span>
+              </button>
+              <div class="flex items-center space-x-1.5 w-24">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-graphite"></i>
+                <input type="range" min="0" max="100" value="70" oninput="setSoundVolume('ocean', this.value, event)" class="w-full accent-pine h-1 bg-hairline rounded-lg cursor-pointer" title="Âm lượng Sóng biển">
+              </div>
+            </div>
+          </div>
+
+          <!-- Sound 3: Quán Cà Phê Mưa -->
+          <div onclick="handleSoundCardClick('cafe')" class="p-3.5 rounded-2xl border border-hairline bg-paper hover:bg-white hover:border-pine/50 flex items-center justify-between sound-card transition-all cursor-pointer group shadow-2xs" id="card-cafe">
+            <div class="flex items-center space-x-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-white border border-hairline shadow-xs flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform" id="icon-cafe">
+                ☕
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center space-x-2">
+                  <h4 class="text-xs font-bold text-forest-ink">Góc Quán Cà Phê Mưa</h4>
+                  <span id="badge-cafe" class="sound-badge text-[9px] px-2 py-0.2 rounded-pill font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 hidden flex items-center space-x-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                    <span>ĐANG PHÁT</span>
+                  </span>
+                </div>
+                <p class="text-[10px] text-graphite truncate mt-0.5">Thanh âm trầm ấm, êm dịu giúp tập trung học tập & code</p>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-3 shrink-0" onclick="event.stopPropagation()">
+              <button onclick="handlePlayButtonClick('cafe', event)" id="play-btn-cafe" class="px-3 py-1.5 rounded-pill bg-white hover:bg-pine hover:text-white text-forest-ink border border-hairline text-[11px] font-semibold transition-all cursor-pointer flex items-center space-x-1 shadow-xs">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Phát</span>
+              </button>
+              <div class="flex items-center space-x-1.5 w-24">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-graphite"></i>
+                <input type="range" min="0" max="100" value="65" oninput="setSoundVolume('cafe', this.value, event)" class="w-full accent-pine h-1 bg-hairline rounded-lg cursor-pointer" title="Âm lượng Quán Cà Phê">
+              </div>
+            </div>
+          </div>
+
+          <!-- Sound 4: Bếp Lửa Ấm Áp -->
+          <div onclick="handleSoundCardClick('fire')" class="p-3.5 rounded-2xl border border-hairline bg-paper hover:bg-white hover:border-pine/50 flex items-center justify-between sound-card transition-all cursor-pointer group shadow-2xs" id="card-fire">
+            <div class="flex items-center space-x-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-white border border-hairline shadow-xs flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform" id="icon-fire">
+                🔥
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center space-x-2">
+                  <h4 class="text-xs font-bold text-forest-ink">Bếp Lửa Ấm Áp</h4>
+                  <span id="badge-fire" class="sound-badge text-[9px] px-2 py-0.2 rounded-pill font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 hidden flex items-center space-x-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                    <span>ĐANG PHÁT</span>
+                  </span>
+                </div>
+                <p class="text-[10px] text-graphite truncate mt-0.5">Tiếng củi nổ lách tách trong căn phòng ấm áp</p>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-3 shrink-0" onclick="event.stopPropagation()">
+              <button onclick="handlePlayButtonClick('fire', event)" id="play-btn-fire" class="px-3 py-1.5 rounded-pill bg-white hover:bg-pine hover:text-white text-forest-ink border border-hairline text-[11px] font-semibold transition-all cursor-pointer flex items-center space-x-1 shadow-xs">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Phát</span>
+              </button>
+              <div class="flex items-center space-x-1.5 w-24">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5 text-graphite"></i>
+                <input type="range" min="0" max="100" value="70" oninput="setSoundVolume('fire', this.value, event)" class="w-full accent-pine h-1 bg-hairline rounded-lg cursor-pointer" title="Âm lượng Lửa ấm">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Hẹn giờ tắt âm thanh -->
+      <div class="pt-4 border-t border-hairline flex items-center justify-between text-xs text-graphite">
+        <span class="flex items-center space-x-1.5">
+          <i data-lucide="timer" class="w-3.5 h-3.5 text-pine"></i>
+          <span>Hẹn giờ tắt:</span>
+        </span>
+        <div class="flex space-x-1.5">
+          <button onclick="setTimer(15)" class="timer-btn px-2.5 py-1 rounded-pill border border-hairline text-[11px] hover:bg-paper cursor-pointer">15p</button>
+          <button onclick="setTimer(30)" class="timer-btn px-2.5 py-1 rounded-pill border border-hairline text-[11px] hover:bg-paper cursor-pointer">30p</button>
+          <button onclick="setTimer(60)" class="timer-btn px-2.5 py-1 rounded-pill border border-hairline text-[11px] hover:bg-paper cursor-pointer">60p</button>
+          <button onclick="setTimer(0)" class="timer-btn px-2.5 py-1 rounded-pill border border-pine bg-mint-mist text-pine font-bold text-[11px] cursor-pointer" id="timer-none">Vô hạn</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  /* ================= WEB AUDIO API HIGH-FIDELITY SYNTHESIS ENGINE ================= */
+  let audioCtx = null;
+  let playMode = 'single'; // 'single' (mặc định: chỉ phát 1 âm được chọn) hoặc 'mix' (trộn nhiều âm)
+  let currentPlayingType = null;
+  const activeNodes = {}; // type -> { nodes, gainNode, stop() }
+  const soundVolumes = {
+    rain: 0.75,
+    ocean: 0.70,
+    cafe: 0.65,
+    fire: 0.70
+  };
+
+  const soundMeta = {
+    rain: { title: 'Mưa Rơi Đêm Khuya', icon: '🌧️', desc: 'Tiếng mưa rơi tí tách êm dịu bên hiên' },
+    ocean: { title: 'Sóng Biển Mỹ Khê', icon: '🌊', desc: 'Những đợt sóng rì rào nhấp nhô vỗ bờ cát' },
+    cafe: { title: 'Góc Quán Cà Phê Mưa', icon: '☕', desc: 'Thanh âm trầm ấm, êm dịu giúp tập trung học tập' },
+    fire: { title: 'Bếp Lửa Ấm Áp', icon: '🔥', desc: 'Tiếng củi nổ lách tách trong căn phòng ấm áp' }
+  };
+
+  async function ensureAudioContext() {
+    if (!audioCtx) {
+      const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioCtxClass();
+    }
+    if (audioCtx.state === 'suspended') {
+      await audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  // Chuyển đổi chế độ phát: 'single' (chọn 1 âm) hoặc 'mix' (trộn nhiều âm)
+  function setPlayMode(mode) {
+    playMode = mode;
+    const btnSingle = document.getElementById('mode-btn-single');
+    const btnMix = document.getElementById('mode-btn-mix');
+    if (mode === 'single') {
+      btnSingle.className = 'px-2.5 py-1 rounded-pill bg-white text-pine font-bold shadow-xs cursor-pointer transition-all';
+      btnMix.className = 'px-2.5 py-1 rounded-pill text-graphite hover:text-forest-ink cursor-pointer transition-all';
+      // Nếu đang phát nhiều âm ở chế độ mix, giữ lại 1 âm gần nhất
+      const activeKeys = Object.keys(activeNodes);
+      if (activeKeys.length > 1) {
+        const keepType = currentPlayingType || activeKeys[0];
+        activeKeys.forEach(k => {
+          if (k !== keepType) stopSound(k);
+        });
+        currentPlayingType = keepType;
+      }
+    } else {
+      btnMix.className = 'px-2.5 py-1 rounded-pill bg-white text-pine font-bold shadow-xs cursor-pointer transition-all';
+      btnSingle.className = 'px-2.5 py-1 rounded-pill text-graphite hover:text-forest-ink cursor-pointer transition-all';
+    }
+    updateSoundUI();
+  }
+
+  // 1. Tạo Pink Noise Buffer (chu kỳ 4 giây, lặp vô tận, tự nhiên hơn white noise)
+  function createPinkNoiseBuffer(ctx) {
+    const bufferSize = ctx.sampleRate * 4;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.14;
+      b6 = white * 0.115926;
+    }
+    return buffer;
+  }
+
+  // 2. Tạo Brownian Noise Buffer (trầm ấm, dùng cho sóng biển & lửa bập bùng)
+  function createBrownianNoiseBuffer(ctx) {
+    const bufferSize = ctx.sampleRate * 4;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let lastOut = 0.0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + (0.02 * white)) / 1.02;
+      lastOut = data[i];
+      data[i] *= 3.6; // Chuẩn hóa âm lượng to rõ
+    }
+    return buffer;
+  }
+
+  // 3. Tạo Fire Crackle Buffer (nổ lách tách như củi gỗ cháy)
+  function createFireCrackleBuffer(ctx) {
+    const bufferSize = ctx.sampleRate * 4;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      const r = Math.random();
+      if (r < 0.0018) {
+        data[i] = (Math.random() * 2 - 1) * 0.9;
+      } else if (r < 0.005) {
+        data[i] = (Math.random() * 2 - 1) * 0.45;
+      } else {
+        data[i] = (Math.random() * 2 - 1) * 0.02;
+      }
+    }
+    return buffer;
+  }
+
+  // Bắt đầu phát 1 loại âm thanh cụ thể
+  async function startSound(type) {
+    const ctx = await ensureAudioContext();
+    if (activeNodes[type]) return;
+
+    const masterGain = ctx.createGain();
+    const currentVol = soundVolumes[type] !== undefined ? soundVolumes[type] : 0.7;
+    masterGain.gain.setValueAtTime(currentVol * 0.8, ctx.currentTime);
+    masterGain.connect(ctx.destination);
+
+    const cleanupFns = [];
+
+    if (type === 'rain') {
+      // 🌧️ MƯA RƠI: Pink noise lọc qua Lowpass + Bandpass tạo tiếng rào rào êm ả
+      const pinkBuffer = createPinkNoiseBuffer(ctx);
+      const src = ctx.createBufferSource();
+      src.buffer = pinkBuffer;
+      src.loop = true;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1350;
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 220;
+
+      src.connect(hp);
+      hp.connect(lp);
+      lp.connect(masterGain);
+      src.start();
+
+      cleanupFns.push(() => {
+        try { src.stop(); src.disconnect(); } catch (e) {}
+      });
+
+    } else if (type === 'ocean') {
+      // 🌊 SÓNG BIỂN: Brownian noise sâu + LFO chu kỳ 7.5s tạo từng đợt sóng vỗ bờ
+      const brownBuffer = createBrownianNoiseBuffer(ctx);
+      const src = ctx.createBufferSource();
+      src.buffer = brownBuffer;
+      src.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 450;
+
+      // LFO điều chế tần số lọc
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = 0.13; // ~7.7s một nhịp sóng
+      lfoGain.gain.value = 380;
+      lfo.connect(filter.frequency);
+      lfo.start();
+
+      src.connect(filter);
+      filter.connect(masterGain);
+      src.start();
+
+      cleanupFns.push(() => {
+        try { src.stop(); src.disconnect(); lfo.stop(); lfo.disconnect(); } catch (e) {}
+      });
+
+    } else if (type === 'cafe') {
+      // ☕ QUÁN CÀ PHÊ: Pink noise lọc mềm + hòa âm trầm tĩnh lặng
+      const pinkBuffer = createPinkNoiseBuffer(ctx);
+      const src = ctx.createBufferSource();
+      src.buffer = pinkBuffer;
+      src.loop = true;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 680;
+      bp.Q.value = 0.85;
+
+      src.connect(bp);
+      bp.connect(masterGain);
+      src.start();
+
+      cleanupFns.push(() => {
+        try { src.stop(); src.disconnect(); } catch (e) {}
+      });
+
+    } else if (type === 'fire') {
+      // 🔥 BẾP LỬA: Brownian base êm + Crackle impulses nổ lách tách
+      const brownBuffer = createBrownianNoiseBuffer(ctx);
+      const baseSrc = ctx.createBufferSource();
+      baseSrc.buffer = brownBuffer;
+      baseSrc.loop = true;
+
+      const baseLp = ctx.createBiquadFilter();
+      baseLp.type = 'lowpass';
+      baseLp.frequency.value = 450;
+
+      baseSrc.connect(baseLp);
+      baseLp.connect(masterGain);
+      baseSrc.start();
+
+      // Tiếng củi nổ lách tách
+      const crackleBuffer = createFireCrackleBuffer(ctx);
+      const crackleSrc = ctx.createBufferSource();
+      crackleSrc.buffer = crackleBuffer;
+      crackleSrc.loop = true;
+
+      const crackleHp = ctx.createBiquadFilter();
+      crackleHp.type = 'highpass';
+      crackleHp.frequency.value = 1600;
+
+      const crackleGain = ctx.createGain();
+      crackleGain.gain.value = 1.1;
+
+      crackleSrc.connect(crackleHp);
+      crackleHp.connect(crackleGain);
+      crackleGain.connect(masterGain);
+      crackleSrc.start();
+
+      cleanupFns.push(() => {
+        try {
+          baseSrc.stop(); baseSrc.disconnect();
+          crackleSrc.stop(); crackleSrc.disconnect();
+        } catch (e) {}
+      });
+    }
+
+    activeNodes[type] = {
+      gainNode: masterGain,
+      stop: () => {
+        cleanupFns.forEach(fn => fn());
+        try { masterGain.disconnect(); } catch (e) {}
+      }
+    };
+  }
+
+  // Dừng 1 loại âm thanh cụ thể
+  function stopSound(type) {
+    if (activeNodes[type]) {
+      activeNodes[type].stop();
+      delete activeNodes[type];
+    }
+  }
+
+  // Dừng toàn bộ âm thanh đang phát
+  function stopAllSounds() {
+    Object.keys(activeNodes).forEach(type => {
+      stopSound(type);
+    });
+    currentPlayingType = null;
+    updateSoundUI();
+  }
+
+  // Xử lý khi bấm nút "Phát / Tạm dừng" trên từng thẻ
+  async function handlePlayButtonClick(type, event) {
+    if (event) event.stopPropagation();
+    await handleSoundSelection(type);
+  }
+
+  // Xử lý khi bấm vào toàn bộ thẻ âm thanh
+  async function handleSoundCardClick(type) {
+    await handleSoundSelection(type);
+  }
+
+  // Logic chọn âm thanh: Phát đơn lẻ (dừng âm khác) hoặc Trộn âm
+  async function handleSoundSelection(type) {
+    await ensureAudioContext();
+
+    if (playMode === 'single') {
+      // CHẾ ĐỘ PHÁT 1 ÂM: Nếu đang phát chính nó -> Tạm dừng; nếu là âm khác -> Dừng âm cũ và phát âm mới!
+      if (activeNodes[type]) {
+        stopSound(type);
+        currentPlayingType = null;
+      } else {
+        stopAllSounds();
+        await startSound(type);
+        currentPlayingType = type;
+      }
+    } else {
+      // CHẾ ĐỘ TRỘN ÂM: Bật/tắt độc lập
+      if (activeNodes[type]) {
+        stopSound(type);
+      } else {
+        await startSound(type);
+        currentPlayingType = type;
+      }
+    }
+
+    updateSoundUI();
+  }
+
+  // Nút Play/Pause ở thanh Now Playing Header
+  async function toggleMasterPlay() {
+    await ensureAudioContext();
+    if (currentPlayingType && activeNodes[currentPlayingType]) {
+      stopSound(currentPlayingType);
+    } else if (currentPlayingType) {
+      await startSound(currentPlayingType);
+    }
+    updateSoundUI();
+  }
+
+  // Điều chỉnh âm lượng từng âm thanh
+  function setSoundVolume(type, val, event) {
+    if (event) event.stopPropagation();
+    const normalized = Number(val) / 100;
+    soundVolumes[type] = normalized;
+    if (activeNodes[type] && activeNodes[type].gainNode && audioCtx) {
+      activeNodes[type].gainNode.gain.setTargetAtTime(normalized * 0.8, audioCtx.currentTime, 0.05);
+    }
+  }
+
+  // Cập nhật toàn bộ giao diện trực quan
+  function updateSoundUI() {
+    const activeTypes = Object.keys(activeNodes);
+    const isAnyPlaying = activeTypes.length > 0;
+
+    // 1. Cập nhật từng thẻ âm thanh
+    ['rain', 'ocean', 'cafe', 'fire'].forEach(type => {
+      const isPlaying = Boolean(activeNodes[type]);
+      const card = document.getElementById(`card-${type}`);
+      const badge = document.getElementById(`badge-${type}`);
+      const playBtn = document.getElementById(`play-btn-${type}`);
+
+      if (isPlaying) {
+        card.className = 'p-3.5 rounded-2xl border-2 border-pine bg-emerald-50/70 shadow-md ring-2 ring-emerald-pulse/40 flex items-center justify-between sound-card transition-all cursor-pointer group';
+        if (badge) badge.classList.remove('hidden');
+        if (playBtn) {
+          playBtn.className = 'px-3 py-1.5 rounded-pill bg-pine text-white text-[11px] font-semibold transition-all cursor-pointer flex items-center space-x-1 shadow-xs';
+          playBtn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Tạm dừng</span>';
+        }
+      } else {
+        card.className = 'p-3.5 rounded-2xl border border-hairline bg-paper hover:bg-white hover:border-pine/50 flex items-center justify-between sound-card transition-all cursor-pointer group shadow-2xs';
+        if (badge) badge.classList.add('hidden');
+        if (playBtn) {
+          playBtn.className = 'px-3 py-1.5 rounded-pill bg-white hover:bg-pine hover:text-white text-forest-ink border border-hairline text-[11px] font-semibold transition-all cursor-pointer flex items-center space-x-1 shadow-xs';
+          playBtn.innerHTML = '<i data-lucide="play" class="w-3.5 h-3.5"></i><span>Phát</span>';
+        }
+      }
+    });
+
+    // 2. Cập nhật Now Playing Banner
+    const banner = document.getElementById('now-playing-banner');
+    const iconEl = document.getElementById('now-playing-icon');
+    const titleEl = document.getElementById('now-playing-title');
+    const descEl = document.getElementById('now-playing-desc');
+    const eqEl = document.getElementById('now-playing-eq');
+    const masterBtn = document.getElementById('btn-master-play');
+
+    if (isAnyPlaying) {
+      const firstType = currentPlayingType || activeTypes[0];
+      const meta = soundMeta[firstType] || soundMeta.rain;
+
+      banner.className = 'mb-4 p-3.5 rounded-2xl bg-mint-mist/80 border border-emerald-pulse/50 flex items-center justify-between text-xs transition-all shadow-xs';
+      iconEl.innerText = meta.icon;
+      titleEl.innerText = playMode === 'mix' && activeTypes.length > 1 ? `Đang trộn ${activeTypes.length} âm thanh` : meta.title;
+      descEl.innerText = playMode === 'mix' && activeTypes.length > 1 ? activeTypes.map(t => soundMeta[t].title).join(' + ') : meta.desc;
+      eqEl.classList.remove('hidden');
+      eqEl.classList.add('flex');
+      masterBtn.classList.remove('hidden');
+      masterBtn.innerHTML = '<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Tạm dừng</span>';
+    } else {
+      banner.className = 'mb-4 p-3 rounded-2xl bg-paper border border-hairline flex items-center justify-between text-xs transition-all';
+      iconEl.innerText = '🔇';
+      titleEl.innerText = 'Chưa chọn âm thanh nào';
+      descEl.innerText = 'Bấm vào bất kỳ âm thanh bên dưới để bắt đầu nghe';
+      eqEl.classList.add('hidden');
+      eqEl.classList.remove('flex');
+      masterBtn.classList.add('hidden');
+    }
+
+    lucide.createIcons();
+  }
+
+  /* ================= 4-7-8 BREATHWORK ENGINE ================= */
+  let isBreathing = false;
+  let breathInterval = null;
+  let breathTimeout = null;
+  let cycleCount = 0;
+
+  function toggleBreathwork() {
+    if (isBreathing) {
+      stopBreathwork();
+    } else {
+      startBreathwork();
+    }
+  }
+
+  function startBreathwork() {
+    isBreathing = true;
+    cycleCount = 0;
+    document.getElementById('btn-breath-toggle').innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i><span>Tạm Dừng Thở</span>`;
+    lucide.createIcons();
+    runBreathCycle();
+  }
+
+  function stopBreathwork() {
+    isBreathing = false;
+    clearTimeout(breathTimeout);
+    clearInterval(breathInterval);
+    document.getElementById('btn-breath-toggle').innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Tiếp Tục Luyện Thở</span>`;
+    document.getElementById('breath-instruction').innerText = 'Tạm dừng';
+    document.getElementById('breath-countdown').innerText = '--';
+    document.getElementById('breath-subtext').innerText = 'Bạn đang dừng lại. Hãy bấm nút để tiếp tục khi sẵn sàng.';
+    lucide.createIcons();
+  }
+
+  function resetBreathwork() {
+    stopBreathwork();
+    cycleCount = 0;
+    document.getElementById('breath-cycle-count').innerText = 'Chu kỳ: 0';
+    document.getElementById('breath-core-circle').style.transform = 'scale(1)';
+    document.getElementById('breath-instruction').innerText = 'Sẵn sàng';
+    document.getElementById('breath-countdown').innerText = '--';
+    document.getElementById('btn-breath-toggle').innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Bắt Đầu Luyện Thở</span>`;
+    lucide.createIcons();
+  }
+
+  function runBreathCycle() {
+    if (!isBreathing) return;
+    cycleCount++;
+    document.getElementById('breath-cycle-count').innerText = `Chu kỳ: ${cycleCount}`;
+
+    // Giai đoạn 1: Hít vào (4s)
+    let phaseTime = 4;
+    document.getElementById('breath-instruction').innerText = 'HÍT VÀO';
+    document.getElementById('breath-countdown').innerText = phaseTime;
+    document.getElementById('breath-subtext').innerText = 'Hít vào nhẹ nhàng và sâu bằng mũi, cảm nhận lồng ngực mở rộng...';
+    document.getElementById('breath-core-circle').style.transform = 'scale(1.35)';
+
+    breathInterval = setInterval(() => {
+      phaseTime--;
+      if (phaseTime > 0) {
+        document.getElementById('breath-countdown').innerText = phaseTime;
+      } else {
+        clearInterval(breathInterval);
+        startHoldPhase();
+      }
+    }, 1000);
+  }
+
+  function startHoldPhase() {
+    if (!isBreathing) return;
+    let phaseTime = 7;
+    document.getElementById('breath-instruction').innerText = 'GIỮ HƠI';
+    document.getElementById('breath-countdown').innerText = phaseTime;
+    document.getElementById('breath-subtext').innerText = 'Giữ hơi thở êm ái, thả lỏng quai hàm, cơ mặt và đôi vai...';
+
+    breathInterval = setInterval(() => {
+      phaseTime--;
+      if (phaseTime > 0) {
+        document.getElementById('breath-countdown').innerText = phaseTime;
+      } else {
+        clearInterval(breathInterval);
+        startExhalePhase();
+      }
+    }, 1000);
+  }
+
+  function startExhalePhase() {
+    if (!isBreathing) return;
+    let phaseTime = 8;
+    document.getElementById('breath-instruction').innerText = 'THỞ RA';
+    document.getElementById('breath-countdown').innerText = phaseTime;
+    document.getElementById('breath-subtext').innerText = 'Thở ra từ từ bằng miệng, đẩy hết căng thẳng và mệt mỏi ra ngoài...';
+    document.getElementById('breath-core-circle').style.transform = 'scale(0.9)';
+
+    breathInterval = setInterval(() => {
+      phaseTime--;
+      if (phaseTime > 0) {
+        document.getElementById('breath-countdown').innerText = phaseTime;
+      } else {
+        clearInterval(breathInterval);
+        document.getElementById('breath-core-circle').style.transform = 'scale(1)';
+        breathTimeout = setTimeout(runBreathCycle, 800);
+      }
+    }, 1000);
+  }
+
+  function setTimer(minutes) {
+    document.querySelectorAll('.timer-btn').forEach(btn => {
+      btn.classList.remove('border-pine', 'bg-mint-mist', 'text-pine', 'font-bold');
+    });
+    event.target.classList.add('border-pine', 'bg-mint-mist', 'text-pine', 'font-bold');
+
+    if (window.soundTimer) clearTimeout(window.soundTimer);
+    if (minutes > 0) {
+      window.soundTimer = setTimeout(() => {
+        stopAllSounds();
+        alert('Hết thời gian thư giãn! Âm thanh đã tự động dừng lại. Chúc bạn một ngày bình yên!');
+      }, minutes * 60 * 1000);
+    }
+  }
+</script>
+{% endblock %}

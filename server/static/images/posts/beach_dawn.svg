@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="100%" height="100%">
+  <defs>
+    <linearGradient id="dawnSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#312e81" />
+      <stop offset="35%" stop-color="#4f46e5" />
+      <stop offset="70%" stop-color="#fb7185" />
+      <stop offset="95%" stop-color="#fef08a" />
+    </linearGradient>
+    <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e11d48" stop-opacity="0.6" />
+      <stop offset="30%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="sandGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fed7aa" />
+      <stop offset="100%" stop-color="#fdba74" />
+    </linearGradient>
+  </defs>
+
+  <!-- Bầu trời bình minh rực rỡ -->
+  <rect width="800" height="290" fill="url(#dawnSky)" />
+
+  <!-- Mặt trời mọc ở đường chân trời -->
+  <circle cx="400" cy="275" r="42" fill="#fffbeb" opacity="0.95" />
+  <ellipse cx="400" cy="285" rx="140" ry="8" fill="#fde047" opacity="0.6" />
+
+  <!-- Mặt biển bình yên phản chiếu ánh bình minh -->
+  <rect y="275" width="800" height="95" fill="url(#oceanGrad)" />
+  <path d="M 0 310 Q 200 305 400 310 T 800 310" stroke="#fef08a" stroke-width="2" opacity="0.4" fill="none" />
+  <path d="M 0 330 Q 250 325 500 330 T 800 330" stroke="#fed7aa" stroke-width="2.5" opacity="0.5" fill="none" />
+  <path d="M 0 350 Q 220 345 440 350 T 800 350" stroke="#ffffff" stroke-width="3" opacity="0.6" fill="none" />
+
+  <!-- Bãi cát biển sóng vỗ nhẹ -->
+  <path d="M 0 365 Q 260 350 520 368 T 800 365 L 800 480 L 0 480 Z" fill="url(#sandGrad)" />
+
+  <!-- Cánh chim hải âu bay lượn -->
+  <g stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.8">
+    <path d="M 230 110 Q 242 98 254 110 Q 266 98 278 110" />
+    <path d="M 290 140 Q 299 130 308 140 Q 317 130 326 140" />
+    <path d="M 520 120 Q 530 108 540 120 Q 550 108 560 120" />
+  </g>
+
+  <!-- Dấu chân trên cát -->
+  <g fill="#ea580c" opacity="0.3">
+    <ellipse cx="360" cy="410" rx="6" ry="12" transform="rotate(15 360 410)" />
+    <ellipse cx="380" cy="425" rx="6" ry="12" transform="rotate(10 380 425)" />
+    <ellipse cx="405" cy="440" rx="6" ry="12" transform="rotate(15 405 440)" />
+    <ellipse cx="430" cy="455" rx="6" ry="12" transform="rotate(10 430 455)" />
+  </g>
+</svg>

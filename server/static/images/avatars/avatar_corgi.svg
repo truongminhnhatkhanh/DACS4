@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" rx="60" fill="#fed7aa" />
+  <!-- Ears -->
+  <polygon points="26,50 40,16 60,42" fill="#ea580c" />
+  <polygon points="32,46 41,24 54,40" fill="#fed7aa" />
+  <polygon points="94,50 80,16 60,42" fill="#ea580c" />
+  <polygon points="88,46 79,24 66,40" fill="#fed7aa" />
+  <!-- Head -->
+  <circle cx="60" cy="68" r="33" fill="#f97316" />
+  <path d="M 52 50 Q 60 55 68 50 L 68 85 Q 60 92 52 85 Z" fill="#ffffff" />
+  <!-- Eyes -->
+  <circle cx="46" cy="64" r="4" fill="#431407" />
+  <circle cx="47" cy="63" r="1.5" fill="#ffffff" />
+  <circle cx="74" cy="64" r="4" fill="#431407" />
+  <circle cx="75" cy="63" r="1.5" fill="#ffffff" />
+  <!-- Nose & Tongue -->
+  <ellipse cx="60" cy="74" rx="6" ry="4.5" fill="#431407" />
+  <ellipse cx="60" cy="83" rx="4" ry="6" fill="#f43f5e" />
+  <circle cx="38" cy="74" r="4.5" fill="#f87171" opacity="0.5" />
+  <circle cx="82" cy="74" r="4.5" fill="#f87171" opacity="0.5" />
+</svg>

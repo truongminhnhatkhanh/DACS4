@@ -1,0 +1,644 @@
+{% extends "base.html" %}
+
+{% block title %}Đã Lưu & Bài Viết Của Tôi - HELI{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-8">
+  <!-- Tiêu đề trang -->
+  <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-forest-ink flex items-center space-x-2">
+        <span class="text-indigo-600">🔖</span>
+        <span>Bài Viết Đã Lưu & Bài Của Tôi</span>
+      </h1>
+      <p class="text-xs text-graphite mt-1">Nơi lưu giữ những tâm sự cá nhân và những bài viết chữa lành bạn trân trọng</p>
+    </div>
+
+    <!-- Switch Tab -->
+    <div class="inline-flex p-1 bg-paper border border-hairline rounded-pill self-start sm:self-auto shadow-subtle">
+      <button onclick="switchSavedTab('saved')" id="tab-btn-saved" class="px-4 py-1.5 rounded-pill text-xs font-semibold bg-white text-pine shadow-sm transition-all cursor-pointer">
+        ⭐ Bài Viết Đã Lưu
+      </button>
+      <button onclick="switchSavedTab('my-posts')" id="tab-btn-my-posts" class="px-4 py-1.5 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink transition-all cursor-pointer">
+        ✍️ Bài Viết Của Tôi
+      </button>
+    </div>
+  </div>
+
+  <!-- Khung khi CHƯA CÓ PHIÊN / CHƯA ĐĂNG NHẬP -->
+  <div id="saved-auth-required" class="hidden text-center py-14 bg-white border border-hairline rounded-card p-8 shadow-subtle max-w-lg mx-auto my-4">
+    <div class="w-14 h-14 rounded-2xl bg-mint-mist text-pine flex items-center justify-center text-2xl mx-auto mb-3 shadow-xs">
+      🔐
+    </div>
+    <h3 class="text-base font-bold text-forest-ink">Cần xác định phiên làm việc</h3>
+    <p class="text-xs text-graphite mt-1.5 leading-relaxed">
+      Để bảo vệ quyền riêng tư 100%, danh sách <strong>"Bài viết của tôi"</strong> và <strong>"Bài viết đã lưu"</strong> được liên kết với phiên làm việc của bạn.
+    </p>
+    <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <button onclick="createAnonymousSession(true)" class="w-full sm:w-auto px-4 py-2.5 rounded-pill bg-pine hover:bg-emerald-600 text-white text-xs font-semibold transition-colors cursor-pointer flex items-center justify-center space-x-1.5 shadow-subtle">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Tạo phiên ẩn danh (1-Click)</span>
+      </button>
+      <button onclick="openAuthModal('login')" class="w-full sm:w-auto px-4 py-2.5 rounded-pill bg-white hover:bg-paper border border-hairline text-xs font-semibold text-forest-ink transition-colors cursor-pointer flex items-center justify-center space-x-1.5 shadow-2xs">
+        <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+        <span>Đăng nhập tài khoản</span>
+      </button>
+    </div>
+    <div class="mt-4 text-[11px] text-graphite">
+      Đã có Mã bí mật 16 ký tự? <button onclick="openAuthModal('recover')" class="text-pine font-semibold hover:underline cursor-pointer">Khôi phục O(1)</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: BÀI VIẾT ĐÃ LƯU -->
+  <div id="tab-saved-content" class="space-y-4">
+    <div id="saved-loading" class="text-center py-12 text-xs text-graphite animate-pulse">
+      Đang tải danh sách bài viết đã lưu...
+    </div>
+    <div id="saved-list" class="space-y-4 hidden"></div>
+    <div id="saved-empty" class="hidden text-center py-16 bg-white border border-hairline rounded-card p-8 shadow-subtle">
+      <div class="w-12 h-12 rounded-full bg-paper flex items-center justify-center text-2xl mx-auto mb-3">🔖</div>
+      <h3 class="text-sm font-bold text-forest-ink">Bạn chưa lưu bài viết nào</h3>
+      <p class="text-xs text-graphite mt-1 max-w-sm mx-auto">Khi đọc một bài viết đồng cảm hoặc lời an ủi tâm đắc trên Bảng tin, hãy bấm biểu tượng Lưu để xem lại tại đây nhé.</p>
+      <a href="/" class="inline-block mt-4 px-4 py-2 rounded-pill bg-pine text-white text-xs font-medium hover:bg-emerald-600 transition-colors shadow-subtle">
+        Khám phá Bảng tin
+      </a>
+    </div>
+
+    <!-- Phân trang Bài viết đã lưu (Mới nhất hiện đầu) -->
+    <div id="saved-pagination" class="mt-6 pt-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-3 hidden">
+      <div class="text-xs text-graphite flex items-center space-x-1.5 order-2 sm:order-1">
+        <span>Hiển thị</span>
+        <span id="saved-item-range" class="font-semibold text-forest-ink">1 - 6</span>
+        <span>trên tổng</span>
+        <span id="saved-item-total" class="font-semibold text-forest-ink">0</span>
+        <span>bài viết đã lưu (Mới nhất)</span>
+      </div>
+      <div class="flex items-center space-x-1 order-1 sm:order-2">
+        <button onclick="changeSavedPage(1)" id="saved-first-btn" title="Trang đầu" class="p-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shadow-2xs">
+          <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+        </button>
+        <button onclick="changeSavedPage(savedCurrentPage - 1)" id="saved-prev-btn" title="Trang trước" class="px-2.5 py-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center space-x-1 shadow-2xs">
+          <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Trước</span>
+        </button>
+        <div id="saved-pagination-numbers" class="flex items-center space-x-1"></div>
+        <button onclick="changeSavedPage(savedCurrentPage + 1)" id="saved-next-btn" title="Trang sau" class="px-2.5 py-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center space-x-1 shadow-2xs">
+          <span class="hidden sm:inline">Sau</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="changeSavedPage(savedTotalPages)" id="saved-last-btn" title="Trang cuối" class="p-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shadow-2xs">
+          <i data-lucide="chevrons-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: BÀI VIẾT CỦA TÔI -->
+  <div id="tab-myposts-content" class="space-y-4 hidden">
+    <!-- Thanh thông báo duyệt tự động bằng AI -->
+    <div class="p-3.5 rounded-2xl bg-mint-mist/50 border border-emerald-pulse/30 flex items-start space-x-3 text-xs text-forest-ink">
+      <div class="w-7 h-7 rounded-full bg-pine/10 flex items-center justify-center shrink-0 text-pine font-bold text-sm">🤖</div>
+      <div class="flex-1 leading-relaxed">
+        <strong class="text-pine font-semibold">Cơ chế Kiểm duyệt Tự động bằng AI (Không qua Admin):</strong>
+        <p class="text-gray-600 mt-0.5">Tất cả bài viết được phân tích an toàn tức thì bởi Heli AI. Các bài viết đã duyệt sẽ hiển thị trên Bảng tin, trong khi các bài viết chưa duyệt hoặc bị từ chối vẫn hiển thị đầy đủ tại đây kèm lý do chi tiết từ AI để bạn quản lý.</p>
+      </div>
+    </div>
+
+    <div id="myposts-loading" class="text-center py-12 text-xs text-graphite animate-pulse">
+      Đang tải các bài viết của bạn...
+    </div>
+    <div id="myposts-list" class="space-y-4 hidden"></div>
+    <div id="myposts-empty" class="hidden text-center py-16 bg-white border border-hairline rounded-card p-8 shadow-subtle">
+      <div class="w-12 h-12 rounded-full bg-paper flex items-center justify-center text-2xl mx-auto mb-3">✍️</div>
+      <h3 class="text-sm font-bold text-forest-ink">Bạn chưa đăng bài viết nào</h3>
+      <p class="text-xs text-graphite mt-1 max-w-sm mx-auto">Chia sẻ những suy nghĩ, cảm xúc ẩn danh của bạn với cộng đồng để giải tỏa áp lực nhé.</p>
+      <a href="/" class="inline-block mt-4 px-4 py-2 rounded-pill bg-pine text-white text-xs font-medium hover:bg-emerald-600 transition-colors shadow-subtle">
+        Đăng tâm sự mới
+      </a>
+    </div>
+
+    <!-- Phân trang Bài viết của tôi (Mới nhất hiện đầu) -->
+    <div id="myposts-pagination" class="mt-6 pt-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-3 hidden">
+      <div class="text-xs text-graphite flex items-center space-x-1.5 order-2 sm:order-1">
+        <span>Hiển thị</span>
+        <span id="myposts-item-range" class="font-semibold text-forest-ink">1 - 6</span>
+        <span>trên tổng</span>
+        <span id="myposts-item-total" class="font-semibold text-forest-ink">0</span>
+        <span>bài viết của bạn (Mới nhất)</span>
+      </div>
+      <div class="flex items-center space-x-1 order-1 sm:order-2">
+        <button onclick="changeMyPostsPage(1)" id="myposts-first-btn" title="Trang đầu" class="p-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shadow-2xs">
+          <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+        </button>
+        <button onclick="changeMyPostsPage(myCurrentPage - 1)" id="myposts-prev-btn" title="Trang trước" class="px-2.5 py-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center space-x-1 shadow-2xs">
+          <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Trước</span>
+        </button>
+        <div id="myposts-pagination-numbers" class="flex items-center space-x-1"></div>
+        <button onclick="changeMyPostsPage(myCurrentPage + 1)" id="myposts-next-btn" title="Trang sau" class="px-2.5 py-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center space-x-1 shadow-2xs">
+          <span class="hidden sm:inline">Sau</span>
+          <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+        </button>
+        <button onclick="changeMyPostsPage(myTotalPages)" id="myposts-last-btn" title="Trang cuối" class="p-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shadow-2xs">
+          <i data-lucide="chevrons-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  let activeTab = 'saved';
+
+  function getAuthHeaders() {
+    return {
+      'Content-Type': 'application/json',
+      ...(currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {})
+    };
+  }
+
+  // Tương tác đồng bộ khi session người dùng được nạp từ base.html
+  function onSessionLoaded(user) {
+    if (!user) {
+      showAuthRequired();
+      return;
+    }
+    hideAuthRequired();
+    if (activeTab === 'my-posts') {
+      loadMyPosts();
+    } else {
+      loadSavedPosts();
+    }
+  }
+
+  function showAuthRequired() {
+    document.getElementById('tab-saved-content').classList.add('hidden');
+    document.getElementById('tab-myposts-content').classList.add('hidden');
+    document.getElementById('saved-auth-required').classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function hideAuthRequired() {
+    document.getElementById('saved-auth-required').classList.add('hidden');
+    const tabSaved = document.getElementById('tab-saved-content');
+    const tabMy = document.getElementById('tab-myposts-content');
+    if (activeTab === 'my-posts') {
+      tabSaved.classList.add('hidden');
+      tabMy.classList.remove('hidden');
+    } else {
+      tabSaved.classList.remove('hidden');
+      tabMy.classList.add('hidden');
+    }
+  }
+
+  function switchSavedTab(tab) {
+    activeTab = tab;
+    const tabSaved = document.getElementById('tab-saved-content');
+    const tabMy = document.getElementById('tab-myposts-content');
+    const btnSaved = document.getElementById('tab-btn-saved');
+    const btnMy = document.getElementById('tab-btn-my-posts');
+
+    if (!currentUser) {
+      if (tab === 'saved') {
+        btnSaved.className = 'px-4 py-1.5 rounded-pill text-xs font-semibold bg-white text-pine shadow-sm transition-all cursor-pointer';
+        btnMy.className = 'px-4 py-1.5 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink transition-all cursor-pointer';
+      } else {
+        btnMy.className = 'px-4 py-1.5 rounded-pill text-xs font-semibold bg-white text-pine shadow-sm transition-all cursor-pointer';
+        btnSaved.className = 'px-4 py-1.5 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink transition-all cursor-pointer';
+      }
+      showAuthRequired();
+      return;
+    }
+
+    hideAuthRequired();
+    if (tab === 'saved') {
+      tabSaved.classList.remove('hidden');
+      tabMy.classList.add('hidden');
+      btnSaved.className = 'px-4 py-1.5 rounded-pill text-xs font-semibold bg-white text-pine shadow-sm transition-all cursor-pointer';
+      btnMy.className = 'px-4 py-1.5 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink transition-all cursor-pointer';
+      loadSavedPosts();
+    } else {
+      tabSaved.classList.add('hidden');
+      tabMy.classList.remove('hidden');
+      btnMy.className = 'px-4 py-1.5 rounded-pill text-xs font-semibold bg-white text-pine shadow-sm transition-all cursor-pointer';
+      btnSaved.className = 'px-4 py-1.5 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink transition-all cursor-pointer';
+      loadMyPosts();
+    }
+  }
+
+  let savedCurrentPage = 1;
+  const savedLimit = 6;
+  let savedTotalPages = 1;
+  let savedTotalCount = 0;
+
+  let myCurrentPage = 1;
+  const myLimit = 6;
+  let myTotalPages = 1;
+  let myTotalCount = 0;
+
+  function getPaginationRange(current, total) {
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    if (current <= 3) {
+      return [1, 2, 3, 4, '...', total];
+    }
+    if (current >= total - 2) {
+      return [1, '...', total - 3, total - 2, total - 1, total];
+    }
+    return [1, '...', current - 1, current, current + 1, '...', total];
+  }
+
+  function updateSavedPagination(page, totalPgs, totalItems) {
+    savedCurrentPage = page;
+    savedTotalPages = totalPgs;
+    savedTotalCount = totalItems;
+
+    const pag = document.getElementById('saved-pagination');
+    if (!pag) return;
+    if (totalItems <= 0) {
+      pag.classList.add('hidden');
+      return;
+    }
+    pag.classList.remove('hidden');
+
+    const start = Math.min((page - 1) * savedLimit + 1, totalItems);
+    const end = Math.min(page * savedLimit, totalItems);
+    const rangeEl = document.getElementById('saved-item-range');
+    const totalEl = document.getElementById('saved-item-total');
+    if (rangeEl) rangeEl.innerText = `${start} - ${end}`;
+    if (totalEl) totalEl.innerText = totalItems;
+
+    const firstBtn = document.getElementById('saved-first-btn');
+    const prevBtn = document.getElementById('saved-prev-btn');
+    const nextBtn = document.getElementById('saved-next-btn');
+    const lastBtn = document.getElementById('saved-last-btn');
+
+    if (firstBtn) firstBtn.disabled = page <= 1;
+    if (prevBtn) prevBtn.disabled = page <= 1;
+    if (nextBtn) nextBtn.disabled = page >= totalPgs;
+    if (lastBtn) lastBtn.disabled = page >= totalPgs;
+
+    const numContainer = document.getElementById('saved-pagination-numbers');
+    if (numContainer) {
+      numContainer.innerHTML = '';
+      const range = getPaginationRange(page, totalPgs);
+      range.forEach(p => {
+        if (p === '...') {
+          const dots = document.createElement('span');
+          dots.className = 'px-1.5 py-1 text-xs text-graphite select-none';
+          dots.innerText = '...';
+          numContainer.appendChild(dots);
+        } else {
+          const btn = document.createElement('button');
+          btn.className = p === page
+            ? 'w-7 h-7 rounded-pill text-xs font-semibold bg-forest-ink text-white shadow-2xs flex items-center justify-center cursor-default'
+            : 'w-7 h-7 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink hover:bg-paper border border-hairline flex items-center justify-center cursor-pointer transition-colors shadow-2xs';
+          btn.innerText = p;
+          if (p !== page) {
+            btn.onclick = () => changeSavedPage(p);
+          }
+          numContainer.appendChild(btn);
+        }
+      });
+    }
+    lucide.createIcons();
+  }
+
+  function changeSavedPage(page) {
+    if (page < 1) page = 1;
+    if (page > savedTotalPages) page = savedTotalPages;
+    savedCurrentPage = page;
+    loadSavedPosts();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateMyPostsPagination(page, totalPgs, totalItems) {
+    myCurrentPage = page;
+    myTotalPages = totalPgs;
+    myTotalCount = totalItems;
+
+    const pag = document.getElementById('myposts-pagination');
+    if (!pag) return;
+    if (totalItems <= 0) {
+      pag.classList.add('hidden');
+      return;
+    }
+    pag.classList.remove('hidden');
+
+    const start = Math.min((page - 1) * myLimit + 1, totalItems);
+    const end = Math.min(page * myLimit, totalItems);
+    const rangeEl = document.getElementById('myposts-item-range');
+    const totalEl = document.getElementById('myposts-item-total');
+    if (rangeEl) rangeEl.innerText = `${start} - ${end}`;
+    if (totalEl) totalEl.innerText = totalItems;
+
+    const firstBtn = document.getElementById('myposts-first-btn');
+    const prevBtn = document.getElementById('myposts-prev-btn');
+    const nextBtn = document.getElementById('myposts-next-btn');
+    const lastBtn = document.getElementById('myposts-last-btn');
+
+    if (firstBtn) firstBtn.disabled = page <= 1;
+    if (prevBtn) prevBtn.disabled = page <= 1;
+    if (nextBtn) nextBtn.disabled = page >= totalPgs;
+    if (lastBtn) lastBtn.disabled = page >= totalPgs;
+
+    const numContainer = document.getElementById('myposts-pagination-numbers');
+    if (numContainer) {
+      numContainer.innerHTML = '';
+      const range = getPaginationRange(page, totalPgs);
+      range.forEach(p => {
+        if (p === '...') {
+          const dots = document.createElement('span');
+          dots.className = 'px-1.5 py-1 text-xs text-graphite select-none';
+          dots.innerText = '...';
+          numContainer.appendChild(dots);
+        } else {
+          const btn = document.createElement('button');
+          btn.className = p === page
+            ? 'w-7 h-7 rounded-pill text-xs font-semibold bg-forest-ink text-white shadow-2xs flex items-center justify-center cursor-default'
+            : 'w-7 h-7 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink hover:bg-paper border border-hairline flex items-center justify-center cursor-pointer transition-colors shadow-2xs';
+          btn.innerText = p;
+          if (p !== page) {
+            btn.onclick = () => changeMyPostsPage(p);
+          }
+          numContainer.appendChild(btn);
+        }
+      });
+    }
+    lucide.createIcons();
+  }
+
+  function changeMyPostsPage(page) {
+    if (page < 1) page = 1;
+    if (page > myTotalPages) page = myTotalPages;
+    myCurrentPage = page;
+    loadMyPosts();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function loadSavedPosts() {
+    const loading = document.getElementById('saved-loading');
+    const list = document.getElementById('saved-list');
+    const empty = document.getElementById('saved-empty');
+
+    loading.classList.remove('hidden');
+    list.classList.add('hidden');
+    empty.classList.add('hidden');
+
+    try {
+      const res = await fetch(`/api/posts/saved?page=${savedCurrentPage}&limit=${savedLimit}`, {
+        headers: getAuthHeaders(),
+        credentials: 'include'
+      });
+      if (!res.ok) throw new Error('Cần đăng nhập để xem bài viết đã lưu');
+      const data = await res.json();
+      const posts = data.posts || [];
+
+      loading.classList.add('hidden');
+      if (posts.length === 0) {
+        empty.classList.remove('hidden');
+        const pag = document.getElementById('saved-pagination');
+        if (pag) pag.classList.add('hidden');
+      } else {
+        list.classList.remove('hidden');
+        list.innerHTML = posts.map(p => renderSavedPostCard(p)).join('');
+        lucide.createIcons();
+        updateSavedPagination(data.page || savedCurrentPage, data.totalPages || 1, data.total !== undefined ? data.total : posts.length);
+      }
+    } catch (e) {
+      loading.classList.add('hidden');
+      if (e.message && e.message.includes('đăng nhập')) {
+        showAuthRequired();
+      } else {
+        empty.classList.remove('hidden');
+        empty.querySelector('p').innerText = e.message || 'Không thể tải danh sách đã lưu.';
+      }
+    }
+  }
+
+  async function loadMyPosts() {
+    const loading = document.getElementById('myposts-loading');
+    const list = document.getElementById('myposts-list');
+    const empty = document.getElementById('myposts-empty');
+
+    loading.classList.remove('hidden');
+    list.classList.add('hidden');
+    empty.classList.add('hidden');
+
+    try {
+      const res = await fetch(`/api/posts/me?page=${myCurrentPage}&limit=${myLimit}`, {
+        headers: getAuthHeaders(),
+        credentials: 'include'
+      });
+      if (!res.ok) throw new Error('Cần đăng nhập để xem bài viết của bạn');
+      const data = await res.json();
+      const posts = data.posts || [];
+
+      loading.classList.add('hidden');
+      if (posts.length === 0) {
+        empty.classList.remove('hidden');
+        const pag = document.getElementById('myposts-pagination');
+        if (pag) pag.classList.add('hidden');
+      } else {
+        list.classList.remove('hidden');
+        list.innerHTML = posts.map(p => renderMyPostCard(p)).join('');
+        lucide.createIcons();
+        updateMyPostsPagination(data.page || myCurrentPage, data.totalPages || 1, data.total !== undefined ? data.total : posts.length);
+      }
+    } catch (e) {
+      loading.classList.add('hidden');
+      empty.classList.remove('hidden');
+      empty.querySelector('p').innerText = e.message || 'Không thể tải bài viết của bạn.';
+    }
+  }
+
+  function renderSavedPostCard(p) {
+    const mood = escapeHtml(p.moodTag || p.mood_tag || 'Buồn bã');
+    const author = escapeHtml(p.anonymousName || p.anonymous_name || 'Người dùng ẩn danh');
+    const avatar = p.avatarUrl || p.avatar_url;
+    const img = p.imageUrl || p.image_url;
+    const date = (p.savedAt || p.saved_at || p.createdAt || '').slice(0, 16).replace('T', ' ');
+
+    return `
+      <div class="bg-white border border-hairline rounded-card p-5 shadow-subtle hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-full bg-paper border border-hairline overflow-hidden flex items-center justify-center text-xs font-bold text-pine">
+              ${avatar ? `<img src="${escapeHtml(avatar)}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/images/avatars/avatar_fox.svg';">` : author.slice(-2)}
+            </div>
+            <div>
+              <span class="text-xs font-bold text-forest-ink">${author}</span>
+              <span class="text-[10px] text-graphite font-mono block">${date}</span>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-[10px] px-2 py-0.5 rounded-pill font-semibold bg-mint-mist text-pine border border-emerald-pulse/30">${mood}</span>
+            <button onclick="unSavePost('${escapeHtml(p.id)}')" class="text-xs text-graphite hover:text-signal-red p-1 rounded hover:bg-red-50 transition-colors cursor-pointer" title="Bỏ lưu bài viết">
+              <i data-lucide="bookmark-minus" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-forest-ink leading-relaxed whitespace-pre-line mb-3">${escapeHtml(p.content)}</p>
+
+        ${img ? `
+        <div class="mb-3 rounded-xl overflow-hidden border border-hairline bg-paper max-h-60 flex items-center justify-center">
+          <img src="${escapeHtml(img)}" class="w-full h-full object-cover max-h-60" loading="lazy" onerror="this.parentElement.style.display='none'">
+        </div>
+        ` : ''}
+
+        <div class="flex items-center justify-between text-[11px] text-graphite pt-2 border-t border-hairline">
+          <div class="flex items-center space-x-3">
+            <span class="flex items-center space-x-1"><i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i><span>${p.like_count || p.likeCount || 0}</span></span>
+            <span class="flex items-center space-x-1"><i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>${p.comment_count || p.commentCount || 0} bình luận</span></span>
+          </div>
+          <a href="/?focus=${escapeHtml(p.id)}" class="text-pine font-medium hover:underline flex items-center space-x-1">
+            <span>Xem trên bảng tin</span>
+            <i data-lucide="arrow-right" class="w-3 h-3"></i>
+          </a>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMyPostCard(p) {
+    const mood = escapeHtml(p.moodTag || p.mood_tag || 'Buồn bã');
+    const isPrivate = p.isPrivate || p.is_private;
+    const status = (p.status || 'PENDING').toUpperCase();
+    const img = p.imageUrl || p.image_url;
+    const date = (p.createdAt || p.created_at || '').slice(0, 16).replace('T', ' ');
+
+    let statusBadge = `<span class="text-[10px] px-2.5 py-1 rounded-pill font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1"><i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-600"></i><span>Đã duyệt tự động bởi AI</span></span>`;
+    if (status === 'PENDING') {
+      statusBadge = `<span class="text-[10px] px-2.5 py-1 rounded-pill font-semibold bg-amber-50 text-amber-700 border border-amber-200 flex items-center space-x-1"><i data-lucide="clock" class="w-3 h-3 text-amber-600 animate-pulse"></i><span>Đang chờ duyệt (AI đang quét)</span></span>`;
+    } else if (status === 'REJECTED') {
+      statusBadge = `<span class="text-[10px] px-2.5 py-1 rounded-pill font-semibold bg-red-50 text-red-700 border border-red-200 flex items-center space-x-1"><i data-lucide="shield-alert" class="w-3 h-3 text-red-600"></i><span>Bị từ chối bởi AI</span></span>`;
+    }
+
+    return `
+      <div class="bg-white border ${status === 'REJECTED' ? 'border-red-200' : 'border-hairline'} rounded-card p-5 shadow-subtle hover:shadow-md transition-shadow relative overflow-hidden">
+        ${status === 'REJECTED' ? '<div class="absolute top-0 left-0 w-1.5 h-full bg-signal-red"></div>' : ''}
+        ${status === 'PENDING' ? '<div class="absolute top-0 left-0 w-1.5 h-full bg-amber-400"></div>' : ''}
+        ${status === 'APPROVED' ? '<div class="absolute top-0 left-0 w-1.5 h-full bg-emerald-500"></div>' : ''}
+
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            ${statusBadge}
+            ${isPrivate ? `<span class="text-[10px] px-2 py-0.5 rounded-pill font-semibold bg-slate-100 text-slate-700 border border-slate-200 flex items-center space-x-1"><i data-lucide="lock" class="w-3 h-3"></i><span>Chỉ mình tôi</span></span>` : ''}
+            <span class="text-[10px] px-2 py-0.5 rounded-pill font-semibold bg-mint-mist text-pine border border-emerald-pulse/30">${mood}</span>
+          </div>
+          <div class="flex items-center space-x-1">
+            <span class="text-[10px] text-graphite font-mono mr-2">${date}</span>
+            <button onclick="deleteMyPost('${escapeHtml(p.id)}')" class="text-xs text-graphite hover:text-signal-red p-1 rounded hover:bg-red-50 transition-colors cursor-pointer" title="Xóa bài viết">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p class="text-xs text-forest-ink leading-relaxed whitespace-pre-line mb-3">${escapeHtml(p.content)}</p>
+
+        <!-- Khung phản hồi chi tiết từ AI -->
+        ${status === 'REJECTED' ? `
+        <div class="mb-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs">
+          <div class="flex items-center space-x-1.5 font-bold text-signal-red mb-1">
+            <i data-lucide="bot" class="w-4 h-4 text-signal-red shrink-0"></i>
+            <span>Heli AI tự động từ chối hiển thị công khai:</span>
+          </div>
+          <p class="text-xs text-red-700 leading-relaxed font-medium pl-5">${escapeHtml(p.rejectionReason || p.rejection_reason || 'Nội dung chứa từ ngữ tiêu cực hoặc không phù hợp với tiêu chuẩn an toàn cộng đồng.')}</p>
+          <p class="text-[10px] text-gray-500 italic pl-5 mt-1">Lưu ý: Bài viết vẫn được lưu tại mục "Bài viết của tôi" để bạn xem lại nhưng không hiển thị trên Bảng tin chung.</p>
+        </div>
+        ` : ''}
+
+        ${status === 'PENDING' ? `
+        <div class="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-center space-x-2">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-600 shrink-0 animate-spin"></i>
+          <span>Hệ thống AI đang phân tích nội dung. Bài viết sẽ tự động xuất hiện trên Bảng tin ngay sau khi hoàn tất quét an toàn.</span>
+        </div>
+        ` : ''}
+
+        ${img ? `
+        <div class="mb-3 rounded-xl overflow-hidden border border-hairline bg-paper max-h-60 flex items-center justify-center">
+          <img src="${img}" class="w-full h-full object-cover max-h-60" loading="lazy" onerror="this.parentElement.style.display='none'">
+        </div>
+        ` : ''}
+
+        <div class="flex items-center justify-between text-[11px] text-graphite pt-2 border-t border-hairline">
+          <div class="flex items-center space-x-3">
+            <span class="flex items-center space-x-1"><i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i><span>${p.like_count || p.likeCount || 0} lượt thích</span></span>
+            <span class="flex items-center space-x-1"><i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>${p.comment_count || p.commentCount || 0} bình luận</span></span>
+          </div>
+          ${status === 'APPROVED' ? `
+          <a href="/?focus=${p.id}" class="text-pine font-medium hover:underline flex items-center space-x-1">
+            <span>Mở trên bảng tin</span>
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+          ` : `
+          <span class="text-gray-400 text-[10px] italic flex items-center space-x-1">
+            <i data-lucide="eye-off" class="w-3 h-3"></i>
+            <span>Không công khai</span>
+          </span>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  async function unSavePost(postId) {
+    if (!confirm('Bạn có chắc chắn muốn bỏ lưu bài viết này?')) return;
+    try {
+      const res = await fetch(`/api/posts/${postId}/save`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        credentials: 'include'
+      });
+      if (res.ok) {
+        loadSavedPosts();
+      }
+    } catch (e) {
+      alert('Không thể thực hiện. Vui lòng thử lại sau.');
+    }
+  }
+
+  async function deleteMyPost(postId) {
+    if (!confirm('Bạn có chắc chắn muốn xóa bài viết này không? Hành động này không thể hoàn tác.')) return;
+    try {
+      const res = await fetch(`/api/posts/${postId}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+        credentials: 'include'
+      });
+      if (res.ok) {
+        loadMyPosts();
+      } else {
+        const data = await res.json();
+        alert(data.message || data.error || 'Lỗi xóa bài viết.');
+      }
+    } catch (e) {
+      alert('Không thể kết nối máy chủ.');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const tab = urlParams.get('tab');
+    if (tab === 'my-posts' || window.location.hash === '#my-posts') {
+      activeTab = 'my-posts';
+      switchSavedTab('my-posts');
+    } else {
+      activeTab = 'saved';
+      switchSavedTab('saved');
+    }
+  });
+</script>
+{% endblock %}

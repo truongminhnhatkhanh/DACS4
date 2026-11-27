@@ -1,0 +1,758 @@
+{% extends "base.html" %}
+
+{% block title %}Cảm xúc & Thử thách 7 Ngày - HELI{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-8">
+  <!-- Tiêu đề trang -->
+  <div class="mb-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-forest-ink flex items-center justify-center sm:justify-start space-x-2">
+        <span class="text-amber-500">🌻</span>
+        <span>Theo Dõi Cảm Xúc & Thử Thách Bản Thân</span>
+      </h1>
+      <p class="text-xs text-graphite mt-1">Lắng nghe tâm trí, thấu hiểu chính mình và rèn luyện thói quen tự chữa lành mỗi ngày</p>
+    </div>
+
+    <!-- Tab chuyển đổi -->
+    <div class="inline-flex p-1 bg-paper border border-hairline rounded-pill self-center sm:self-auto shadow-subtle">
+      <button onclick="switchTab('mood')" id="tab-btn-mood" class="px-4 py-1.5 rounded-pill text-xs font-semibold bg-white text-pine shadow-sm transition-all cursor-pointer">
+        📊 Biểu Đồ Cảm Xúc
+      </button>
+      <button onclick="switchTab('challenge')" id="tab-btn-challenge" class="px-4 py-1.5 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink transition-all cursor-pointer">
+        🎯 Thử Thách 7 Ngày
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 1: BIỂU ĐỒ & NHẬT KÝ CẢM XÚC -->
+  <div id="tab-content-mood" class="space-y-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Cột trái: Form Check-in Cảm xúc -->
+      <div class="lg:col-span-1 bg-white border border-hairline rounded-card p-5 shadow-subtle flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-forest-ink mb-1 flex items-center space-x-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-pine"></i>
+            <span>Hôm nay bạn cảm thấy thế nào?</span>
+          </h2>
+          <p class="text-[11px] text-graphite mb-3">Ghi nhận 1 lần mỗi ngày • Bạn có thể chỉnh sửa lại bất cứ lúc nào.</p>
+
+          <!-- Banner trạng thái đã check-in hôm nay (Cho phép chỉnh sửa) -->
+          <div id="today-checkin-banner" class="hidden mb-3.5 p-2.5 rounded-xl bg-mint-mist/90 border border-emerald-300 text-xs flex items-center justify-between shadow-2xs">
+            <div class="flex items-center space-x-2">
+              <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-pine"></span>
+              </span>
+              <span class="text-pine font-semibold text-[11px]" id="today-checkin-label">Đã check-in hôm nay</span>
+            </div>
+            <span class="text-[10px] text-graphite font-mono bg-white px-2 py-0.5 rounded-pill border border-emerald-200">Đang ở chế độ sửa</span>
+          </div>
+
+          <!-- Chọn cảm xúc -->
+          <div class="grid grid-cols-3 gap-2 mb-4" id="mood-selector">
+            <button type="button" onclick="selectMood('Vui vẻ', '😊')" data-mood="Vui vẻ" class="mood-btn p-2 rounded-xl border border-hairline hover:border-emerald-500 hover:bg-emerald-50/50 flex flex-col items-center justify-center transition-all cursor-pointer">
+              <span class="text-xl">😊</span>
+              <span class="text-[11px] font-medium text-forest-ink mt-0.5">Vui vẻ</span>
+            </button>
+            <button type="button" onclick="selectMood('Bình yên', '🌿')" data-mood="Bình yên" class="mood-btn p-2 rounded-xl border border-hairline hover:border-cyan-500 hover:bg-cyan-50/50 flex flex-col items-center justify-center transition-all cursor-pointer">
+              <span class="text-xl">🌿</span>
+              <span class="text-[11px] font-medium text-forest-ink mt-0.5">Bình yên</span>
+            </button>
+            <button type="button" onclick="selectMood('Biết ơn', '🙏')" data-mood="Biết ơn" class="mood-btn p-2 rounded-xl border border-hairline hover:border-purple-500 hover:bg-purple-50/50 flex flex-col items-center justify-center transition-all cursor-pointer">
+              <span class="text-xl">🙏</span>
+              <span class="text-[11px] font-medium text-forest-ink mt-0.5">Biết ơn</span>
+            </button>
+            <button type="button" onclick="selectMood('Hy vọng', '✨')" data-mood="Hy vọng" class="mood-btn p-2 rounded-xl border border-hairline hover:border-amber-500 hover:bg-amber-50/50 flex flex-col items-center justify-center transition-all cursor-pointer">
+              <span class="text-xl">✨</span>
+              <span class="text-[11px] font-medium text-forest-ink mt-0.5">Hy vọng</span>
+            </button>
+            <button type="button" onclick="selectMood('Bình thường', '😐')" data-mood="Bình thường" class="mood-btn p-2 rounded-xl border border-hairline hover:border-slate-500 hover:bg-slate-50 flex flex-col items-center justify-center transition-all cursor-pointer bg-slate-50 border-slate-400">
+              <span class="text-xl">😐</span>
+              <span class="text-[11px] font-medium text-forest-ink mt-0.5">Êm ả</span>
+            </button>
+            <button type="button" onclick="selectMood('Áp lực', '🤯')" data-mood="Áp lực" class="mood-btn p-2 rounded-xl border border-hairline hover:border-orange-500 hover:bg-orange-50/50 flex flex-col items-center justify-center transition-all cursor-pointer">
+              <span class="text-xl">🤯</span>
+              <span class="text-[11px] font-medium text-forest-ink mt-0.5">Áp lực</span>
+            </button>
+            <button type="button" onclick="selectMood('Cô đơn', '🌧️')" data-mood="Cô đơn" class="mood-btn p-2 rounded-xl border border-hairline hover:border-indigo-500 hover:bg-indigo-50/50 flex flex-col items-center justify-center transition-all cursor-pointer">
+              <span class="text-xl">🌧️</span>
+              <span class="text-[11px] font-medium text-forest-ink mt-0.5">Cô đơn</span>
+            </button>
+            <button type="button" onclick="selectMood('Buồn bã', '😢')" data-mood="Buồn bã" class="mood-btn p-2 rounded-xl border border-hairline hover:border-blue-500 hover:bg-blue-50/50 flex flex-col items-center justify-center transition-all cursor-pointer">
+              <span class="text-xl">😢</span>
+              <span class="text-[11px] font-medium text-forest-ink mt-0.5">Buồn bã</span>
+            </button>
+            <button type="button" onclick="selectMood('Tuyệt vọng', '💔')" data-mood="Tuyệt vọng" class="mood-btn p-2 rounded-xl border border-hairline hover:border-red-500 hover:bg-red-50/50 flex flex-col items-center justify-center transition-all cursor-pointer">
+              <span class="text-xl">💔</span>
+              <span class="text-[11px] font-medium text-forest-ink mt-0.5">Kiệt sức</span>
+            </button>
+          </div>
+
+          <!-- Mức độ cảm xúc (1-5) -->
+          <div class="mb-4">
+            <div class="flex justify-between items-center text-[11px] text-graphite mb-1">
+              <span>Mức độ cảm xúc:</span>
+              <span id="intensity-val" class="font-bold text-pine font-mono">3 / 5</span>
+            </div>
+            <input type="range" id="intensity-input" min="1" max="5" value="3" oninput="document.getElementById('intensity-val').innerText = this.value + ' / 5'" class="w-full accent-pine cursor-pointer">
+          </div>
+
+          <!-- Ghi chú ngắn -->
+          <div class="mb-4">
+            <textarea id="mood-note" rows="2" maxlength="250" placeholder="Một vài dòng ghi lại lý do bạn cảm thấy thế này... (tùy chọn)" class="w-full text-xs p-2.5 rounded-xl border border-hairline bg-paper focus:bg-white focus:outline-none focus:ring-1 focus:ring-pine resize-none"></textarea>
+          </div>
+        </div>
+
+        <button onclick="submitMoodCheckIn()" id="btn-save-mood" class="w-full py-2.5 rounded-pill bg-pine hover:bg-emerald-600 text-white font-medium text-xs shadow-subtle transition-colors flex items-center justify-center space-x-1.5 cursor-pointer">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span>Lưu Cảm Xúc Hôm Nay</span>
+        </button>
+      </div>
+
+      <!-- Cột phải: Biểu đồ & Lời khuyên AI -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Hộp Lời khuyên & Phân tích từ AI Heli -->
+        <div class="bg-gradient-to-r from-mint-mist via-emerald-50/40 to-white border border-emerald-pulse/30 rounded-card p-5 shadow-subtle relative overflow-hidden">
+          <div class="flex items-start space-x-3.5 relative z-10">
+            <div class="w-10 h-10 rounded-full bg-white border border-pine/30 shadow-subtle flex items-center justify-center text-xl shrink-0">
+              🦊
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-bold text-forest-ink">Lời Khuyên Từ Trợ Lý AI Heli</span>
+                <span id="stat-dominant-badge" class="text-[10px] px-2 py-0.5 rounded-pill font-semibold bg-white text-pine border border-emerald-pulse/30 shadow-xs">
+                  Tâm trạng chủ đạo: <span id="stat-dominant-name">Đang tải...</span>
+                </span>
+              </div>
+              <p id="stat-ai-advice" class="text-xs text-forest-ink mt-2 leading-relaxed">
+                Đang phân tích dữ liệu cảm xúc của bạn...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Biểu đồ biến động 7 ngày gần nhất -->
+        <div class="bg-white border border-hairline rounded-card p-5 shadow-subtle">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-sm font-bold text-forest-ink flex items-center space-x-1.5">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-pine"></i>
+                <span>Biến Động Năng Lượng Cảm Xúc (7 Ngày Gần Nhất)</span>
+              </h3>
+              <p class="text-[11px] text-graphite">Thang điểm 1 (Kiệt sức) đến 5 (Tràn đầy năng lượng)</p>
+            </div>
+            <span class="text-xs font-bold text-pine font-mono" id="stat-avg-score">TB: --/5</span>
+          </div>
+
+          <!-- Canvas / SVG Chart -->
+          <div class="w-full h-48 flex items-end justify-between gap-2 pt-6 px-2 border-b border-hairline" id="chart-bars-container">
+            <div class="text-xs text-graphite m-auto">Đang tải biểu đồ cảm xúc...</div>
+          </div>
+          <div class="flex justify-between items-center text-[10px] text-graphite mt-2 px-2" id="chart-dates-container"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Lịch sử Check-in gần đây -->
+    <div class="bg-white border border-hairline rounded-card p-5 shadow-subtle">
+      <h3 class="text-sm font-bold text-forest-ink mb-3 flex items-center space-x-1.5">
+        <i data-lucide="calendar" class="w-4 h-4 text-pine"></i>
+        <span>Nhật Ký Cảm Xúc Đã Lưu</span>
+      </h3>
+      <div id="mood-history-list" class="space-y-2.5">
+        <div class="text-xs text-graphite text-center py-6">Chưa có lịch sử cảm xúc nào. Hãy check-in phía trên nhé!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: THỬ THÁCH 7 NGÀY YÊU THƯƠNG BẢN THÂN (ĐỒNG BỘ THỜI GIAN THỰC) -->
+  <div id="tab-content-challenge" class="hidden space-y-6">
+    <!-- Banner tiến độ, Huy hiệu & Lịch thực tế -->
+    <div class="bg-gradient-to-r from-amber-50 via-rose-50/40 to-white border border-amber-200/60 rounded-card p-6 shadow-subtle">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-5">
+        <div class="flex items-center space-x-4">
+          <div class="w-16 h-16 rounded-2xl bg-white border border-amber-200 shadow-subtle flex items-center justify-center text-3xl shrink-0" id="badge-emoji">
+            🌱
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h2 class="text-base font-bold text-forest-ink" id="badge-name">Mầm Non Kiên Trì</h2>
+              <span class="text-[10px] px-2 py-0.5 rounded-pill font-mono bg-amber-100 text-amber-800 font-semibold" id="badge-level">Cấp 1</span>
+            </div>
+            <p class="text-xs text-graphite mt-1">Hoàn thành các thử thách nhỏ mỗi ngày để nâng cấp huy hiệu và nuôi dưỡng tâm hồn lành mạnh.</p>
+            <!-- Badge chu kỳ thời gian thực tế -->
+            <div class="mt-2.5 inline-flex items-center space-x-2 text-[11px] text-pine font-medium bg-white/90 border border-emerald-200/60 px-3 py-1 rounded-pill shadow-2xs">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-pine"></i>
+              <span id="challenge-realtime-info">Chu kỳ 7 ngày: Đang đồng bộ...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thanh phần trăm & Hôm nay -->
+        <div class="w-full sm:w-72 text-right">
+          <div class="mb-2 p-2 rounded-xl bg-white/80 border border-amber-200/50 flex items-center justify-between text-xs shadow-2xs">
+            <span class="text-graphite flex items-center space-x-1">
+              <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i>
+              <span>Hôm nay:</span>
+            </span>
+            <span id="challenge-current-date" class="font-bold text-forest-ink font-display">Thứ Hai, 23/11/2026</span>
+          </div>
+          <div class="text-xs font-bold text-forest-ink mb-1 flex justify-between">
+            <span>Tiến độ 7 ngày:</span>
+            <span id="challenge-progress-text" class="text-pine font-mono font-bold">0 / 7 Ngày</span>
+          </div>
+          <div class="text-[11px] text-graphite mb-1.5 flex justify-between">
+            <span>Mục tiêu nhỏ:</span>
+            <span id="challenge-subtasks-text" class="text-forest-ink font-mono font-semibold">0 / 21 mục tiêu</span>
+          </div>
+          <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-hairline p-0.5 shadow-inner">
+            <div id="challenge-progress-bar" class="bg-gradient-to-r from-emerald-400 to-pine h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Danh sách 7 nhiệm vụ đồng bộ theo ngày -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="challenge-task-list">
+      <div class="text-xs text-graphite col-span-2 text-center py-8">Đang tải danh sách thử thách theo thời gian thực...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  let currentSelectedMood = 'Bình thường';
+  let currentMoodEmoji = '😐';
+
+  function selectMood(mood, emoji) {
+    currentSelectedMood = mood;
+    currentMoodEmoji = emoji;
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.classList.remove('bg-slate-50', 'border-slate-400', 'bg-emerald-50', 'border-emerald-500', 'ring-2', 'ring-pine');
+      if (btn.getAttribute('data-mood') === mood) {
+        btn.classList.add('bg-emerald-50', 'border-emerald-500', 'ring-2', 'ring-pine');
+      }
+    });
+  }
+
+  function switchTab(tab) {
+    const tabMood = document.getElementById('tab-content-mood');
+    const tabChallenge = document.getElementById('tab-content-challenge');
+    const btnMood = document.getElementById('tab-btn-mood');
+    const btnChallenge = document.getElementById('tab-btn-challenge');
+
+    if (tab === 'mood') {
+      tabMood.classList.remove('hidden');
+      tabChallenge.classList.add('hidden');
+      btnMood.className = 'px-4 py-1.5 rounded-pill text-xs font-semibold bg-white text-pine shadow-sm transition-all cursor-pointer';
+      btnChallenge.className = 'px-4 py-1.5 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink transition-all cursor-pointer';
+    } else {
+      tabMood.classList.add('hidden');
+      tabChallenge.classList.remove('hidden');
+      btnChallenge.className = 'px-4 py-1.5 rounded-pill text-xs font-semibold bg-white text-pine shadow-sm transition-all cursor-pointer';
+      btnMood.className = 'px-4 py-1.5 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink transition-all cursor-pointer';
+      loadChallenges();
+    }
+  }
+
+  let isTodayCheckedIn = false;
+
+  async function submitMoodCheckIn() {
+    const intensity = document.getElementById('intensity-input').value;
+    const note = document.getElementById('mood-note').value;
+    const btn = document.getElementById('btn-save-mood');
+
+    btn.disabled = true;
+    btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>Đang lưu...</span>`;
+    if (window.lucide) lucide.createIcons();
+
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (typeof currentToken !== 'undefined' && currentToken) {
+        headers['Authorization'] = `Bearer ${currentToken}`;
+      }
+      const res = await fetch('/api/mood/check-in', {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({ mood: currentSelectedMood, intensity: parseInt(intensity), note })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || 'Lỗi lưu tâm trạng');
+
+      const msg = data.isUpdate 
+        ? 'Đã cập nhật lại cảm xúc hôm nay thành công! 🌟' 
+        : 'Đã ghi nhận cảm xúc hôm nay thành công! 🌟';
+      showToast(msg);
+      await loadMoodStats();
+      loadMoodHistory();
+    } catch (err) {
+      showToast(err.message || 'Không thể lưu tâm trạng. Bạn đã đăng nhập chưa?', 'error');
+    } finally {
+      btn.disabled = false;
+      if (isTodayCheckedIn) {
+        btn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-100"></i><span>Cập Nhật Cảm Xúc Hôm Nay</span>`;
+      } else {
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Lưu Cảm Xúc Hôm Nay</span>`;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+  }
+
+  async function loadMoodStats() {
+    try {
+      const headers = {};
+      if (typeof currentToken !== 'undefined' && currentToken) {
+        headers['Authorization'] = `Bearer ${currentToken}`;
+      }
+      const res = await fetch('/api/mood/stats', { headers, credentials: 'include' });
+      if (!res.ok) return;
+      const { stats } = await res.json();
+
+      document.getElementById('stat-dominant-name').innerText = (stats.dominantEmoji || '🌱') + ' ' + stats.dominantMood;
+      document.getElementById('stat-ai-advice').innerText = stats.advice || 'Hãy chăm sóc bản thân thật tốt hôm nay nhé!';
+      document.getElementById('stat-avg-score').innerText = `TB: ${stats.averageScore || '--'}/5`;
+
+      renderChart(stats.recentDays || []);
+
+      // Đồng bộ trạng thái Check-in Hôm Nay (Chỉ 1 lần 1 ngày & có thể sửa)
+      const banner = document.getElementById('today-checkin-banner');
+      const label = document.getElementById('today-checkin-label');
+      const btn = document.getElementById('btn-save-mood');
+
+      if (stats.todayLog) {
+        isTodayCheckedIn = true;
+        // Điền dữ liệu hôm nay vào form để người dùng xem và sửa
+        selectMood(stats.todayLog.mood, stats.todayLog.emoji);
+        document.getElementById('intensity-input').value = stats.todayLog.intensity;
+        document.getElementById('intensity-val').innerText = stats.todayLog.intensity + ' / 5';
+        document.getElementById('mood-note').value = stats.todayLog.note || '';
+
+        // Hiển thị banner đã check-in
+        if (banner) banner.classList.remove('hidden');
+        const timeStr = stats.todayLog.createdAt ? stats.todayLog.createdAt.slice(11, 16) : '';
+        if (label) {
+          label.innerText = `Đã ghi nhận hôm nay (${timeStr ? timeStr + ' • ' : ''}${stats.todayLog.emoji} ${stats.todayLog.mood})`;
+        }
+
+        // Đổi nút thành "Cập Nhật Cảm Xúc Hôm Nay"
+        if (btn) {
+          btn.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4 text-emerald-100"></i><span>Cập Nhật Cảm Xúc Hôm Nay</span>`;
+        }
+      } else {
+        isTodayCheckedIn = false;
+        if (banner) banner.classList.add('hidden');
+        if (btn) {
+          btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>Lưu Cảm Xúc Hôm Nay</span>`;
+        }
+      }
+      if (window.lucide) lucide.createIcons();
+    } catch (e) {
+      console.warn('Lỗi tải stats:', e);
+    }
+  }
+
+  function renderChart(recentDays) {
+    const barsContainer = document.getElementById('chart-bars-container');
+    const datesContainer = document.getElementById('chart-dates-container');
+
+    if (!recentDays || recentDays.length === 0) {
+      barsContainer.innerHTML = `<div class="text-xs text-graphite m-auto py-12">Chưa có đủ dữ liệu 7 ngày. Hãy check-in hàng ngày để vẽ biểu đồ nhé!</div>`;
+      datesContainer.innerHTML = '';
+      return;
+    }
+
+    barsContainer.innerHTML = '';
+    datesContainer.innerHTML = '';
+
+    recentDays.forEach(day => {
+      const heightPercent = Math.max(15, (day.score / 5) * 100);
+      const col = day.score >= 4 ? '#10b981' : (day.score === 3 ? '#06b6d4' : (day.score === 2 ? '#f97316' : '#ef4444'));
+
+      const barWrap = document.createElement('div');
+      barWrap.className = 'flex-1 flex flex-col items-center group relative h-full justify-end';
+      barWrap.innerHTML = `
+        <div class="absolute -top-7 opacity-0 group-hover:opacity-100 transition-opacity bg-forest-ink text-white text-[10px] py-0.5 px-1.5 rounded shadow pointer-events-none whitespace-nowrap z-20">
+          ${day.mood} (${day.score}/5)
+        </div>
+        <div class="text-xs mb-1">${day.emoji}</div>
+        <div class="w-full max-w-[28px] rounded-t-lg transition-all duration-500 shadow-sm" style="height: ${heightPercent}%; background-color: ${col}"></div>
+      `;
+      barsContainer.appendChild(barWrap);
+
+      const dateLabel = document.createElement('span');
+      dateLabel.className = 'flex-1 text-center font-mono';
+      dateLabel.innerText = day.date ? day.date.slice(5) : '';
+      datesContainer.appendChild(dateLabel);
+    });
+  }
+
+  async function loadMoodHistory() {
+    try {
+      const res = await fetch('/api/mood/history?days=10');
+      if (!res.ok) return;
+      const { history } = await res.json();
+      const listEl = document.getElementById('mood-history-list');
+
+      if (!history || history.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-graphite text-center py-6">Chưa có nhật ký cảm xúc nào.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = history.slice().reverse().map(h => `
+        <div class="flex items-start justify-between p-3 rounded-xl bg-paper border border-hairline hover:bg-white transition-colors">
+          <div class="flex items-start space-x-3">
+            <div class="w-8 h-8 rounded-full bg-white border border-hairline flex items-center justify-center text-base shrink-0 shadow-xs">
+              ${h.emoji}
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-bold text-forest-ink">${escapeHtml(h.mood)}</span>
+                <span class="text-[10px] text-graphite font-mono">Mức độ: ${h.intensity}/5</span>
+              </div>
+              ${h.note ? `<p class="text-[11px] text-forest-ink mt-0.5 italic">"${escapeHtml(h.note)}"</p>` : ''}
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-graphite shrink-0">${h.createdAt ? h.createdAt.slice(0, 16).replace('T', ' ') : ''}</span>
+        </div>
+      `).join('');
+    } catch (e) {
+      console.warn('Lỗi tải history:', e);
+    }
+  }
+
+  async function loadChallenges() {
+    try {
+      const headers = {};
+      if (typeof currentToken !== 'undefined' && currentToken) {
+        headers['Authorization'] = `Bearer ${currentToken}`;
+      }
+      const res = await fetch('/api/mood/challenge/list', { headers, credentials: 'include' });
+      if (!res.ok) return;
+      const { challenge } = await res.json();
+
+      document.getElementById('badge-name').innerText = challenge.badge.name;
+      document.getElementById('badge-emoji').innerText = challenge.badge.emoji;
+      document.getElementById('badge-level').innerText = challenge.badge.level;
+      document.getElementById('challenge-progress-text').innerText = `${challenge.completedCount} / 7 Ngày Hoàn Thành`;
+
+      const subtasksTextEl = document.getElementById('challenge-subtasks-text');
+      if (subtasksTextEl) {
+        subtasksTextEl.innerText = `${challenge.completedSubTasks || 0} / ${challenge.totalSubTasks || 21} mục tiêu`;
+      }
+
+      if (document.getElementById('challenge-current-date')) {
+        document.getElementById('challenge-current-date').innerText = challenge.currentDateFormatted || 'Hôm nay';
+      }
+      if (document.getElementById('challenge-realtime-info')) {
+        document.getElementById('challenge-realtime-info').innerText = `Chu kỳ: ${challenge.periodLabel || 'Tuần này'} • Hôm nay là Ngày ${challenge.currentDayIndex || 1}`;
+      }
+
+      document.getElementById('challenge-progress-bar').style.width = `${challenge.progressPercent}%`;
+
+      const listEl = document.getElementById('challenge-task-list');
+      listEl.innerHTML = challenge.tasks.map(t => {
+        const isLocked = t.isLocked;
+        const isCompleted = t.isCompleted;
+        const isToday = t.isToday;
+        const isTimeLocked = t.isTimeLocked;
+        const subTasks = t.subTasks || [];
+        const completedSubs = t.completedSubTasksCount || 0;
+        const totalSubs = t.totalSubTasksCount || subTasks.length;
+
+        // Card container styles theo thời gian thực
+        let cardBg = 'bg-white border-hairline hover:border-pine/40 shadow-xs';
+        if (isToday) {
+          cardBg = 'bg-white border-2 border-pine shadow-subtle ring-4 ring-emerald-50 relative';
+        } else if (isCompleted) {
+          cardBg = 'bg-mint-mist/30 border-emerald-300 shadow-subtle';
+        } else if (isLocked) {
+          cardBg = 'bg-gray-50/80 border-dashed border-gray-200 opacity-80';
+        }
+
+        // Subtasks HTML
+        const subTasksHtml = subTasks.map(st => {
+          const stDone = st.isCompleted;
+          if (isLocked) {
+            if (isTimeLocked) {
+              return `
+                <div class="flex items-start space-x-2.5 p-2 rounded-lg bg-amber-50/50 border border-amber-100/70 text-gray-600 cursor-pointer select-none transition-colors hover:bg-amber-100/50" onclick="showToast('⏳ Thử thách Ngày ${t.day} sẽ mở khóa vào ngày mai (${t.targetDateFormatted}). Bạn hãy hoàn thành thật tốt Ngày hôm nay trước nhé!', 'info')">
+                  <div class="w-4 h-4 rounded border border-amber-300 flex items-center justify-center shrink-0 mt-0.5 text-amber-600">
+                    <i data-lucide="clock" class="w-2.5 h-2.5"></i>
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-xs font-medium text-gray-700">${st.title}</p>
+                    <p class="text-[10px] text-gray-500 mt-0.5 leading-snug">${st.desc}</p>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="flex items-start space-x-2.5 p-2 rounded-lg bg-gray-100/60 text-gray-400 cursor-not-allowed select-none" onclick="showToast('🔒 Hãy hoàn thành thử thách Ngày ${t.day - 1} trước để mở khóa Ngày ${t.day}!', 'warning')">
+                <div class="w-4 h-4 rounded border border-gray-300 flex items-center justify-center shrink-0 mt-0.5 text-transparent">
+                  <i data-lucide="lock" class="w-2.5 h-2.5 text-gray-400"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-medium text-gray-500">${st.title}</p>
+                  <p class="text-[10px] text-gray-400 mt-0.5 leading-snug">${st.desc}</p>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div onclick="toggleSubTask(${t.day}, '${st.id}', ${isLocked}, ${isTimeLocked})" class="flex items-start space-x-2.5 p-2 rounded-lg transition-colors cursor-pointer ${stDone ? 'bg-emerald-50/70 border border-emerald-200/60' : 'bg-paper/70 hover:bg-paper border border-transparent'}">
+              <div class="w-4 h-4 rounded border flex items-center justify-center shrink-0 mt-0.5 transition-all ${stDone ? 'bg-pine border-pine text-white' : 'border-gray-400 bg-white text-transparent hover:border-pine'}">
+                <i data-lucide="check" class="w-3 h-3"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-xs font-semibold ${stDone ? 'text-forest-ink line-through opacity-70' : 'text-forest-ink'}">${st.title}</p>
+                <p class="text-[10px] text-graphite mt-0.5 leading-snug">${st.desc}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Badge Status theo thời gian thực
+        let badgeHtml = '';
+        if (isCompleted) {
+          badgeHtml = `
+            <span class="inline-flex items-center space-x-1 text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-pine font-bold">
+              <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+              <span>${t.completedAtText ? `Xong lúc ${t.completedAtText}` : 'Hoàn thành 100%'}</span>
+            </span>
+          `;
+        } else if (isToday) {
+          badgeHtml = `
+            <span class="inline-flex items-center space-x-1 text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500 text-white font-bold shadow-2xs animate-pulse">
+              <i data-lucide="sun" class="w-3 h-3 text-amber-300"></i>
+              <span>🟢 Hôm nay</span>
+            </span>
+          `;
+        } else if (isTimeLocked) {
+          badgeHtml = `
+            <span class="inline-flex items-center space-x-1 text-[10px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium">
+              <i data-lucide="clock" class="w-3 h-3 text-amber-600"></i>
+              <span>${t.timeBadge}</span>
+            </span>
+          `;
+        } else if (isLocked) {
+          badgeHtml = `
+            <span class="inline-flex items-center space-x-1 text-[10px] px-2.5 py-0.5 rounded-full bg-gray-200 text-gray-600 font-medium">
+              <i data-lucide="lock" class="w-3 h-3"></i>
+              <span>Chưa mở khóa</span>
+            </span>
+          `;
+        } else {
+          badgeHtml = `
+            <span class="inline-flex items-center space-x-1 text-[10px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 font-bold">
+              <i data-lucide="flame" class="w-3 h-3 text-amber-500"></i>
+              <span>Đang thực hiện (${completedSubs}/${totalSubs})</span>
+            </span>
+          `;
+        }
+
+        // Pill style
+        let dayPillClass = 'bg-gray-200 text-gray-600';
+        if (isToday) {
+          dayPillClass = 'bg-pine text-white shadow-2xs font-bold ring-2 ring-emerald-300';
+        } else if (isCompleted) {
+          dayPillClass = 'bg-forest-ink text-white font-bold';
+        }
+
+        // Footer Action
+        let footerHtml = '';
+        if (isLocked) {
+          if (isTimeLocked) {
+            footerHtml = `
+              <div class="text-[11px] text-amber-800 font-medium flex items-center space-x-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>${t.lockReason}</span>
+              </div>
+              <button type="button" disabled class="px-3 py-1.5 rounded-pill bg-amber-100 text-amber-800 text-xs font-medium cursor-not-allowed border border-amber-200/80">
+                ⏳ Chưa đến ngày
+              </button>
+            `;
+          } else {
+            footerHtml = `
+              <div class="text-[11px] text-gray-500 italic flex items-center space-x-1.5">
+                <i data-lucide="lock" class="w-3.5 h-3.5 text-gray-400"></i>
+                <span>${t.lockReason || `Hoàn thành Ngày ${t.day - 1} để mở khóa`}</span>
+              </div>
+              <button type="button" disabled class="px-3 py-1.5 rounded-pill bg-gray-200 text-gray-400 text-xs font-medium cursor-not-allowed">
+                Bị khóa
+              </button>
+            `;
+          }
+        } else {
+          footerHtml = `
+            <div class="flex items-center space-x-2">
+              <div class="w-20 bg-paper h-1.5 rounded-full overflow-hidden border border-hairline">
+                <div class="bg-pine h-full rounded-full transition-all" style="width: ${Math.round((completedSubs / totalSubs) * 100)}%"></div>
+              </div>
+              <span class="text-[10px] font-mono text-graphite">${Math.round((completedSubs / totalSubs) * 100)}%</span>
+            </div>
+            <button type="button" onclick="toggleChallenge(${t.day}, ${isLocked}, ${isTimeLocked})" class="px-3 py-1.5 rounded-pill text-xs font-semibold transition-all cursor-pointer shadow-2xs flex items-center space-x-1 ${isCompleted ? 'bg-paper hover:bg-gray-200 text-graphite' : 'bg-pine hover:bg-emerald-600 text-white'}">
+              <i data-lucide="${isCompleted ? 'rotate-ccw' : 'check-check'}" class="w-3.5 h-3.5"></i>
+              <span>${isCompleted ? 'Làm lại ngày này' : 'Hoàn thành cả ngày'}</span>
+            </button>
+          `;
+        }
+
+        return `
+          <div class="p-5 rounded-2xl border ${cardBg} transition-all flex flex-col justify-between">
+            <div>
+              <!-- Header thẻ ngày: pill + ngày thực tế + badge trạng thái -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-hairline/50">
+                <div class="flex items-center space-x-2">
+                  <span class="text-[10px] px-2.5 py-0.5 rounded-pill font-mono uppercase ${dayPillClass}">
+                    NGÀY ${t.day}
+                  </span>
+                  <span class="text-xs font-bold ${isToday ? 'text-pine' : 'text-forest-ink'} flex items-center space-x-1">
+                    <i data-lucide="calendar" class="w-3 h-3 ${isToday ? 'text-pine' : 'text-graphite'}"></i>
+                    <span>${t.targetDateFormatted || ''}</span>
+                  </span>
+                </div>
+                ${badgeHtml}
+              </div>
+
+              <!-- Tiêu đề & Giới thiệu ngày -->
+              <h3 class="text-sm font-bold ${isLocked ? 'text-gray-500' : 'text-forest-ink'} mb-1 flex items-center space-x-1.5">
+                <span>${t.title}</span>
+              </h3>
+              <p class="text-[11px] text-graphite mb-3 leading-relaxed">${t.desc}</p>
+
+              <!-- Danh sách các mục tiêu nhỏ trong ngày -->
+              <div class="space-y-1.5 mb-4">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-graphite flex items-center justify-between">
+                  <span>Mục tiêu cần hoàn thành (${completedSubs}/${totalSubs}):</span>
+                </div>
+                ${subTasksHtml}
+              </div>
+            </div>
+
+            <!-- Footer thẻ ngày & Nút hành động nhanh -->
+            <div class="pt-3 border-t border-hairline/60 flex items-center justify-between mt-auto">
+              ${footerHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    } catch (e) {
+      console.warn('Lỗi tải challenges:', e);
+    }
+  }
+
+  async function toggleSubTask(dayIndex, subTaskId, isLocked, isTimeLocked) {
+    if (isTimeLocked) {
+      showToast(`⏳ Thử thách Ngày ${dayIndex} chưa đến ngày thực tế. Hãy duy trì thói quen mỗi ngày và quay lại vào ngày mai nhé!`, 'info');
+      return;
+    }
+    if (isLocked) {
+      showToast(`🔒 Hãy hoàn thành tất cả mục tiêu của Ngày ${dayIndex - 1} trước để mở khóa Ngày ${dayIndex}!`, 'warning');
+      return;
+    }
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (typeof currentToken !== 'undefined' && currentToken) {
+        headers['Authorization'] = `Bearer ${currentToken}`;
+      }
+      const res = await fetch('/api/mood/challenge/toggle', {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({ dayIndex, subTaskId })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        loadChallenges();
+        if (data.result && data.result.isCompleted) {
+          showToast(`🎉 Chúc mừng! Bạn đã hoàn thành trọn vẹn Ngày ${dayIndex}!`, 'success');
+        }
+      } else {
+        showToast(data.detail || 'Không thể cập nhật mục tiêu.', 'warning');
+      }
+    } catch (e) {
+      console.warn(e);
+      showToast('Lỗi kết nối máy chủ.', 'error');
+    }
+  }
+
+  async function toggleChallenge(dayIndex, isLocked, isTimeLocked) {
+    if (isTimeLocked) {
+      showToast(`⏳ Thử thách Ngày ${dayIndex} chưa đến ngày thực tế. Hãy duy trì thói quen mỗi ngày và quay lại vào ngày mai nhé!`, 'info');
+      return;
+    }
+    if (isLocked) {
+      showToast(`🔒 Hãy hoàn thành tất cả mục tiêu của Ngày ${dayIndex - 1} trước để mở khóa Ngày ${dayIndex}!`, 'warning');
+      return;
+    }
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (typeof currentToken !== 'undefined' && currentToken) {
+        headers['Authorization'] = `Bearer ${currentToken}`;
+      }
+      const res = await fetch('/api/mood/challenge/toggle', {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({ dayIndex })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        loadChallenges();
+        if (data.result && data.result.isCompleted) {
+          showToast(`🎉 Chúc mừng! Bạn đã hoàn thành trọn vẹn Ngày ${dayIndex}!`, 'success');
+        } else {
+          showToast(`Đã thiết lập lại trạng thái Ngày ${dayIndex}.`, 'info');
+        }
+      } else {
+        showToast(data.detail || 'Không thể cập nhật thử thách.', 'warning');
+      }
+    } catch (e) {
+      console.warn(e);
+      showToast('Lỗi kết nối máy chủ.', 'error');
+    }
+  }
+
+  function showToast(msg, type = 'success') {
+    const div = document.createElement('div');
+    let colorClass = 'bg-forest-ink text-white';
+    let iconName = 'check-circle';
+    if (type === 'warning') {
+      colorClass = 'bg-amber-600 text-white';
+      iconName = 'alert-triangle';
+    } else if (type === 'error') {
+      colorClass = 'bg-signal-red text-white';
+      iconName = 'alert-circle';
+    } else if (type === 'info') {
+      colorClass = 'bg-slate-700 text-white';
+      iconName = 'info';
+    }
+    div.className = `fixed bottom-5 right-5 z-50 ${colorClass} text-xs px-4 py-2.5 rounded-pill shadow-float flex items-center space-x-2 animate-bounce`;
+    div.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i><span>${msg}</span>`;
+    document.body.appendChild(div);
+    if (window.lucide) lucide.createIcons();
+    setTimeout(() => div.remove(), 3500);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadMoodStats();
+    loadMoodHistory();
+  });
+</script>
+{% endblock %}

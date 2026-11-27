@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-23T18:00:00.000Z" agent="DACS4-VKU-Report-Style" version="24.0.0">
+  <diagram id="fig_3_act_dang_bai" name="Figure 3. Biểu đồ hoạt động Đăng bài viết (Kiểm duyệt AI)">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+    <!-- Title at Top Center -->
+    <mxCell id="t_post" value="Quá trình Đăng bài viết (Kiểm duyệt AI)" style="text;html=1;fontStyle=1;fontSize=14;align=center;verticalAlign=middle;fontColor=#000000;" vertex="1" parent="1">
+      <mxGeometry x="350" y="20" width="350" height="30" as="geometry" />
+    </mxCell>
+
+    <!-- Swimlanes: Người dùng & Hệ thống -->
+    <mxCell id="lane_u" value="Người dùng" style="swimlane;startSize=30;fillColor=none;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=13;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="80" y="60" width="440" height="880" as="geometry" /></mxCell>
+    <mxCell id="lane_s" value="Hệ thống" style="swimlane;startSize=30;fillColor=none;strokeColor=#000000;strokeWidth=1;fontStyle=1;fontSize=13;fontColor=#000000;" vertex="1" parent="1"><mxGeometry x="520" y="60" width="480" height="880" as="geometry" /></mxCell>
+
+    <!-- Start Node (Solid black circle) -->
+    <mxCell id="p_start" value="" style="ellipse;fillColor=#000000;strokeColor=none;" vertex="1" parent="lane_u"><mxGeometry x="205" y="45" width="26" height="26" as="geometry" /></mxCell>
+
+    <!-- User steps -->
+    <mxCell id="pu_1" value="Đăng nhập hệ thống" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_u"><mxGeometry x="135" y="95" width="165" height="40" as="geometry" /></mxCell>
+    <mxCell id="pu_2" value="Chọn chức năng 'Đăng bài viết'" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_u"><mxGeometry x="135" y="165" width="165" height="40" as="geometry" /></mxCell>
+    <mxCell id="pu_3" value="Nhập nội dung, chọn tâm trạng&#xa;&amp; chọn hình minh họa SVG" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_u"><mxGeometry x="120" y="235" width="195" height="45" as="geometry" /></mxCell>
+    <mxCell id="pu_4" value="Xác nhận chia sẻ bài viết" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;fontStyle=1;" vertex="1" parent="lane_u"><mxGeometry x="135" y="315" width="165" height="40" as="geometry" /></mxCell>
+    <mxCell id="pu_err" value="Hiển thị thông báo vi phạm&#xa;&amp; lý do bài viết bị từ chối" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_u"><mxGeometry x="30" y="550" width="180" height="45" as="geometry" /></mxCell>
+    <mxCell id="pu_end_err" value="" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#FFFFFF;strokeWidth=2;" vertex="1" parent="lane_u"><mxGeometry x="105" y="630" width="26" height="26" as="geometry" /></mxCell>
+    <mxCell id="pu_feed" value="Hiển thị bài viết trên Bảng tin&#xa;&amp; hiển thị lời an ủi từ AI Heli" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_u"><mxGeometry x="125" y="750" width="185" height="45" as="geometry" /></mxCell>
+    <mxCell id="pu_end_ok" value="" style="ellipse;shape=endState;fillColor=#000000;strokeColor=#FFFFFF;strokeWidth=2;" vertex="1" parent="lane_u"><mxGeometry x="205" y="830" width="26" height="26" as="geometry" /></mxCell>
+
+    <!-- System steps -->
+    <mxCell id="ps_auth" value="Xác thực phiên đăng nhập hợp lệ" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_s"><mxGeometry x="135" y="165" width="200" height="40" as="geometry" /></mxCell>
+    <mxCell id="ps_ai_scan" value="Kích hoạt AI Gemini quét kiểm duyệt&#xa;độc hại, kích động &amp; tự hại" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_s"><mxGeometry x="130" y="315" width="210" height="45" as="geometry" /></mxCell>
+    <mxCell id="ps_dec" value="Bài viết hợp lệ?" style="rhombus;fillColor=#FFFFFF;strokeColor=#000000;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_s"><mxGeometry x="175" y="410" width="120" height="50" as="geometry" /></mxCell>
+    <mxCell id="ps_rej" value="Cập nhật trạng thái REJECTED&#xa;&amp; ghi nhận lý do vào CSDL" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_s"><mxGeometry x="30" y="490" width="190" height="45" as="geometry" /></mxCell>
+    <mxCell id="ps_appr" value="Lưu bài viết vào CSDL (APPROVED)&#xa;&amp; tự động tạo bình luận an ủi của Heli" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_s"><mxGeometry x="250" y="490" width="210" height="45" as="geometry" /></mxCell>
+    <mxCell id="ps_broad" value="Cập nhật bộ đếm &amp; phản hồi thành công" style="rounded=1;arcSize=40;fillColor=#F5F5F5;strokeColor=#666666;fontSize=11;fontColor=#000000;" vertex="1" parent="lane_s"><mxGeometry x="250" y="660" width="210" height="40" as="geometry" /></mxCell>
+
+    <!-- Connections -->
+    <mxCell id="pe1" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="p_start" target="pu_1"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="pe2" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="pu_1" target="pu_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="pe3" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="pu_2" target="ps_auth"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="pe4" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="ps_auth" target="pu_3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="755" y="295" /><mxPoint x="298" y="295" /></Array></mxGeometry></mxCell>
+    <mxCell id="pe5" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="pu_3" target="pu_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="pe6" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="pu_4" target="ps_ai_scan"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="pe7" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="ps_ai_scan" target="ps_dec"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="pe8" value="Không" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontSize=10;" edge="1" parent="1" source="ps_dec" target="ps_rej"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="645" y="495" /></Array></mxGeometry></mxCell>
+    <mxCell id="pe9" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="ps_rej" target="pu_err"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="pe10" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="pu_err" target="pu_end_err"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="pe11" value="Có" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;fontSize=10;" edge="1" parent="1" source="ps_dec" target="ps_appr"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="875" y="495" /></Array></mxGeometry></mxCell>
+    <mxCell id="pe12" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="ps_appr" target="ps_broad"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="pe13" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="ps_broad" target="pu_feed"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="875" y="832" /><mxPoint x="300" y="832" /></Array></mxGeometry></mxCell>
+    <mxCell id="pe14" style="strokeColor=#000000;strokeWidth=1;endArrow=block;endFill=1;" edge="1" parent="1" source="pu_feed" target="pu_end_ok"><mxGeometry relative="1" as="geometry" /></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

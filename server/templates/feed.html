@@ -1,0 +1,938 @@
+{% extends "base.html" %}
+
+{% block title %}Bảng Tin Tâm Sự - HELI Platform{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8">
+  <!-- Banner giới thiệu -->
+  <div class="bg-gradient-to-br from-mint-mist to-emerald-50 border border-emerald-pulse/30 rounded-card p-6 mb-8 shadow-subtle text-center relative overflow-hidden">
+    <div class="absolute -right-6 -bottom-6 text-7xl opacity-20 select-none">🌱</div>
+    <span class="text-xs font-semibold px-3 py-1 rounded-pill bg-white text-pine border border-emerald-pulse/30 inline-flex items-center space-x-1 shadow-xs mb-2">
+      <i data-lucide="shield-check" class="w-3.5 h-3.5 text-pine"></i>
+      <span>100% Ẩn danh & AI Lắng nghe không phán xét</span>
+    </span>
+    <h1 class="text-xl sm:text-2xl font-bold text-forest-ink font-display mt-1">
+      Hôm nay bạn cảm thấy thế nào?
+    </h1>
+    <p class="text-xs text-graphite max-w-md mx-auto mt-1.5">
+      Mỗi nỗi buồn khi được sẻ chia sẽ vơi đi một nửa. Trợ lý AI Heli luôn ở đây ôm ấp cảm xúc của bạn.
+    </p>
+  </div>
+
+  <!-- Box Đăng bài viết tâm sự mới -->
+  <div class="bg-white border border-hairline rounded-card p-5 mb-8 shadow-subtle">
+    <!-- Banner nhắc nhở đăng nhập nếu chưa đăng nhập -->
+    <div id="feed-auth-banner" class="hidden p-3.5 bg-amber-50 border border-amber-200/80 rounded-xl mb-4 text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center space-x-2">
+        <i data-lucide="lock" class="w-4 h-4 text-amber-600 shrink-0"></i>
+        <span><strong>Bạn chưa đăng nhập:</strong> Hãy đăng nhập để đăng bài viết, thả tim, gửi bình luận và trò chuyện.</span>
+      </div>
+      <div class="flex items-center space-x-2 self-end sm:self-auto shrink-0">
+        <button onclick="openAuthModal('login')" class="px-3 py-1 rounded-pill bg-pine text-white text-xs font-semibold hover:bg-emerald-600 transition-colors cursor-pointer shadow-xs">
+          Đăng nhập ngay
+        </button>
+        <button onclick="createAnonymousSession(true)" class="px-3 py-1 rounded-pill bg-white text-forest-ink text-xs font-medium border border-hairline hover:bg-paper transition-colors cursor-pointer">
+          Tạo ẩn danh
+        </button>
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-3 mb-3">
+      <div id="post-user-avatar" class="w-8 h-8 rounded-full bg-paper border border-hairline flex items-center justify-center text-xs font-bold text-pine shrink-0 overflow-hidden">
+        🍃
+      </div>
+      <div>
+        <span id="post-user-name" class="text-xs font-bold text-forest-ink">Ẩn danh</span>
+        <span class="text-[10px] text-graphite block">Viết ra những điều bạn đang chất chứa...</span>
+      </div>
+    </div>
+
+    <form onsubmit="handleCreatePost(event)">
+      <textarea id="post-content" required rows="3" class="w-full p-3.5 text-xs border border-hairline rounded-xl focus:outline-none focus:border-pine bg-paper placeholder-graphite/60 resize-none" placeholder="Hãy viết những điều bạn chưa từng dám nói với ai..."></textarea>
+
+      <!-- Khung Preview Ảnh đính kèm (Lưu trực tiếp vào CSDL) -->
+      <div id="post-image-preview-container" class="hidden relative mt-2.5 rounded-2xl overflow-hidden border border-hairline bg-paper max-h-60 flex items-center justify-center group">
+        <img id="post-image-preview" src="" class="w-full h-full object-cover max-h-60" alt="Ảnh đính kèm bài viết">
+        <button type="button" onclick="removePostImage()" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-pill bg-forest-ink/80 hover:bg-forest-ink text-white text-[11px] font-medium transition-colors cursor-pointer flex items-center space-x-1 shadow-md" title="Xóa ảnh này">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          <span>Xóa ảnh</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3 pt-3 border-t border-hairline/80">
+        <!-- Bên trái: Chọn tâm trạng & Đính kèm ảnh -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Chọn tâm trạng -->
+          <div class="flex items-center space-x-1.5">
+            <label class="text-[11px] text-graphite font-medium">Tâm trạng:</label>
+            <select id="post-mood" class="px-2.5 py-1 text-xs border border-hairline rounded-pill bg-paper focus:outline-none focus:border-pine font-medium text-forest-ink">
+              <option value="Buồn bã">Buồn bã 🌧️</option>
+              <option value="Áp lực">Áp lực ⚡</option>
+              <option value="Cô đơn">Cô đơn 🌙</option>
+              <option value="Bối rối">Bối rối 🌀</option>
+              <option value="Mệt mỏi">Mệt mỏi ☕</option>
+              <option value="Hy vọng">Hy vọng 🌱</option>
+              <option value="Trống rỗng">Trống rỗng 🌫️</option>
+            </select>
+          </div>
+
+          <!-- Nút Tải ảnh lên từ máy tính / điện thoại -->
+          <input type="file" id="post-file-input" accept="image/*" class="hidden" onchange="handleImageFileSelected(event)">
+          <button type="button" onclick="document.getElementById('post-file-input').click()" class="px-2.5 py-1 rounded-pill bg-paper hover:bg-mint-mist text-graphite hover:text-pine border border-hairline text-xs font-medium transition-colors cursor-pointer flex items-center space-x-1" title="Tải ảnh từ máy tính hoặc điện thoại">
+            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-pine"></i>
+            <span>Tải ảnh</span>
+          </button>
+
+          <!-- Nút Chọn ảnh từ bộ sưu tập ảnh minh họa -->
+          <button type="button" onclick="openPresetImagesModal()" class="px-2.5 py-1 rounded-pill bg-paper hover:bg-mint-mist text-graphite hover:text-pine border border-hairline text-xs font-medium transition-colors cursor-pointer flex items-center space-x-1" title="Chọn ảnh minh họa tâm trạng có sẵn">
+            <i data-lucide="palette" class="w-3.5 h-3.5 text-indigo-500"></i>
+            <span>Bộ sưu tập ảnh</span>
+          </button>
+
+          <!-- Loading tải ảnh -->
+          <span id="image-upload-loading" class="hidden text-[11px] text-pine font-medium flex items-center space-x-1">
+            <i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i>
+            <span>Đang tải ảnh...</span>
+          </span>
+        </div>
+
+        <div class="flex items-center space-x-3 self-end sm:self-center">
+          <!-- Chế độ Chỉ mình tôi -->
+          <label class="flex items-center space-x-1.5 text-xs text-graphite cursor-pointer select-none">
+            <input type="checkbox" id="post-private" class="rounded text-pine focus:ring-0">
+            <span>Chỉ mình tôi</span>
+          </label>
+
+          <button type="submit" id="submit-post-btn" class="px-5 py-2 rounded-pill bg-pine hover:bg-emerald-600 text-white text-xs font-medium transition-colors shadow-subtle cursor-pointer flex items-center space-x-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Gửi tâm sự</span>
+          </button>
+        </div>
+      </div>
+    </form>
+    <div id="create-post-alert" class="mt-3 text-xs hidden p-3 rounded-xl"></div>
+  </div>
+
+  <!-- Bộ lọc tâm trạng & Tìm kiếm -->
+  <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
+    <!-- Pills Tâm trạng -->
+    <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
+      <button onclick="setMoodFilter('Tất cả')" class="mood-filter-btn px-3 py-1 rounded-pill border bg-forest-ink text-white border-forest-ink font-medium whitespace-nowrap cursor-pointer" data-mood="Tất cả">Tất cả</button>
+      <button onclick="setMoodFilter('Buồn bã')" class="mood-filter-btn px-3 py-1 rounded-pill border bg-white text-graphite border-hairline hover:text-forest-ink font-medium whitespace-nowrap cursor-pointer" data-mood="Buồn bã">Buồn bã</button>
+      <button onclick="setMoodFilter('Áp lực')" class="mood-filter-btn px-3 py-1 rounded-pill border bg-white text-graphite border-hairline hover:text-forest-ink font-medium whitespace-nowrap cursor-pointer" data-mood="Áp lực">Áp lực</button>
+      <button onclick="setMoodFilter('Cô đơn')" class="mood-filter-btn px-3 py-1 rounded-pill border bg-white text-graphite border-hairline hover:text-forest-ink font-medium whitespace-nowrap cursor-pointer" data-mood="Cô đơn">Cô đơn</button>
+      <button onclick="setMoodFilter('Mệt mỏi')" class="mood-filter-btn px-3 py-1 rounded-pill border bg-white text-graphite border-hairline hover:text-forest-ink font-medium whitespace-nowrap cursor-pointer" data-mood="Mệt mỏi">Mệt mỏi</button>
+    </div>
+
+    <!-- Tìm kiếm -->
+    <div class="relative min-w-[200px]">
+      <input type="text" id="search-input" onkeyup="handleSearchKey(event)" class="w-full pl-8 pr-3 py-1.5 text-xs border border-hairline rounded-pill bg-white focus:outline-none focus:border-pine placeholder-graphite" placeholder="Tìm theo từ khóa...">
+      <i data-lucide="search" class="w-3.5 h-3.5 text-graphite absolute left-2.5 top-2.5"></i>
+    </div>
+  </div>
+
+  <!-- Danh sách bài viết -->
+  <div id="posts-container" class="space-y-4">
+    <div class="text-center py-12 text-xs text-graphite font-mono">Đang tải bài viết...</div>
+  </div>
+
+  <!-- Phân trang chuyên nghiệp (Mới nhất hiện đầu tiên) -->
+  <div id="pagination-container" class="mt-8 pt-4 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-4 hidden">
+    <!-- Thông tin số lượng bài viết -->
+    <div class="text-xs text-graphite flex items-center space-x-1.5 order-2 sm:order-1">
+      <span>Hiển thị</span>
+      <span id="page-item-range" class="font-semibold text-forest-ink">1 - 8</span>
+      <span>trên tổng</span>
+      <span id="page-item-total" class="font-semibold text-forest-ink">0</span>
+      <span>bài viết (Mới nhất)</span>
+    </div>
+
+    <!-- Nút phân trang số -->
+    <div class="flex items-center space-x-1 order-1 sm:order-2">
+      <button onclick="changePage(1)" id="first-page-btn" title="Trang đầu" class="p-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shadow-2xs">
+        <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+      </button>
+      <button onclick="changePage(currentPage - 1)" id="prev-page-btn" title="Trang trước" class="px-2.5 py-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center space-x-1 shadow-2xs">
+        <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Trước</span>
+      </button>
+
+      <!-- Các số trang -->
+      <div id="pagination-numbers" class="flex items-center space-x-1"></div>
+
+      <button onclick="changePage(currentPage + 1)" id="next-page-btn" title="Trang sau" class="px-2.5 py-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center space-x-1 shadow-2xs">
+        <span class="hidden sm:inline">Sau</span>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+      </button>
+      <button onclick="changePage(totalPages)" id="last-page-btn" title="Trang cuối" class="p-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-xs text-graphite disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center shadow-2xs">
+        <i data-lucide="chevrons-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Dropdown số bài mỗi trang -->
+    <div class="flex items-center space-x-2 text-xs text-graphite order-3">
+      <span>Mỗi trang:</span>
+      <select id="feed-page-size" onchange="changePageSize(this.value)" class="bg-white border border-hairline rounded-pill px-2.5 py-1 text-xs text-forest-ink focus:outline-none focus:border-pine cursor-pointer shadow-2xs">
+        <option value="8" selected>8 bài</option>
+        <option value="12">12 bài</option>
+        <option value="16">16 bài</option>
+        <option value="24">24 bài</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Bộ Sưu Tập Ảnh Minh Họa Tâm Trạng -->
+<div id="modal-preset-images" class="fixed inset-0 z-50 bg-forest-ink/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="bg-white border border-hairline rounded-card max-w-2xl w-full p-6 shadow-float max-h-[85vh] flex flex-col">
+    <div class="flex items-center justify-between pb-3 border-b border-hairline mb-4">
+      <div>
+        <h3 class="text-sm font-bold text-forest-ink flex items-center space-x-1.5 font-display">
+          <i data-lucide="palette" class="w-4 h-4 text-pine"></i>
+          <span>Bộ Sưu Tập Ảnh Minh Họa Tâm Trạng</span>
+        </h3>
+        <p class="text-xs text-graphite mt-0.5">Chọn một bức ảnh đồng điệu với cảm xúc của bạn để lưu vào bài viết</p>
+      </div>
+      <button type="button" onclick="closePresetImagesModal()" class="p-1.5 rounded-full hover:bg-paper text-graphite hover:text-forest-ink cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <!-- Grid danh sách ảnh -->
+    <div id="preset-images-grid" class="flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3 pr-1">
+      <!-- Sẽ được tải động từ API /api/posts/preset-images -->
+    </div>
+  </div>
+</div>
+
+<!-- Modal Báo cáo Bài viết -->
+<div id="modal-report" class="fixed inset-0 z-50 bg-forest-ink/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+  <div class="bg-white border border-hairline rounded-card max-w-sm w-full p-5 shadow-float">
+    <h3 class="text-sm font-bold text-forest-ink mb-1 flex items-center space-x-1.5">
+      <i data-lucide="flag" class="w-4 h-4 text-signal-red"></i>
+      <span>Báo cáo bài viết vi phạm</span>
+    </h3>
+    <p class="text-xs text-graphite mb-3">Giúp Heli giữ gìn không gian an toàn, lành mạnh cho cộng đồng.</p>
+
+    <form onsubmit="handleSendReport(event)">
+      <input type="hidden" id="report-post-id" value="">
+      <div class="mb-3">
+        <label class="block text-[11px] font-medium text-forest-ink mb-1">Lý do vi phạm</label>
+        <select id="report-reason" class="w-full p-2 text-xs border border-hairline rounded-xl bg-paper focus:outline-none focus:border-pine">
+          <option value="Ngôn từ thù ghét / Xúc phạm">Ngôn từ thù ghét / Xúc phạm</option>
+          <option value="Dụ dỗ việc làm lừa đảo / Buôn người">Dụ dỗ việc làm lừa đảo / Buôn người</option>
+          <option value="Kích động bạo lực / Tự hại">Kích động bạo lực / Tự hại</option>
+          <option value="Lừa đảo tiền bạc / Đầu tư ảo">Lừa đảo tiền bạc / Đầu tư ảo</option>
+          <option value="Spam / Nội dung phản cảm">Spam / Nội dung phản cảm</option>
+        </select>
+      </div>
+      <div class="mb-4">
+        <label class="block text-[11px] font-medium text-forest-ink mb-1">Mô tả thêm (tùy chọn)</label>
+        <textarea id="report-details" rows="2" class="w-full p-2 text-xs border border-hairline rounded-xl bg-paper focus:outline-none focus:border-pine resize-none" placeholder="Chi tiết vi phạm..."></textarea>
+      </div>
+      <div class="flex items-center justify-end space-x-2">
+        <button type="button" onclick="closeReportModal()" class="px-3.5 py-1.5 rounded-pill bg-paper hover:bg-gray-200 text-xs text-graphite border border-hairline cursor-pointer">Hủy</button>
+        <button type="submit" class="px-4 py-1.5 rounded-pill bg-signal-red hover:bg-red-700 text-white text-xs font-medium cursor-pointer">Gửi báo cáo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  let currentMood = 'Tất cả';
+  let currentKeyword = '';
+  let currentPage = {{ initial_page or 1 }};
+  let currentLimit = {{ initial_limit or 8 }};
+  let totalPages = {{ initial_total_pages or 1 }};
+  let totalPosts = {{ initial_total or 0 }};
+  const initialPosts = {{ initial_posts | tojson | safe }} || [];
+
+  function updatePaginationUI(page, totalPgs, totalItems) {
+    currentPage = page;
+    totalPages = totalPgs;
+    totalPosts = totalItems;
+
+    const pagContainer = document.getElementById('pagination-container');
+    if (!pagContainer) return;
+
+    if (totalItems <= 0) {
+      pagContainer.classList.add('hidden');
+      return;
+    }
+    pagContainer.classList.remove('hidden');
+
+    const start = Math.min((page - 1) * currentLimit + 1, totalItems);
+    const end = Math.min(page * currentLimit, totalItems);
+    const rangeEl = document.getElementById('page-item-range');
+    const totalEl = document.getElementById('page-item-total');
+    if (rangeEl) rangeEl.innerText = `${start} - ${end}`;
+    if (totalEl) totalEl.innerText = totalItems;
+
+    const firstBtn = document.getElementById('first-page-btn');
+    const prevBtn = document.getElementById('prev-page-btn');
+    const nextBtn = document.getElementById('next-page-btn');
+    const lastBtn = document.getElementById('last-page-btn');
+
+    if (firstBtn) firstBtn.disabled = page <= 1;
+    if (prevBtn) prevBtn.disabled = page <= 1;
+    if (nextBtn) nextBtn.disabled = page >= totalPgs;
+    if (lastBtn) lastBtn.disabled = page >= totalPgs;
+
+    // Render dãy số trang
+    const numContainer = document.getElementById('pagination-numbers');
+    if (numContainer) {
+      numContainer.innerHTML = '';
+      const pagesToRender = getPaginationRange(page, totalPgs);
+      pagesToRender.forEach(p => {
+        if (p === '...') {
+          const dots = document.createElement('span');
+          dots.className = 'px-1.5 py-1 text-xs text-graphite select-none';
+          dots.innerText = '...';
+          numContainer.appendChild(dots);
+        } else {
+          const btn = document.createElement('button');
+          btn.className = p === page
+            ? 'w-7 h-7 rounded-pill text-xs font-semibold bg-forest-ink text-white shadow-2xs flex items-center justify-center cursor-default'
+            : 'w-7 h-7 rounded-pill text-xs font-medium text-graphite hover:text-forest-ink hover:bg-paper border border-hairline flex items-center justify-center cursor-pointer transition-colors shadow-2xs';
+          btn.innerText = p;
+          if (p !== page) {
+            btn.onclick = () => changePage(p);
+          }
+          numContainer.appendChild(btn);
+        }
+      });
+    }
+    lucide.createIcons();
+  }
+
+  function getPaginationRange(current, total) {
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    if (current <= 3) {
+      return [1, 2, 3, 4, '...', total];
+    }
+    if (current >= total - 2) {
+      return [1, '...', total - 3, total - 2, total - 1, total];
+    }
+    return [1, '...', current - 1, current, current + 1, '...', total];
+  }
+
+  function changePageSize(newSize) {
+    currentLimit = parseInt(newSize, 10) || 8;
+    currentPage = 1;
+    fetchFeedPosts();
+  }
+
+  function changePage(page) {
+    if (page < 1) page = 1;
+    if (page > totalPages) page = totalPages;
+    currentPage = page;
+    fetchFeedPosts();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderInitialPosts() {
+    const container = document.getElementById('posts-container');
+    if (!container || !initialPosts || !initialPosts.length) return;
+    container.innerHTML = initialPosts.map(renderPostCard).join('');
+    lucide.createIcons();
+    updatePaginationUI(currentPage, totalPages, totalPosts);
+  }
+
+  async function fetchFeedPosts() {
+    const container = document.getElementById('posts-container');
+    try {
+      const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+      const params = new URLSearchParams({
+        page: currentPage,
+        limit: currentLimit,
+        moodTag: currentMood,
+        keyword: currentKeyword
+      });
+
+      const res = await fetch(`/api/posts/?${params.toString()}`, { headers, credentials: 'include' });
+      const data = await res.json();
+      const posts = data.posts || [];
+
+      if (!posts.length) {
+        container.innerHTML = `
+          <div class="bg-white border border-hairline rounded-card p-12 text-center shadow-subtle">
+            <span class="text-3xl block mb-2">🍃</span>
+            <p class="text-xs text-graphite">Chưa có bài tâm sự nào ở mục này. Hãy là người đầu tiên chia sẻ nhé!</p>
+          </div>
+        `;
+        document.getElementById('pagination-container').classList.add('hidden');
+        return;
+      }
+
+      container.innerHTML = posts.map(renderPostCard).join('');
+      lucide.createIcons();
+
+      // Pagination
+      updatePaginationUI(data.page || currentPage, data.totalPages || 1, data.total !== undefined ? data.total : posts.length);
+
+    } catch (err) {
+      console.error('Lỗi tải bài viết:', err);
+      container.innerHTML = '<p class="text-center py-12 text-xs text-signal-red">Không thể tải bài viết lúc này.</p>';
+    }
+  }
+
+  function renderPostCard(p) {
+    const hasImg = p.avatar_url && (p.avatar_url.startsWith('/') || p.avatar_url.startsWith('http'));
+    let avt = `<span class="text-xs font-bold text-forest-ink">${escapeHtml((p.anonymous_name || 'US').slice(-2))}</span>`;
+    if (hasImg) {
+      avt = `<img src="${escapeHtml(p.avatar_url)}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/images/avatars/avatar_fox.svg';" />`;
+    } else if (p.avatar_url) {
+      avt = `<span class="text-sm">${escapeHtml(p.avatar_url)}</span>`;
+    } else {
+      avt = `<img src="/images/avatars/avatar_plant.svg" class="w-full h-full object-cover" />`;
+    }
+
+    const isLiked = Boolean(p.user_has_liked);
+    const isSaved = Boolean(p.user_has_saved);
+
+    return `
+      <article class="bg-white border border-hairline rounded-card p-5 shadow-subtle transition-shadow hover:shadow-md">
+        <!-- Post Header -->
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-2.5">
+            <div class="w-9 h-9 rounded-full bg-paper border border-hairline flex items-center justify-center overflow-hidden shrink-0">
+              ${avt}
+            </div>
+            <div>
+              <div class="flex items-center space-x-1.5">
+                <span class="text-xs font-bold text-forest-ink">${escapeHtml(p.anonymous_name || 'Người dùng ẩn danh')}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-pill bg-mint-mist text-pine font-medium border border-emerald-pulse/30">
+                  ${escapeHtml(p.mood_tag || 'Tâm sự')}
+                </span>
+                ${p.is_private ? '<span class="text-[10px] px-1.5 py-0.2 rounded-pill bg-amber-50 text-amber-700 border border-amber-200">Chỉ mình tôi</span>' : ''}
+              </div>
+              <span class="text-[10px] text-graphite">${new Date(p.created_at).toLocaleString('vi-VN')}</span>
+            </div>
+          </div>
+
+          <!-- Menu Nút Báo cáo -->
+          <button onclick="openReportModal('${escapeHtml(p.id)}')" class="p-1.5 rounded-full hover:bg-red-50 text-graphite hover:text-signal-red transition-colors cursor-pointer" title="Báo cáo vi phạm">
+            <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Nội dung bài viết -->
+        <p class="text-xs sm:text-sm text-forest-ink leading-relaxed whitespace-pre-line mb-4 font-normal">
+          ${escapeHtml(p.content)}
+        </p>
+
+        ${p.image_url ? `<div class="mb-4 rounded-xl overflow-hidden max-h-72 border border-hairline"><img src="${escapeHtml(p.image_url)}" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'" /></div>` : ''}
+
+        <!-- Post Action Bar -->
+        <div class="flex items-center justify-between pt-3 border-t border-hairline/70 text-xs text-graphite">
+          <div class="flex items-center space-x-4">
+            <!-- Like Button -->
+            <button onclick="toggleLike('${p.id}', this)" class="flex items-center space-x-1.5 transition-colors cursor-pointer ${isLiked ? 'text-signal-red font-semibold' : 'hover:text-signal-red'}">
+              <i data-lucide="heart" class="w-4 h-4 ${isLiked ? 'fill-signal-red' : ''}"></i>
+              <span class="like-count">${p.like_count || 0}</span>
+            </button>
+
+            <!-- Comments Toggle -->
+            <button onclick="toggleComments('${p.id}')" class="flex items-center space-x-1.5 hover:text-forest-ink transition-colors cursor-pointer">
+              <i data-lucide="message-square" class="w-4 h-4"></i>
+              <span>${p.comment_count || 0} bình luận</span>
+            </button>
+          </div>
+
+          <!-- Bookmark Button -->
+          <button onclick="toggleSave('${p.id}', this)" class="flex items-center space-x-1 transition-colors cursor-pointer ${isSaved ? 'text-pine font-semibold' : 'hover:text-pine'}">
+            <i data-lucide="bookmark" class="w-4 h-4 ${isSaved ? 'fill-pine' : ''}"></i>
+            <span>${isSaved ? 'Đã lưu' : 'Lưu'}</span>
+          </button>
+        </div>
+
+        <!-- Khu vực Bình luận Accordion -->
+        <div id="comments-box-${p.id}" class="mt-4 pt-4 border-t border-hairline hidden space-y-3">
+          <div class="comments-list space-y-2.5 text-xs">
+            <p class="text-graphite text-center py-2 text-[11px]">Đang tải bình luận...</p>
+          </div>
+
+          <!-- Form gửi bình luận mới -->
+          <form onsubmit="handleSendComment(event, '${p.id}')" class="flex items-center space-x-2 pt-2">
+            <input type="text" required placeholder="Viết lời động viên, chia sẻ ấm áp..." class="flex-1 px-3.5 py-2 text-xs border border-hairline rounded-pill bg-paper focus:outline-none focus:border-pine">
+            <button type="submit" class="px-4 py-2 rounded-pill bg-forest-ink hover:bg-slate-800 text-white text-xs font-medium cursor-pointer">
+              Gửi
+            </button>
+          </form>
+        </div>
+      </article>
+    `;
+  }
+
+  let currentPostImageUrl = null;
+  let cachedPresetImages = null;
+
+  async function handleImageFileSelected(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+
+    if (!currentUser) {
+      openAuthModal('login');
+      return;
+    }
+
+    const loadingEl = document.getElementById('image-upload-loading');
+    if (loadingEl) loadingEl.classList.remove('hidden');
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+      const res = await fetch('/api/posts/upload-image', {
+        method: 'POST',
+        headers,
+        body: formData,
+        credentials: 'include'
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || errData.detail || 'Không thể tải ảnh lên.');
+      }
+
+      const data = await res.json();
+      currentPostImageUrl = data.imageUrl;
+
+      const previewContainer = document.getElementById('post-image-preview-container');
+      const previewImg = document.getElementById('post-image-preview');
+      previewImg.src = data.imageUrl;
+      previewContainer.classList.remove('hidden');
+      lucide.createIcons();
+    } catch (err) {
+      alert(err.message || 'Lỗi khi tải ảnh lên.');
+    } finally {
+      if (loadingEl) loadingEl.classList.add('hidden');
+      document.getElementById('post-file-input').value = '';
+    }
+  }
+
+  function removePostImage() {
+    currentPostImageUrl = null;
+    document.getElementById('post-image-preview-container').classList.add('hidden');
+    document.getElementById('post-image-preview').src = '';
+    document.getElementById('post-file-input').value = '';
+  }
+
+  async function openPresetImagesModal() {
+    if (!currentUser) {
+      openAuthModal('login');
+      return;
+    }
+
+    const modal = document.getElementById('modal-preset-images');
+    const grid = document.getElementById('preset-images-grid');
+    modal.classList.remove('hidden');
+
+    if (!cachedPresetImages) {
+      grid.innerHTML = '<div class="col-span-full py-12 text-center text-xs text-graphite animate-pulse">Đang tải bộ sưu tập ảnh...</div>';
+      try {
+        const res = await fetch('/api/posts/preset-images');
+        const data = await res.json();
+        cachedPresetImages = data.images || [];
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-full py-8 text-center text-xs text-signal-red">Không thể tải ảnh minh họa.</div>';
+        return;
+      }
+    }
+
+    grid.innerHTML = cachedPresetImages.map(img => `
+      <div onclick="selectPresetImage('${img.url}')" class="group relative rounded-xl overflow-hidden border border-hairline hover:border-pine bg-paper hover:shadow-md cursor-pointer transition-all aspect-video flex flex-col justify-end p-2.5">
+        <img src="${img.url}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+        <div class="relative z-10 text-white">
+          <span class="text-[9px] px-1.5 py-0.2 rounded-pill bg-pine/80 font-semibold mb-1 inline-block">${img.tag || 'Tâm trạng'}</span>
+          <h5 class="text-xs font-bold leading-tight drop-shadow truncate">${img.title}</h5>
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+
+  function closePresetImagesModal() {
+    document.getElementById('modal-preset-images').classList.add('hidden');
+  }
+
+  function selectPresetImage(url) {
+    currentPostImageUrl = url;
+    const previewContainer = document.getElementById('post-image-preview-container');
+    const previewImg = document.getElementById('post-image-preview');
+    previewImg.src = url;
+    previewContainer.classList.remove('hidden');
+    closePresetImagesModal();
+    lucide.createIcons();
+  }
+
+  // Tạo bài viết mới
+  async function handleCreatePost(e) {
+    e.preventDefault();
+    if (!currentUser) {
+      openAuthModal('login');
+      return;
+    }
+    const content = document.getElementById('post-content').value;
+    const moodTag = document.getElementById('post-mood').value;
+    const isPrivate = document.getElementById('post-private').checked;
+    const alertBox = document.getElementById('create-post-alert');
+    const submitBtn = document.getElementById('submit-post-btn');
+
+    alertBox.className = 'mt-3 text-xs hidden p-3 rounded-xl';
+    submitBtn.disabled = true;
+
+    try {
+      const headers = { 'Content-Type': 'application/json', ...(currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {}) };
+      const res = await fetch('/api/posts/', {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({
+          content,
+          moodTag,
+          isPrivate,
+          imageUrl: currentPostImageUrl || null
+        })
+      });
+
+      if (res.status === 401) {
+        openAuthModal('login');
+        alertBox.className = 'mt-3 text-xs p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 block';
+        alertBox.innerText = 'Vui lòng đăng nhập hoặc tạo phiên ẩn danh để đăng bài tâm sự.';
+        return;
+      }
+
+      const data = await res.json();
+
+      if (res.ok) {
+        document.getElementById('post-content').value = '';
+        removePostImage();
+        alertBox.className = 'mt-3 text-xs p-3 rounded-xl bg-mint-mist border border-emerald-pulse/30 text-pine block';
+        alertBox.innerHTML = `
+          <strong>Đã chia sẻ thành công! (AI Tự Động Phê Duyệt)</strong>
+          ${data.comfortMessage ? `<p class="mt-1 italic text-forest-ink">🤖 Heli AI Buddy: "${data.comfortMessage}"</p>` : ''}
+        `;
+        currentPage = 1;
+        fetchFeedPosts();
+        if (typeof loadNotifications === 'function') loadNotifications();
+      } else {
+        alertBox.className = 'mt-3 text-xs p-3 rounded-xl bg-red-50 border border-red-200 text-signal-red block';
+        alertBox.innerHTML = `
+          <strong>Heli AI tự động từ chối hiển thị công khai:</strong>
+          <p class="mt-1 text-gray-700 font-normal">${data.error || 'Nội dung chứa từ ngữ không phù hợp với tiêu chuẩn an toàn cộng đồng.'}</p>
+          <div class="mt-2 pt-2 border-t border-red-200/60 flex items-center justify-between">
+            <span class="text-[11px] text-gray-500">Bài viết vẫn được lưu lại cho bạn.</span>
+            <a href="/saved?tab=my-posts" class="text-pine font-medium hover:underline text-xs flex items-center space-x-1">
+              <span>Xem trong "Bài viết của tôi" &rarr;</span>
+            </a>
+          </div>
+        `;
+        if (typeof loadNotifications === 'function') loadNotifications();
+      }
+    } catch (err) {
+      alertBox.className = 'mt-3 text-xs p-3 rounded-xl bg-red-50 border border-red-200 text-signal-red block';
+      alertBox.innerText = err.message;
+    } finally {
+      submitBtn.disabled = false;
+    }
+  }
+
+  // Thả tim Like
+  async function toggleLike(postId, btn) {
+    if (!currentUser) {
+      openAuthModal('login');
+      return;
+    }
+    try {
+      const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+      const res = await fetch(`/api/posts/${postId}/like`, { method: 'POST', headers, credentials: 'include' });
+      if (res.status === 401) {
+        openAuthModal('login');
+        return;
+      }
+      const data = await res.json();
+      if (res.ok) {
+        btn.querySelector('.like-count').innerText = data.likeCount;
+        const icon = btn.querySelector('svg');
+        if (data.liked) {
+          btn.className = 'flex items-center space-x-1.5 text-signal-red font-semibold cursor-pointer';
+          icon.classList.add('fill-signal-red');
+        } else {
+          btn.className = 'flex items-center space-x-1.5 text-graphite hover:text-signal-red cursor-pointer';
+          icon.classList.remove('fill-signal-red');
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Lưu bài viết
+  async function toggleSave(postId, btn) {
+    if (!currentUser) {
+      openAuthModal('login');
+      return;
+    }
+    try {
+      const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+      const res = await fetch(`/api/posts/${postId}/save`, { method: 'POST', headers, credentials: 'include' });
+      if (res.status === 401) {
+        openAuthModal('login');
+        return;
+      }
+      const data = await res.json();
+      if (res.ok) {
+        const icon = btn.querySelector('svg');
+        const text = btn.querySelector('span');
+        if (data.saved) {
+          btn.className = 'flex items-center space-x-1 text-pine font-semibold cursor-pointer';
+          icon.classList.add('fill-pine');
+          text.innerText = 'Đã lưu';
+        } else {
+          btn.className = 'flex items-center space-x-1 text-graphite hover:text-pine cursor-pointer';
+          icon.classList.remove('fill-pine');
+          text.innerText = 'Lưu';
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // Mở / Đóng Accordion bình luận
+  async function toggleComments(postId) {
+    const box = document.getElementById(`comments-box-${postId}`);
+    if (box.classList.contains('hidden')) {
+      box.classList.remove('hidden');
+      loadComments(postId);
+    } else {
+      box.classList.add('hidden');
+    }
+  }
+
+  async function loadComments(postId) {
+    const box = document.getElementById(`comments-box-${postId}`);
+    const listEl = box.querySelector('.comments-list');
+    try {
+      const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+      const res = await fetch(`/api/posts/${postId}`, { headers, credentials: 'include' });
+      const data = await res.json();
+      const comments = data.comments || [];
+
+      if (!comments.length) {
+        listEl.innerHTML = '<p class="text-graphite text-center py-2 text-[11px]">Chưa có bình luận nào. Hãy gửi lời động viên nhé!</p>';
+        return;
+      }
+
+      const topLevel = [];
+      const repliesMap = {};
+      comments.forEach(c => {
+        const pId = c.parent_id || c.parentId;
+        if (pId) {
+          if (!repliesMap[pId]) repliesMap[pId] = [];
+          repliesMap[pId].push(c);
+        } else {
+          topLevel.push(c);
+        }
+      });
+
+      const renderSingleComment = (c, isNested = false) => {
+        const isBot = Boolean(c.is_ai_bot);
+        const avtSrc = isBot ? '/images/avatars/avatar_fox.svg' : (c.avatar_url || '/images/avatars/avatar_cat.svg');
+        const nestedClass = isNested ? 'ml-6 pl-3 border-l-2 border-pine/40 bg-emerald-50/30' : 'bg-paper';
+        const safeAuthor = escapeHtml(c.author_name || 'Người dùng ẩn danh');
+        const jsEscapedAuthor = safeAuthor.replace(/'/g, "\\'");
+        return `
+          <div class="${nestedClass} p-3 rounded-xl border border-hairline/80 space-y-1.5">
+            <div class="flex items-center space-x-2">
+              <div class="w-5 h-5 rounded-full overflow-hidden border border-hairline/60 bg-white shrink-0">
+                <img src="${escapeHtml(avtSrc)}" class="w-full h-full object-cover" onerror="this.src='/images/avatars/avatar_plant.svg'" />
+              </div>
+              <span class="text-[11px] font-bold text-forest-ink">${safeAuthor}</span>
+              ${isBot ? '<span class="text-[9px] px-1.5 py-0.2 rounded-pill bg-mint-mist text-pine font-semibold border border-emerald-pulse/30">AI Bot</span>' : ''}
+              <span class="text-[10px] text-graphite">${new Date(c.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span>
+              ${!isBot ? `<button type="button" onclick="prepareReply('${postId}', '${c.id}', '${jsEscapedAuthor}')" class="text-[10px] text-pine hover:underline ml-auto flex items-center space-x-1 cursor-pointer"><span>Trả lời</span></button>` : ''}
+            </div>
+            <p class="text-xs text-forest-ink leading-relaxed">${escapeHtml(c.content)}</p>
+          </div>
+        `;
+      };
+
+      let html = '';
+      topLevel.forEach(parent => {
+        html += renderSingleComment(parent, false);
+        const childReplies = repliesMap[parent.id] || [];
+        childReplies.forEach(child => {
+          html += renderSingleComment(child, true);
+        });
+      });
+      listEl.innerHTML = html;
+      lucide.createIcons();
+    } catch (e) {
+      listEl.innerHTML = '<p class="text-signal-red text-center py-2 text-[11px]">Lỗi tải bình luận.</p>';
+    }
+  }
+
+  function prepareReply(postId, commentId, authorName) {
+    const box = document.getElementById(`comments-box-${postId}`);
+    if (!box) return;
+    const form = box.querySelector('form');
+    const input = form.querySelector('input');
+    form.dataset.parentId = commentId;
+    input.placeholder = `Trả lời ${authorName}... (Nhấn Esc để hủy)`;
+    input.focus();
+    input.onkeydown = (e) => {
+      if (e.key === 'Escape') {
+        delete form.dataset.parentId;
+        input.placeholder = 'Viết lời động viên, chia sẻ ấm áp...';
+      }
+    };
+  }
+
+  async function handleSendComment(e, postId) {
+    e.preventDefault();
+    if (!currentUser) {
+      openAuthModal('login');
+      return;
+    }
+    const form = e.target;
+    const input = form.querySelector('input');
+    const content = input.value.trim();
+    if (!content) return;
+    const parentId = form.dataset.parentId || null;
+
+    try {
+      const headers = { 'Content-Type': 'application/json', ...(currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {}) };
+      const res = await fetch(`/api/posts/${postId}/comments`, {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({ content, parentId })
+      });
+      if (res.status === 401) {
+        openAuthModal('login');
+        return;
+      }
+      const data = await res.json();
+      if (res.ok) {
+        input.value = '';
+        delete form.dataset.parentId;
+        input.placeholder = 'Viết lời động viên, chia sẻ ấm áp...';
+        loadComments(postId);
+      } else {
+        alert(data.error || 'Không thể đăng bình luận.');
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  // Báo cáo
+  function openReportModal(postId) {
+    if (!currentUser) {
+      openAuthModal('login');
+      return;
+    }
+    document.getElementById('report-post-id').value = postId;
+    document.getElementById('modal-report').classList.remove('hidden');
+    lucide.createIcons();
+  }
+
+  function closeReportModal() {
+    document.getElementById('modal-report').classList.add('hidden');
+  }
+
+  async function handleSendReport(e) {
+    e.preventDefault();
+    if (!currentUser) {
+      openAuthModal('login');
+      return;
+    }
+    const postId = document.getElementById('report-post-id').value;
+    const reason = document.getElementById('report-reason').value;
+    const details = document.getElementById('report-details').value;
+
+    try {
+      const headers = { 'Content-Type': 'application/json', ...(currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {}) };
+      const res = await fetch(`/api/posts/${postId}/report`, {
+        method: 'POST',
+        headers,
+        credentials: 'include',
+        body: JSON.stringify({ reason, details })
+      });
+      if (res.ok) {
+        closeReportModal();
+        alert('Cảm ơn bạn! Báo cáo vi phạm đã được gửi tới Ban quản trị xử lý.');
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Lỗi gửi báo cáo.');
+      }
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  // Đồng bộ trạng thái phiên làm việc của người dùng
+  function onSessionLoaded(user) {
+    const banner = document.getElementById('feed-auth-banner');
+    const nameEl = document.getElementById('post-user-name');
+    const avtEl = document.getElementById('post-user-avatar');
+    if (user) {
+      if (banner) banner.classList.add('hidden');
+      if (nameEl) nameEl.innerText = user.anonymousName || user.username || 'Ẩn danh';
+      if (avtEl) {
+        if (user.avatarUrl && (user.avatarUrl.startsWith('/') || user.avatarUrl.startsWith('http'))) {
+          avtEl.innerHTML = `<img src="${user.avatarUrl}" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/images/avatars/avatar_fox.svg';" />`;
+        } else {
+          avtEl.innerText = (user.anonymousName || 'US').slice(-2);
+        }
+      }
+    } else {
+      if (banner) banner.classList.remove('hidden');
+      if (nameEl) nameEl.innerText = 'Khách (Chưa đăng nhập)';
+      if (avtEl) avtEl.innerText = '🔒';
+    }
+    lucide.createIcons();
+  }
+
+  // Bộ lọc tâm trạng & Tìm kiếm
+  function setMoodFilter(mood) {
+    currentMood = mood;
+    document.querySelectorAll('.mood-filter-btn').forEach(btn => {
+      btn.className = btn.dataset.mood === mood
+        ? 'mood-filter-btn px-3 py-1 rounded-pill border bg-forest-ink text-white border-forest-ink font-medium whitespace-nowrap cursor-pointer'
+        : 'mood-filter-btn px-3 py-1 rounded-pill border bg-white text-graphite border-hairline hover:text-forest-ink font-medium whitespace-nowrap cursor-pointer';
+    });
+    currentPage = 1;
+    fetchFeedPosts();
+  }
+
+  function handleSearchKey(e) {
+    if (e.key === 'Enter') {
+      currentKeyword = e.target.value.trim();
+      currentPage = 1;
+      fetchFeedPosts();
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderInitialPosts();
+    fetchFeedPosts();
+  });
+</script>
+{% endblock %}

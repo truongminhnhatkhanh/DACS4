@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" rx="60" fill="#e0f2fe" />
+  <!-- Body/Head -->
+  <circle cx="60" cy="66" r="34" fill="#0f172a" />
+  <ellipse cx="60" cy="70" rx="22" ry="26" fill="#ffffff" />
+  <!-- Eyes -->
+  <circle cx="49" cy="60" r="3.5" fill="#0f172a" />
+  <circle cx="50" cy="59" r="1.2" fill="#ffffff" />
+  <circle cx="71" cy="60" r="3.5" fill="#0f172a" />
+  <circle cx="72" cy="59" r="1.2" fill="#ffffff" />
+  <!-- Beak -->
+  <polygon points="56,66 64,66 60,73" fill="#f59e0b" />
+  <!-- Scarf -->
+  <path d="M 36 80 Q 60 92 84 80 L 84 87 Q 60 99 36 87 Z" fill="#ef4444" />
+  <rect x="66" y="86" width="10" height="16" rx="3" fill="#dc2626" />
+  <circle cx="43" cy="72" r="4" fill="#f43f5e" opacity="0.4" />
+  <circle cx="77" cy="72" r="4" fill="#f43f5e" opacity="0.4" />
+</svg>

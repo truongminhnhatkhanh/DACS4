@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-11-23T17:00:00.000Z" agent="DACS4-VKU-Heli" version="24.0.0">
+  <diagram id="uc_phan_he" name="Hình 3.2.2 Use Case Phân Hệ Chi Tiết">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+    <mxCell id="box_detail" value="CHI TIẾT CÁC MỐI QUAN HỆ USE CASE (INCLUDE &amp; EXTEND) TRONG HELI PLATFORM" style="shape=swimlane;startSize=32;rounded=1;arcSize=8;fillColor=#FAFAFA;strokeColor=#0F172A;strokeWidth=2;fontStyle=1;fontSize=14;fontColor=#0F172A;" vertex="1" parent="1">
+      <mxGeometry x="100" y="40" width="1450" height="920" as="geometry" />
+    </mxCell>
+
+    <!-- Zone 1: Dang Bai -->
+    <mxCell id="uc_d_post" value="Đăng bài viết tâm sự" style="ellipse;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=2;fontStyle=1;fontSize=12;" vertex="1" parent="box_detail"><mxGeometry x="60" y="80" width="210" height="60" as="geometry" /></mxCell>
+    <mxCell id="uc_d_mod" value="Kiểm duyệt tự động qua AI" style="ellipse;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="380" y="50" width="200" height="50" as="geometry" /></mxCell>
+    <mxCell id="uc_d_image" value="Đính kèm hình minh họa SVG" style="ellipse;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.2;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="380" y="120" width="200" height="50" as="geometry" /></mxCell>
+    <mxCell id="uc_d_comfort" value="Tạo phản hồi an ủi tự động" style="ellipse;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.2;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="680" y="50" width="200" height="50" as="geometry" /></mxCell>
+
+    <mxCell id="rel_d1" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#D97706;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_post" target="uc_d_mod"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="rel_d2" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#2563EB;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_image" target="uc_d_post"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="rel_d3" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#D97706;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_mod" target="uc_d_comfort"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+    <!-- Zone 2: Chat & Safety -->
+    <mxCell id="uc_d_chat" value="Trò chuyện 1-1 Realtime" style="ellipse;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=2;fontStyle=1;fontSize=12;" vertex="1" parent="box_detail"><mxGeometry x="60" y="270" width="210" height="60" as="geometry" /></mxCell>
+    <mxCell id="uc_d_shield" value="AI Safety Shield quét rủi ro" style="ellipse;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="380" y="240" width="200" height="50" as="geometry" /></mxCell>
+    <mxCell id="uc_d_webrtc" value="Thiết lập kết nối WebRTC / P2P" style="ellipse;fillColor=#FFFFFF;strokeColor=#DC2626;strokeWidth=1.2;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="380" y="310" width="200" height="50" as="geometry" /></mxCell>
+    <mxCell id="uc_d_alert" value="Cảnh báo lừa đảo DANGER" style="ellipse;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.2;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="680" y="240" width="200" height="50" as="geometry" /></mxCell>
+
+    <mxCell id="rel_d4" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#DC2626;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_chat" target="uc_d_shield"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="rel_d5" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#DC2626;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_chat" target="uc_d_webrtc"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="rel_d6" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#DC2626;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_alert" target="uc_d_shield"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+    <!-- Zone 3: Mood & Self-care -->
+    <mxCell id="uc_d_mood" value="Check-in cảm xúc hàng ngày" style="ellipse;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=2;fontStyle=1;fontSize=12;" vertex="1" parent="box_detail"><mxGeometry x="60" y="470" width="210" height="60" as="geometry" /></mxCell>
+    <mxCell id="uc_d_advice" value="AI sinh lời khuyên động viên" style="ellipse;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="380" y="440" width="200" height="50" as="geometry" /></mxCell>
+    <mxCell id="uc_d_chal" value="Thử thách 7 ngày tự chăm sóc" style="ellipse;fillColor=#FFFFFF;strokeColor=#D97706;strokeWidth=1.2;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="380" y="510" width="200" height="50" as="geometry" /></mxCell>
+    <mxCell id="uc_d_badge" value="Nhận huy hiệu thành tựu" style="ellipse;fillColor=#FEF9C3;strokeColor=#CA8A04;strokeWidth=1.2;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="680" y="510" width="200" height="50" as="geometry" /></mxCell>
+
+    <mxCell id="rel_d7" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#D97706;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_mood" target="uc_d_advice"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="rel_d8" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#D97706;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_chal" target="uc_d_mood"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="rel_d9" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#CA8A04;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_chal" target="uc_d_badge"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+    <!-- Zone 4: Auth & Recovery O(1) -->
+    <mxCell id="uc_d_rec" value="Khôi phục tài khoản bí mật" style="ellipse;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontStyle=1;fontSize=12;" vertex="1" parent="box_detail"><mxGeometry x="60" y="660" width="210" height="60" as="geometry" /></mxCell>
+    <mxCell id="uc_d_hash" value="Xác thực SHA-256 mã O(1)" style="ellipse;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="380" y="630" width="200" height="50" as="geometry" /></mxCell>
+    <mxCell id="uc_d_new_pwd" value="Đặt lại mật khẩu mới (Bcrypt)" style="ellipse;fillColor=#FFFFFF;strokeColor=#059669;strokeWidth=1.5;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="380" y="700" width="200" height="50" as="geometry" /></mxCell>
+
+    <mxCell id="rel_d10" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#059669;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_rec" target="uc_d_hash"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="rel_d11" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#059669;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_rec" target="uc_d_new_pwd"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+    <!-- Zone 5: Admin Processing -->
+    <mxCell id="uc_d_adm_rep" value="Xử lý báo cáo vi phạm" style="ellipse;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;fontStyle=1;fontSize=12;" vertex="1" parent="box_detail"><mxGeometry x="940" y="270" width="200" height="60" as="geometry" /></mxCell>
+    <mxCell id="uc_d_lock_acc" value="Khóa tài khoản người vi phạm" style="ellipse;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="1220" y="230" width="190" height="50" as="geometry" /></mxCell>
+    <mxCell id="uc_d_hide_post" value="Ẩn / Xóa bài viết vi phạm" style="ellipse;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;fontSize=11;" vertex="1" parent="box_detail"><mxGeometry x="1220" y="310" width="190" height="50" as="geometry" /></mxCell>
+
+    <mxCell id="rel_d12" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#DC2626;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_lock_acc" target="uc_d_adm_rep"><mxGeometry relative="1" as="geometry" /></mxCell>
+    <mxCell id="rel_d13" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=8;strokeColor=#DC2626;strokeWidth=1.5;fontSize=10;" edge="1" parent="box_detail" source="uc_d_hide_post" target="uc_d_adm_rep"><mxGeometry relative="1" as="geometry" /></mxCell>
+    
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 350" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg_tea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fed7aa" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="350" fill="url(#bg_tea)" />
+  <!-- Table surface -->
+  <rect x="40" y="210" width="520" height="110" rx="16" fill="#fde68a" stroke="#d97706" stroke-width="3" />
+  <!-- Open Book -->
+  <path d="M 120 225 Q 190 220 260 232 L 260 285 Q 190 270 120 280 Z" fill="#ffffff" stroke="#92400e" stroke-width="2" />
+  <path d="M 400 225 Q 330 220 260 232 L 260 285 Q 330 270 400 280 Z" fill="#fffbeb" stroke="#92400e" stroke-width="2" />
+  <!-- Text lines on book -->
+  <line x1="140" y1="240" x2="240" y2="242" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
+  <line x1="140" y1="252" x2="230" y2="254" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
+  <line x1="140" y1="264" x2="235" y2="266" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
+  <line x1="280" y1="242" x2="380" y2="240" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
+  <line x1="290" y1="254" x2="380" y2="252" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
+  <!-- Tea Pot -->
+  <circle cx="450" cy="180" r="35" fill="#f43f5e" />
+  <ellipse cx="450" cy="148" rx="16" ry="6" fill="#be123c" />
+  <circle cx="450" cy="142" r="5" fill="#9f1239" />
+  <path d="M 415 180 Q 390 170 395 190 Q 405 195 420 188" fill="#be123c" />
+  <!-- Tea Cup -->
+  <ellipse cx="260" cy="155" rx="36" ry="12" fill="#ffffff" stroke="#b45309" stroke-width="2" />
+  <path d="M 230 155 Q 235 195 260 195 Q 285 195 290 155 Z" fill="#ffffff" stroke="#b45309" stroke-width="2" />
+  <ellipse cx="260" cy="158" rx="28" ry="8" fill="#b45309" />
+  <!-- Steam -->
+  <path d="M 252 140 Q 260 120 252 100" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+  <path d="M 268 136 Q 276 116 268 96" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+</svg>
