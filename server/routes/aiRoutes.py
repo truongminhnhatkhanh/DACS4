@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from typing import Optional, List, Any
 from server.middleware.auth import authenticate
+from server.middleware.rateLimiter import ai_rate_limiter
 from server.services.geminiClient import is_ai_configured, generate_ai_content
 from server.services.safetyShieldService import analyze_chat_risk
 from server.models.safetyModel import log_safety_shield
@@ -45,7 +46,7 @@ class SafetyShieldRequest(BaseModel):
     messages: List[Any]
 
 # 1. Trò chuyện AI
-@router.post("/chat")
+@router.post("/chat", dependencies=[Depends(ai_rate_limiter)])
 async def ai_chat(body: ChatRequest, user: dict = Depends(authenticate)):
     clean_msg = body.message.strip()
     if not clean_msg:
@@ -94,6 +95,28 @@ Câu phản hồi ấm áp của bạn:
     save_ai_chat_turn(user["userId"], clean_msg, reply, body.mockId or "seeker_mock_heli", bot_name)
     return {"success": True, "reply": reply}
 
+# Lời chào mở đầu từ AI (không hardcode phía frontend)
+@router.get("/greet", dependencies=[Depends(ai_rate_limiter)])
+async def ai_greet(mockId: Optional[str] = "seeker_mock_heli", user: dict = Depends(authenticate)):
+    personas = {
+        "seeker_mock_heli": ("Trợ lý AI Heli", "đồng cảm, lắng nghe chung, hỗ trợ gỡ rối áp lực học tập và đồ án DACS4"),
+        "seeker_mock_1": ("Họa Mi Trắng (AI)", "chuyên giải tỏa áp lực thi cử, deadline và công việc"),
+        "seeker_mock_2": ("Cá Voi 52Hz (AI)", "xoa dịu nỗi cô đơn đêm muộn, lắng nghe không phán xét"),
+    }
+    bot_name, persona_desc = personas.get(mockId or "seeker_mock_heli", personas["seeker_mock_heli"])
+    anon_name = user.get("anonymousName") or "bạn"
+    if is_ai_configured:
+        prompt = (
+            f'Bạn là "{bot_name}" ({persona_desc}) trên nền tảng tâm sự ẩn danh Heli. '
+            f'Hãy viết 1 lời chào mở đầu ấm áp, ngắn gọn (2 câu tự nhiên, xưng "mình", gọi người dùng là "{anon_name}" hoặc "bạn") '
+            f'để mời họ chia sẻ tâm sự.'
+        )
+        ai_text = await generate_ai_content(prompt)
+        if ai_text and ai_text.strip():
+            return {"greeting": ai_text.strip(), "aiPowered": True}
+    fallback = generate_empathetic_fallback_reply("chào", bot_name, mockId or "seeker_mock_heli")
+    return {"greeting": fallback, "aiPowered": False}
+
 # Lấy lịch sử trò chuyện cùng AI đã lưu
 @router.get("/history")
 async def get_history(mockId: Optional[str] = "seeker_mock_heli", user: dict = Depends(authenticate)):
@@ -101,7 +124,7 @@ async def get_history(mockId: Optional[str] = "seeker_mock_heli", user: dict = D
     return {"messages": history}
 
 # 2. AI Safety Shield
-@router.post("/safety-shield")
+@router.post("/safety-shield", dependencies=[Depends(ai_rate_limiter)])
 async def run_safety_shield(body: SafetyShieldRequest, user: dict = Depends(authenticate)):
     if not isinstance(body.messages, list) or len(body.messages) == 0:
         raise HTTPException(status_code=400, detail="Không có tin nhắn nào để phân tích.")

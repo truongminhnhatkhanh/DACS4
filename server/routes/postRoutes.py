@@ -5,6 +5,7 @@ from pathlib import Path
 from pydantic import BaseModel
 from typing import Optional
 from server.middleware.auth import authenticate, optional_auth
+from server.middleware.rateLimiter import post_rate_limiter
 from server.models.postModel import (
     create_post,
     update_post_status,
@@ -172,7 +173,7 @@ async def saved_posts(
     return {"posts": result}
 
 # 4. Đăng bài viết mới
-@router.post("/", status_code=201)
+@router.post("/", status_code=201, dependencies=[Depends(post_rate_limiter)])
 async def create_new_post(body: CreatePostRequest, user: dict = Depends(authenticate)):
     clean_content = body.content.strip()
     if not clean_content:
@@ -367,7 +368,7 @@ async def report_existing_post(post_id: str, body: ReportPostRequest, user: dict
     }
 
 # 11. Gửi bình luận
-@router.post("/{post_id}/comments", status_code=201)
+@router.post("/{post_id}/comments", status_code=201, dependencies=[Depends(post_rate_limiter)])
 async def add_comment(post_id: str, body: CreateCommentRequest, user: dict = Depends(authenticate)):
     clean_content = body.content.strip()
     if not clean_content:

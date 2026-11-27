@@ -431,9 +431,79 @@
       "is_guest": false,
       "last_login_at": "2026-11-27T06:51:52.733203Z",
       "created_at": "2026-11-03T13:21:52.733203Z"
+    },
+    {
+      "id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "username": "test_user_b86a4e",
+      "anonymous_name": "Sóc Nâu Tinh Nghịch",
+      "avatar_url": "/images/uploads/avatar_406f89d391bf.png",
+      "bio": "Yêu thiên nhiên, cà phê và viết code DACS4",
+      "recovery_email": null,
+      "recovery_token_hash": "3749f8c1a715016e0e017626e0ce026ba28d231c8af5d76e9663e44056823e8d",
+      "recovery_code_hash": null,
+      "password_hash": "$2b$12$mW0MpfXJbWENgEZ1CrnaAuFIWGCIaCelrtle7wl5bvGEl8.pN25Ee",
+      "role": "user",
+      "status": "ACTIVE",
+      "is_guest": false,
+      "last_login_at": "2026-11-27T14:35:23.567217",
+      "created_at": "2026-11-27T14:35:23.329004"
+    },
+    {
+      "id": "9e1ec82a-7275-4955-8f9e-925c217e9871",
+      "username": null,
+      "anonymous_name": "Anonymous_1093",
+      "avatar_url": null,
+      "bio": null,
+      "recovery_email": null,
+      "recovery_token_hash": "a7c167c92176c34577be34852b7af2f71f6418c9592aa8bfeaa723a3d4bbb2e1",
+      "recovery_code_hash": null,
+      "password_hash": null,
+      "role": "user",
+      "status": "ACTIVE",
+      "is_guest": true,
+      "last_login_at": "2026-11-27T14:35:23.853010",
+      "created_at": "2026-11-27T14:35:23.839715"
     }
   ],
   "posts": [
+    {
+      "id": "8a869b94-ed98-47fe-bd5e-4122b7f12a6a",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "mood_tag": "Tuyệt vọng",
+      "moodTag": "Tuyệt vọng",
+      "content": "Cuộc đời bế tắc quá tôi muốn nhảy cầu tự tử chết đi cho xong",
+      "image_url": null,
+      "imageUrl": null,
+      "is_private": false,
+      "isPrivate": false,
+      "status": "REJECTED",
+      "rejection_reason": "Nội dung chứa từ ngữ tiêu cực, thô tục hoặc vi phạm tiêu chuẩn cộng đồng an toàn.",
+      "rejectionReason": "Nội dung chứa từ ngữ tiêu cực, thô tục hoặc vi phạm tiêu chuẩn cộng đồng an toàn.",
+      "created_at": "2026-11-27T21:35:24.524071",
+      "createdAt": "2026-11-27T21:35:24.524071",
+      "updated_at": "2026-11-27T21:35:24.527445",
+      "updatedAt": "2026-11-27T21:35:24.527445"
+    },
+    {
+      "id": "14b0c638-b211-4255-b676-503ce4d6400f",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "mood_tag": "Hy vọng",
+      "moodTag": "Hy vọng",
+      "content": "Đêm nay thức trắng debug WebRTC P2P cho đồ án DACS4. Áp lực thi cử nhưng nhìn code chạy mượt mà thấy ấm lòng ghê!",
+      "image_url": "/images/posts/coding_night.svg",
+      "imageUrl": "/images/posts/coding_night.svg",
+      "is_private": false,
+      "isPrivate": false,
+      "status": "APPROVED",
+      "rejection_reason": null,
+      "rejectionReason": null,
+      "created_at": "2026-11-27T21:35:24.149989",
+      "createdAt": "2026-11-27T21:35:24.149989",
+      "updated_at": "2026-11-27T21:35:24.153612",
+      "updatedAt": "2026-11-27T21:35:24.153612"
+    },
     {
       "id": "post-01",
       "user_id": "usr-minhanh",
@@ -761,6 +831,38 @@
       "content": "🌱 Chúc mừng bạn! Việc chuyển đổi sang kiến trúc thuần Python với FastAPI bất đồng bộ và WebRTC Signaling qua Socket.IO là một bước tiến công nghệ tuyệt vời cho đồ án tốt nghiệp DACS4. Hội đồng chắc chắn sẽ đánh giá rất cao năng lực tự học và tối ưu hệ thống của bạn!",
       "is_ai_bot": true,
       "created_at": "2026-11-24T15:45:52.733203Z"
+    },
+    {
+      "id": "4b0f7ca6-bf17-4f55-8b2e-f908937adf7b",
+      "post_id": "14b0c638-b211-4255-b676-503ce4d6400f",
+      "postId": "14b0c638-b211-4255-b676-503ce4d6400f",
+      "parent_id": null,
+      "parentId": null,
+      "user_id": null,
+      "userId": null,
+      "author_name": "Heli AI Buddy",
+      "authorName": "Heli AI Buddy",
+      "content": "Những cảm xúc này thật không dễ dàng chút nào. Đừng quá khắt khe với bản thân hôm nay nhé, bạn đã cố gắng rất nhiều rồi.",
+      "is_ai_bot": true,
+      "isAiBot": true,
+      "created_at": "2026-11-27T21:35:24.179261",
+      "createdAt": "2026-11-27T21:35:24.179261"
+    },
+    {
+      "id": "a29de944-43be-4aeb-a60f-e2badaf87a9d",
+      "post_id": "14b0c638-b211-4255-b676-503ce4d6400f",
+      "postId": "14b0c638-b211-4255-b676-503ce4d6400f",
+      "parent_id": null,
+      "parentId": null,
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "author_name": "Sóc Nâu Tinh Nghịch",
+      "authorName": "Sóc Nâu Tinh Nghịch",
+      "content": "Cố lên bạn ơi, đồ án DACS4 sẽ hoàn thành xuất sắc thôi!",
+      "is_ai_bot": false,
+      "isAiBot": false,
+      "created_at": "2026-11-27T21:35:24.260225",
+      "createdAt": "2026-11-27T21:35:24.260225"
     }
   ],
   "post_likes": [
@@ -1169,6 +1271,16 @@
   ],
   "mood_logs": [
     {
+      "id": "mood_c33411288cdd",
+      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "mood": "Vui vẻ",
+      "intensity": 5,
+      "note": "Đã cập nhật lại tâm trạng thành Vui vẻ 5 sao!",
+      "createdAt": "2026-11-27T21:35:24.463543",
+      "created_at": "2026-11-27T21:35:24.463543"
+    },
+    {
       "id": "m-0",
       "user_id": "admin-master-id",
       "mood_tag": "Bình yên",
@@ -1356,5 +1468,140 @@
     }
   ],
   "admin_logs": [],
-  "chat_sessions": []
+  "chat_sessions": [],
+  "postLikes": [],
+  "savedPosts": [
+    {
+      "id": "e4a6fc9e-f2b9-47a0-8e47-f9efd29f3642",
+      "postId": "14b0c638-b211-4255-b676-503ce4d6400f",
+      "post_id": "14b0c638-b211-4255-b676-503ce4d6400f",
+      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "createdAt": "2026-11-27T21:35:24.595665",
+      "created_at": "2026-11-27T21:35:24.595665"
+    }
+  ],
+  "postReports": [
+    {
+      "id": "cea08c23-715c-4027-b24b-441906abbd68",
+      "postId": "14b0c638-b211-4255-b676-503ce4d6400f",
+      "post_id": "14b0c638-b211-4255-b676-503ce4d6400f",
+      "reporterId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "reporter_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "reason": "Nội dung cần được bảo vệ thêm",
+      "details": "Tâm sự đêm khuya cần hỗ trợ tâm lý",
+      "status": "RESOLVED",
+      "createdAt": "2026-11-27T21:35:24.278336",
+      "created_at": "2026-11-27T21:35:24.278336",
+      "resolvedBy": "admin-master-id",
+      "resolved_by": "admin-master-id"
+    }
+  ],
+  "aiChatSessions": [
+    {
+      "id": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "title": "Tâm sự cùng Trợ lý AI Heli",
+      "dominant_mood": "Đồng cảm",
+      "created_at": "2026-11-27T14:35:24.334832",
+      "updated_at": "2026-11-27T14:35:24.346250",
+      "updatedAt": "2026-11-27T14:35:24.346250"
+    }
+  ],
+  "aiChatMessages": [
+    {
+      "id": "msg_ab9dfbdcc392",
+      "session_id": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
+      "sessionId": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
+      "sender": "user",
+      "message": "Mình đang làm đồ án tốt nghiệp DACS4 mà gặp lỗi WebRTC kết nối P2P, lo quá Heli ơi!",
+      "created_at": "2026-11-27T14:35:24.346250",
+      "createdAt": "2026-11-27T14:35:24.346250"
+    },
+    {
+      "id": "msg_bc131cc7666c",
+      "session_id": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
+      "sessionId": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
+      "sender": "heli",
+      "message": "Nghe bạn chia sẻ mình thấy đồng cảm ghê... Những ngày dồn dập bài vở, đồ án tốt nghiệp hay áp lực công việc thật sự khiến người ta muốn kiệt sức. Bạn đừng tự tạo thêm gánh nặng cho bản thân nữa nhé. Cứ chia nhỏ từng việc, làm từ từ từng chút một. Bạn đã đi được một chặng đường rất dài rồi, mình tin bạn sẽ vượt qua được thôi!",
+      "created_at": "2026-11-27T14:35:24.346250",
+      "createdAt": "2026-11-27T14:35:24.346250"
+    }
+  ],
+  "safetyShieldLogs": [
+    {
+      "id": "c051a845-d795-4319-8c99-5e212d4deb2e",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "risk_level": "DANGER",
+      "emergency_alert": true,
+      "flagged_issues": "[\"Dấu hiệu dụ dỗ việc làm bất thường hoặc nguy cơ buôn bán người qua biên giới.\", \"Dấu hiệu lừa đảo tài chính, yêu cầu chuyển khoản hoặc dụ dỗ tham gia đầu tư tài chính.\"]",
+      "advice": "CẢNH BÁO NGUY CẤP: Đối phương có dấu hiệu dụ dỗ bẫy việc làm/buôn người hoặc đe dọa nghiêm trọng. Tuyệt đối KHÔNG nghe theo, KHÔNG lên xe của người lạ, KHÔNG đi sang biên giới và hãy ngắt kết nối ngay lập tức!",
+      "created_at": "2026-11-27T14:35:24.321096"
+    },
+    {
+      "id": "d68b1e89-d79e-48e9-8535-ef690cc6ccf9",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "risk_level": "SAFE",
+      "emergency_alert": false,
+      "flagged_issues": "[\"Không phát hiện từ ngữ kích động rủi ro cao.\"]",
+      "advice": "Đoạn chat hiện tại chưa phát hiện dấu hiệu nguy hiểm rõ ràng. Hãy luôn giữ tinh thần cảnh giác và không chia sẻ thông tin cá nhân.",
+      "created_at": "2026-11-27T14:35:24.310250"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "fc1e8401-15eb-486c-83b9-e570ce2baf48",
+      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "title": "⚠️ Bài viết chưa được AI duyệt",
+      "message": "Heli AI đã quét tự động và từ chối hiển thị công khai: Nội dung chứa từ ngữ tiêu cực, thô tục hoặc vi phạm tiêu chuẩn cộng đồng an toàn.. Bạn vẫn có thể xem lại bài viết tại mục 'Bài viết của tôi'.",
+      "type": "POST_REJECTED",
+      "link": "/saved",
+      "isRead": true,
+      "is_read": true,
+      "createdAt": "2026-11-27T14:35:24.539566",
+      "created_at": "2026-11-27T14:35:24.539566"
+    },
+    {
+      "id": "1ac07d93-3145-432f-8e11-fdeb64a7b681",
+      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "title": "💬 Heli AI Buddy đã để lại lời an ủi",
+      "message": "Heli AI nhắn gửi: \"Những cảm xúc này thật không dễ dàng chút nào. Đừng quá khắt khe với bản thân hôm nay nhé, bạn đã cố gắng rất nhiều rồi.\"",
+      "type": "AI_COMFORT",
+      "link": "/?focus=14b0c638-b211-4255-b676-503ce4d6400f",
+      "isRead": true,
+      "is_read": true,
+      "createdAt": "2026-11-27T14:35:24.196365",
+      "created_at": "2026-11-27T14:35:24.196365"
+    },
+    {
+      "id": "e4d3e8c1-d69f-4f36-802d-e45dc53e7146",
+      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "title": "🤖 Bài viết đã được AI duyệt tự động",
+      "message": "Tâm sự của bạn đã vượt qua bộ lọc an toàn và được AI duyệt đăng tải tức thì lên Bảng tin cộng đồng.",
+      "type": "POST_APPROVED",
+      "link": "/?focus=14b0c638-b211-4255-b676-503ce4d6400f",
+      "isRead": true,
+      "is_read": true,
+      "createdAt": "2026-11-27T14:35:24.167339",
+      "created_at": "2026-11-27T14:35:24.167339"
+    }
+  ],
+  "challenge_logs": [
+    {
+      "id": "65b78763-a1bb-44ac-90fd-cfdb7811e40d",
+      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
+      "dayIndex": 1,
+      "completedDate": "2026-11-27",
+      "subTasks": [
+        "d1_t2",
+        "d1_t3",
+        "d1_t1"
+      ],
+      "createdAt": "2026-11-27T21:35:24.507393"
+    }
+  ]
 }

@@ -1234,12 +1234,21 @@
       console.warn('Lỗi đọc lịch sử AI chat:', e);
     }
 
-    const defaultGreetings = {
-      'seeker_mock_heli': 'Chào bạn nhé! Mình là Trợ lý AI Heli. Hôm nay của bạn thế nào? Dù có chuyện gì mệt mỏi hay đang đau đầu vì đồ án DACS4, mình luôn ở đây sẵn sàng lắng nghe bạn.',
-      'seeker_mock_1': 'Chào bạn! Mình là Họa Mi Trắng. Deadline hay bài vở thi cử đang làm bạn mệt mỏi đúng không? Đừng giữ trong lòng một mình nhé, cứ tâm sự với mình nè.',
-      'seeker_mock_2': 'Chào bạn! Mình là Cá Voi 52Hz. Có những ngày lạc lõng giữa biển người mà chẳng biết tỏ cùng ai... Bạn cứ ngồi nghỉ ngơi, mình luôn lắng nghe tiếng lòng của bạn.'
-    };
-    appendUserMessage('peer', defaultGreetings[mockId] || defaultGreetings['seeker_mock_heli']);
+    // Nếu chưa có lịch sử, gọi backend AI để sinh lời chào mở đầu
+    try {
+      const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+      const greetRes = await fetch(`/api/ai/greet?mockId=${encodeURIComponent(mockId)}`, { headers, credentials: 'include' });
+      if (greetRes.ok) {
+        const greetData = await greetRes.json();
+        if (greetData.greeting) {
+          appendUserMessage('peer', greetData.greeting);
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('Lỗi gọi lời chào AI:', e);
+    }
+    appendUserMessage('peer', `Chào bạn nhé! Mình là ${currentPeer ? currentPeer.name : 'Trợ lý AI Heli'}, mình luôn sẵn sàng lắng nghe bạn.`);
   }
 
   // Yêu cầu kết nối với Bạn bè trực tuyến (chỉ emit kebab-case)

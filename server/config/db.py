@@ -1,5 +1,6 @@
 import json
 import os
+import threading
 from pathlib import Path
 from datetime import datetime
 import pymysql
@@ -8,6 +9,7 @@ from server.config import env
 
 db_mode = "local"  # 'mysql' or 'local'
 mysql_pool = None
+_store_lock = threading.RLock()
 
 # Ưu tiên lưu trong thư mục của Python server (server/data/store.json)
 PYTHON_STORE_FILE = Path(__file__).resolve().parent.parent / "data" / "store.json"
@@ -42,30 +44,34 @@ def get_db_mode():
     return db_mode
 
 def get_local_store():
-    if not LOCAL_STORE_FILE.exists():
-        LOCAL_STORE_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with open(LOCAL_STORE_FILE, "w", encoding="utf-8") as f:
-            json.dump(INITIAL_LOCAL_STORE, f, ensure_ascii=False, indent=2)
-        return dict(INITIAL_LOCAL_STORE)
-    try:
-        with open(LOCAL_STORE_FILE, "r", encoding="utf-8") as f:
-            data = json.load(f)
-        mutated = False
-        for k in INITIAL_LOCAL_STORE.keys():
-            if k not in data or not isinstance(data[k], list):
-                data[k] = []
-                mutated = True
-        if mutated:
-            save_local_store(data)
-        return data
-    except Exception as e:
-        print(f"[DB] Lỗi đọc local store, dùng bản mặc định: {e}")
-        return dict(INITIAL_LOCAL_STORE)
+    with _store_lock:
+        if not LOCAL_STORE_FILE.exists():
+            LOCAL_STORE_FILE.parent.mkdir(parents=True, exist_ok=True)
+            with open(LOCAL_STORE_FILE, "w", encoding="utf-8") as f:
+                json.dump(INITIAL_LOCAL_STORE, f, ensure_ascii=False, indent=2)
+            return dict(INITIAL_LOCAL_STORE)
+        try:
+            with open(LOCAL_STORE_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            mutated = False
+            for k in INITIAL_LOCAL_STORE.keys():
+                if k not in data or not isinstance(data[k], list):
+                    data[k] = []
+                    mutated = True
+            if mutated:
+                save_local_store(data)
+            return data
+        except Exception as e:
+            print(f"[DB] Lỗi đọc local store, dùng bản mặc định: {e}")
+            return dict(INITIAL_LOCAL_STORE)
 
 def save_local_store(data):
-    LOCAL_STORE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(LOCAL_STORE_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    with _store_lock:
+        LOCAL_STORE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp_file = LOCAL_STORE_FILE.with_suffix(".json.tmp")
+        with open(tmp_file, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+        os.replace(tmp_file, LOCAL_STORE_FILE)
 
 def get_mysql_conn():
     return pymysql.connect(

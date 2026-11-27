@@ -22,22 +22,36 @@ if is_ai_configured:
         print(f"[Gemini AI] Lỗi khởi tạo client: {e}")
         client = None
 
+
 async def generate_ai_content(prompt: str) -> str:
     global _last_network_fail_time
     if not is_ai_configured or not client:
         return ""
     if time.time() - _last_network_fail_time < 30.0:
         return ""
-    try:
-        model = env.GEMINI_MODEL or "gemini-1.5-flash"
-        call_coro = client.aio.models.generate_content(
-            model=model,
-            contents=prompt
-        )
-        response = await asyncio.wait_for(call_coro, timeout=8.0)
-        return response.text or ""
-    except Exception as e:
-        _last_network_fail_time = time.time()
-        print(f"[Gemini Client] Không thể kết nối Gemini API ({type(e).__name__}) -> Chuyển sang Heuristic Fallback thông minh")
-        return ""
 
+    models_to_try = [env.GEMINI_MODEL or "gemini-2.5-flash"]
+    if env.GEMINI_FALLBACK_MODEL and env.GEMINI_FALLBACK_MODEL not in models_to_try:
+        models_to_try.append(env.GEMINI_FALLBACK_MODEL)
+
+    last_err = None
+    for model_name in models_to_try:
+        try:
+            call_coro = client.aio.models.generate_content(
+                model=model_name,
+                contents=prompt
+            )
+            response = await asyncio.wait_for(call_coro, timeout=8.0)
+            if response and getattr(response, "text", None):
+                return response.text
+        except Exception as e:
+            last_err = e
+            err_str = str(e).lower()
+            # Nếu model không tồn tại hoặc deprecated, thử model dự phòng tiếp theo
+            if "not found" in err_str or "404" in err_str or "unsupported" in err_str:
+                continue
+            break
+
+    _last_network_fail_time = time.time()
+    print(f"[Gemini Client] Không thể kết nối Gemini API ({type(last_err).__name__}) -> Chuyển sang Heuristic Fallback")
+    return ""

@@ -9,6 +9,7 @@ from server.models.moodModel import (
     get_today_mood_log,
     get_user_mood_history,
     get_user_mood_stats,
+    generate_ai_mood_advice,
     get_user_challenges,
     toggle_challenge_task,
     MOOD_PALETTE
@@ -36,7 +37,7 @@ async def get_today_mood(user: dict = Depends(authenticate)):
 async def check_in_mood(req: MoodCheckInRequest, user: dict = Depends(authenticate)):
     uid = user.get("userId") or user.get("id")
     log, is_update = save_or_update_mood_log(uid, req.mood, req.intensity, req.note)
-    stats = get_user_mood_stats(uid)
+    stats = await generate_ai_mood_advice(get_user_mood_stats(uid))
     msg = "Đã cập nhật cảm xúc hôm nay thành công! 🌟" if is_update else "Ghi nhận tâm trạng hôm nay thành công! 🌟"
     return {"message": msg, "isUpdate": is_update, "log": log, "stats": stats}
 
@@ -49,7 +50,7 @@ async def get_history(days: int = 14, user: dict = Depends(authenticate)):
 @router.get("/stats")
 async def get_stats(user: dict = Depends(authenticate)):
     uid = user.get("userId") or user.get("id")
-    stats = get_user_mood_stats(uid)
+    stats = await generate_ai_mood_advice(get_user_mood_stats(uid))
     return {"stats": stats}
 
 @router.get("/challenge/list")

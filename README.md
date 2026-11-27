@@ -22,11 +22,7 @@ Toàn bộ hệ thống (Backend FastAPI, Frontend Jinja2 SSR + Tailwind CSS, Re
    pip install -r requirements.txt
    python -m server.main
    ```
-3. **Chạy kiểm thử tự động toàn diện (73/73 Tests PASS)**:
-   ```bash
-   python server/testAllFeatures.py
-   ```
-4. **Mở trình duyệt**:
+3. **Mở trình duyệt**:
    - 🌿 Bảng tin tâm sự: [http://localhost:5000/feed](http://localhost:5000/feed)
    - 💬 Trò chuyện & Tìm bạn WebRTC P2P: [http://localhost:5000/chat](http://localhost:5000/chat)
    - 🧘 Không gian thư giãn (Relax & Breathe): [http://localhost:5000/relax](http://localhost:5000/relax)
@@ -107,9 +103,9 @@ DACS4/
 │   │   └── iceServers.py                  # Cấu hình danh sách STUN/TURN ICE Servers
 │   ├── data/
 │   │   └── store.json                     # Local persistent store (tự động fallback khi offline MySQL)
-│   ├── middleware/                        # auth.py, admin.py
-│   ├── models/                            # userModel.py, postModel.py, commentModel.py, safetyModel.py
-│   ├── routes/                            # authRoutes.py, postRoutes.py, aiRoutes.py, adminRoutes.py
+│   ├── middleware/                        # auth.py, admin.py, rateLimiter.py
+│   ├── models/                            # userModel.py, postModel.py, commentModel.py, safetyModel.py, moodModel.py
+│   ├── routes/                            # authRoutes.py, postRoutes.py, aiRoutes.py, adminRoutes.py, moodRoutes.py
 │   ├── services/                          # aiModerationService.py, safetyShieldService.py, geminiClient.py
 │   ├── sockets/                           # signalingHandler.py (Socket.IO Signaling Broker & Lockout)
 │   ├── static/                            # CSS, JS, SVG Avatars & Tranh minh họa bài viết
@@ -117,7 +113,6 @@ DACS4/
 │   ├── createCuteAssets.py                # Script sinh tài nguyên SVG động vật & bài viết
 │   ├── seedData.py                        # Script nạp nhanh Mock Data vào Local Store
 │   ├── seedMysql.py                       # Script nạp dữ liệu mẫu vào MySQL
-│   ├── testAllFeatures.py                 # Bộ kiểm thử tự động toàn diện (73/73 PASS)
 │   └── main.py                            # Entry point FastAPI & Socket.IO ASGI
 │
 ├── docs/                                  # HỒ SƠ HỌC THUẬT, BÁO CÁO & SLIDES

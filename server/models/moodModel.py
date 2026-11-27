@@ -396,6 +396,46 @@ def get_user_mood_stats(user_id: str) -> dict:
         "hasCheckedInToday": bool(today_log)
     }
 
+
+async def generate_ai_mood_advice(stats: dict) -> dict:
+    """Dùng Google Gemini AI trực tiếp để phân tích chuỗi cảm xúc 7 ngày gần nhất và trả về lời khuyên cá nhân hóa."""
+    if not stats or stats.get("totalLogs", 0) == 0:
+        return stats
+
+    from server.services.geminiClient import is_ai_configured, generate_ai_content
+    if not is_ai_configured:
+        stats["aiPowered"] = False
+        return stats
+
+    recent = stats.get("recentDays", [])
+    recent_summary = "\n".join(
+        f"- {d.get('date')}: {d.get('mood')} ({d.get('score')}/5) - Ghi chú: {d.get('note') or 'Không có'}"
+        for d in recent
+    )
+
+    prompt = f"""
+Bạn là Trợ lý Tâm lý AI Heli trên nền tảng chăm sóc sức khỏe tinh thần ẩn danh.
+Hãy phân tích nhật ký cảm xúc gần đây của người dùng và viết 1 lời khuyên ngắn gọn (2-3 câu văn tự nhiên, ấm áp, thấu cảm, xưng "mình" gọi "bạn", không dùng gạch đầu dòng):
+- Tổng số ngày ghi nhận: {stats.get('totalLogs')}
+- Tâm trạng chủ đạo: {stats.get('dominantMood')}
+- Điểm năng lượng trung bình: {stats.get('averageScore')}/5
+- Nhật ký 7 ngày gần nhất:
+{recent_summary}
+
+Lời khuyên cá nhân hóa từ Trợ lý AI Heli:
+"""
+    try:
+        ai_text = await generate_ai_content(prompt)
+        if ai_text and ai_text.strip():
+            stats["advice"] = ai_text.strip()
+            stats["aiPowered"] = True
+            return stats
+    except Exception as e:
+        print(f"[Mood AI] Lỗi gọi Gemini AI cho mood stats: {e}")
+
+    stats["aiPowered"] = False
+    return stats
+
 VI_WEEKDAYS = {
     0: "Thứ Hai",
     1: "Thứ Ba",

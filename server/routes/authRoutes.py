@@ -18,6 +18,7 @@ from server.models.userModel import (
     get_user_by_id
 )
 from server.middleware.auth import authenticate
+from server.middleware.rateLimiter import auth_rate_limiter
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -51,7 +52,7 @@ class AdminLoginRequest(BaseModel):
     password: str
 
 # 1. Đăng ký tài khoản
-@router.post("/register", status_code=201)
+@router.post("/register", status_code=201, dependencies=[Depends(auth_rate_limiter)])
 async def register(body: RegisterRequest, response: Response):
     username = body.username.strip()
     if not re.match(r"^[a-zA-Z0-9_.-]{3,30}$", username):
@@ -126,7 +127,7 @@ async def register(body: RegisterRequest, response: Response):
     }
 
 # 2. Đăng nhập tài khoản
-@router.post("/login")
+@router.post("/login", dependencies=[Depends(auth_rate_limiter)])
 async def login(body: LoginRequest, response: Response):
     username = body.username.strip()
     password = body.password
@@ -261,7 +262,7 @@ async def anonymous_session(response: Response):
     }
 
 # 4. Khôi phục tài khoản
-@router.post("/recover")
+@router.post("/recover", dependencies=[Depends(auth_rate_limiter)])
 async def recover(body: RecoverRequest, response: Response):
     user = None
     if body.recoveryCode and body.recoveryCode.strip():
@@ -322,7 +323,7 @@ async def recover(body: RecoverRequest, response: Response):
     }
 
 # 5. Đăng nhập Admin
-@router.post("/admin-login")
+@router.post("/admin-login", dependencies=[Depends(auth_rate_limiter)])
 async def admin_login(body: AdminLoginRequest, response: Response):
     if body.username != env.ADMIN_USERNAME:
         raise HTTPException(status_code=401, detail="Tên đăng nhập hoặc mật khẩu không chính xác.")
