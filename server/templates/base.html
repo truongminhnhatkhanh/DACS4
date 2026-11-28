@@ -76,14 +76,12 @@
     .site-header .site-menu {
       position: fixed;
       inset: auto;
-      inset-block-start: 4.5rem;
-      inset-inline-end: 1rem;
-      inset-block-start: anchor(--menu-button bottom);
-      inset-inline-end: anchor(--menu-button end);
-      inline-size: min(82dvw, 19rem);
+      inset-block-start: 4.25rem;
+      inset-inline-start: 1rem;
+      inline-size: min(calc(100dvw - 2rem), 18rem);
       max-inline-size: calc(100dvw - 2rem);
       block-size: fit-content;
-      max-block-size: calc(100dvh - 6rem);
+      max-block-size: calc(100dvh - 5.5rem);
       margin-block-start: 0.5rem;
       overflow: auto;
       padding: 0.5rem;
@@ -92,6 +90,13 @@
       border-radius: 1rem;
       box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
       z-index: 60;
+    }
+
+    @supports (top: anchor(bottom)) {
+      .site-header:not(.is-wide) .site-menu {
+        inset-block-start: anchor(--menu-button bottom);
+        inset-inline-start: clamp(1rem, anchor(--menu-button start), calc(100dvw - min(calc(100dvw - 2rem), 18rem) - 1rem));
+      }
     }
 
     @supports not selector(:popover-open) {
@@ -230,14 +235,14 @@
 <body class="min-h-screen flex flex-col antialiased">
   <!-- Navbar chính -->
   <header id="site-header" class="site-header sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-hairline shadow-sm">
-    <div id="header-inner" class="header-inner w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+    <div id="header-inner" class="header-inner w-full max-w-[1600px] mx-auto px-2.5 min-[360px]:px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-1.5 sm:gap-2">
       <!-- Logo thương hiệu -->
-      <a href="/" class="flex items-center space-x-2 sm:space-x-2.5 group shrink-0 whitespace-nowrap">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-pine/10 border border-pine/30 flex items-center justify-center text-pine font-bold text-base sm:text-lg group-hover:scale-105 transition-transform shrink-0" aria-hidden="true">
+      <a href="/" class="flex items-center space-x-1.5 min-[360px]:space-x-2 sm:space-x-2.5 group shrink-0 whitespace-nowrap">
+        <div class="w-7 h-7 min-[360px]:w-8 min-[360px]:h-8 sm:w-9 sm:h-9 rounded-full bg-pine/10 border border-pine/30 flex items-center justify-center text-pine font-bold text-sm min-[360px]:text-base sm:text-lg group-hover:scale-105 transition-transform shrink-0" aria-hidden="true">
           🌱
         </div>
         <div>
-          <span class="text-base sm:text-lg font-bold text-forest-ink font-display tracking-tight flex items-center space-x-1">
+          <span class="text-sm min-[360px]:text-base sm:text-lg font-bold text-forest-ink font-display tracking-tight flex items-center space-x-1">
             <span>HELI</span>
           </span>
           <p class="text-[10px] text-graphite hidden 2xl:block">Tâm sự Ẩn danh &amp; Trợ lý AI An toàn</p>
@@ -248,7 +253,7 @@
       <nav aria-label="Chính" class="site-nav flex items-center text-[13px] font-medium">
         <button
           id="mobile-menu-btn"
-          class="menu-button inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-forest-ink font-medium cursor-pointer shadow-2xs min-h-[32px]"
+          class="menu-button inline-flex items-center justify-center gap-1.5 px-2 min-[360px]:px-2.5 py-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-forest-ink font-medium cursor-pointer shadow-2xs min-h-[36px] min-w-[36px]"
           type="button"
           popovertarget="site-menu"
           popovertargetaction="toggle"
@@ -310,20 +315,20 @@
       </nav>
 
       <!-- Khu vực Tài khoản / Đăng nhập -->
-      <div id="nav-user-container" class="flex items-center space-x-1.5 sm:space-x-2 shrink-0 whitespace-nowrap">
+      <div id="nav-user-container" class="flex items-center space-x-1 sm:space-x-2 shrink-0 whitespace-nowrap">
         <div id="user-loading" class="text-xs text-graphite animate-pulse">Đang kết nối...</div>
         
         <!-- Khung khi ĐÃ đăng nhập -->
-        <div id="user-logged-in" class="hidden flex items-center space-x-1.5 sm:space-x-2">
+        <div id="user-logged-in" class="hidden flex items-center space-x-1 sm:space-x-2">
           <!-- Chuông thông báo (Notification Bell) -->
           <div class="relative" id="notif-bell-container">
-            <button id="notif-bell-btn" onclick="toggleNotificationDropdown(event)" class="relative p-2 rounded-full hover:bg-paper text-graphite hover:text-pine border border-transparent hover:border-hairline transition-colors cursor-pointer" title="Thông báo hệ thống & AI" aria-label="Thông báo hệ thống và AI">
+            <button id="notif-bell-btn" onclick="toggleNotificationDropdown(event)" class="relative p-1.5 sm:p-2 rounded-full hover:bg-paper text-graphite hover:text-pine border border-transparent hover:border-hairline transition-colors cursor-pointer" title="Thông báo hệ thống & AI" aria-label="Thông báo hệ thống và AI">
               <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
               <span id="notif-badge" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-signal-red text-white text-[9px] font-bold flex items-center justify-center shadow-xs hidden">0</span>
             </button>
 
             <!-- Dropdown Menu Thông báo -->
-            <div id="notif-dropdown" class="hidden absolute right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2 w-80 sm:w-96 max-w-[calc(100dvw-2rem)] bg-white border border-hairline rounded-2xl shadow-float z-50 overflow-hidden text-left">
+            <div id="notif-dropdown" class="hidden fixed inset-x-4 top-[4.25rem] w-auto sm:inset-x-auto sm:top-auto sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:mt-2 sm:w-96 max-w-[calc(100dvw-2rem)] bg-white border border-hairline rounded-2xl shadow-float z-50 overflow-hidden text-left">
               <!-- Header -->
               <div class="px-4 py-3 border-b border-hairline bg-paper/50 flex items-center justify-between">
                 <div class="flex items-center space-x-2">
@@ -363,11 +368,11 @@
             </div>
           </div>
 
-          <button type="button" onclick="openProfileModal()" class="flex items-center space-x-1.5 sm:space-x-2 bg-paper hover:bg-mint-mist/50 cursor-pointer border border-hairline px-2 sm:px-3 py-1.5 rounded-pill transition-colors select-none min-w-0" title="Nhấn để đổi Avatar & Cập nhật Hồ sơ">
+          <button type="button" onclick="openProfileModal()" class="flex items-center space-x-1.5 sm:space-x-2 bg-paper hover:bg-mint-mist/50 cursor-pointer border border-hairline px-1.5 min-[360px]:px-2 sm:px-3 py-1 sm:py-1.5 rounded-pill transition-colors select-none min-w-0" title="Nhấn để đổi Avatar & Cập nhật Hồ sơ">
             <div id="nav-avatar" class="w-6 h-6 rounded-full overflow-hidden bg-white border border-hairline flex items-center justify-center text-xs font-bold text-pine shrink-0">
               🍃
             </div>
-            <span id="nav-username" class="text-xs font-semibold text-forest-ink max-w-[56px] sm:max-w-[110px] truncate">Ẩn danh</span>
+            <span id="nav-username" class="hidden min-[360px]:inline text-xs font-semibold text-forest-ink max-w-[52px] min-[390px]:max-w-[78px] sm:max-w-[110px] truncate">Ẩn danh</span>
             <span id="nav-role-badge" class="hidden sm:inline-block text-[9px] px-1.5 py-0.2 rounded-pill font-mono bg-mint-mist text-pine border border-emerald-pulse/30">USER</span>
           </button>
 
@@ -375,17 +380,17 @@
             <i data-lucide="user" class="w-4 h-4" aria-hidden="true"></i>
           </button>
           
-          <button type="button" onclick="handleLogout()" class="p-2 rounded-full hover:bg-red-50 text-graphite hover:text-signal-red border border-transparent hover:border-red-100 transition-colors cursor-pointer" title="Đăng xuất" aria-label="Đăng xuất">
+          <button type="button" onclick="handleLogout()" class="p-1.5 sm:p-2 rounded-full hover:bg-red-50 text-graphite hover:text-signal-red border border-transparent hover:border-red-100 transition-colors cursor-pointer" title="Đăng xuất" aria-label="Đăng xuất">
             <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
           </button>
         </div>
 
         <!-- Khung khi CHƯA đăng nhập -->
-        <div id="user-anonymous" class="hidden flex items-center space-x-1.5 sm:space-x-2">
-          <button type="button" onclick="openAuthModal('login')" class="px-2.5 sm:px-3.5 py-1.5 rounded-pill bg-white hover:bg-paper text-[11px] sm:text-xs font-medium text-forest-ink border border-hairline transition-colors shadow-subtle cursor-pointer">
+        <div id="user-anonymous" class="hidden flex items-center space-x-1 min-[360px]:space-x-1.5 sm:space-x-2">
+          <button type="button" onclick="openAuthModal('login')" class="px-2 min-[360px]:px-2.5 sm:px-3.5 py-1.5 rounded-pill bg-white hover:bg-paper text-[11px] sm:text-xs font-medium text-forest-ink border border-hairline transition-colors shadow-subtle cursor-pointer">
             Đăng nhập
           </button>
-          <button type="button" onclick="createAnonymousSession(true)" class="px-2.5 sm:px-3.5 py-1.5 rounded-pill bg-pine hover:bg-emerald-600 text-[11px] sm:text-xs font-medium text-white transition-colors shadow-subtle cursor-pointer flex items-center space-x-1">
+          <button type="button" onclick="createAnonymousSession(true)" class="px-2 min-[360px]:px-2.5 sm:px-3.5 py-1.5 rounded-pill bg-pine hover:bg-emerald-600 text-[11px] sm:text-xs font-medium text-white transition-colors shadow-subtle cursor-pointer flex items-center space-x-1">
             <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
             <span class="sm:hidden">Ẩn danh</span>
             <span class="hidden sm:inline">Tạo phiên ẩn danh</span>

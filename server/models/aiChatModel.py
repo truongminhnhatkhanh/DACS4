@@ -1,6 +1,20 @@
+import hashlib
 import uuid
 from datetime import datetime
 from server.config.db import get_db_mode, get_local_store, save_local_store, get_mysql_conn
+
+_BOT_ID_CODES = {
+    "seeker_mock_heli": "heli",
+    "seeker_mock_1": "mock1",
+    "seeker_mock_2": "mock2",
+}
+
+def _build_ai_session_id(user_id: str, mock_id: str = "seeker_mock_heli") -> str:
+    """Build deterministic <=50-char session ID unique per user and AI bot."""
+    clean_mock = (mock_id or "seeker_mock_heli").strip()
+    code = _BOT_ID_CODES.get(clean_mock) or hashlib.sha1(clean_mock.encode("utf-8")).hexdigest()[:8]
+    uid = (user_id or "guest").strip()[:36]
+    return f"ai_{uid}_{code}"[:50]
 
 def normalize_ai_session(sess):
     if not sess:
@@ -42,10 +56,12 @@ def normalize_ai_message(msg):
     res["content"] = res["message"]
     return res
 
-def get_or_create_ai_session(user_id: str, mock_id: str = "seeker_mock_heli", title: str = None) -> dict:
+def get_or_create_ai_session(user_id: str, mock_id: str = "seeker_mock_heli", title: str = None, bot_name: str = None) -> dict:
+    clean_mock = (mock_id or "seeker_mock_heli").strip()
+    resolved_bot_name = bot_name or "Trợ lý AI Heli"
     if not title:
-        title = "Tâm sự cùng Trợ lý AI Heli"
-    session_id = f"ai_sess_{user_id}_{mock_id}"[:50]
+        title = f"Tâm sự cùng {resolved_bot_name}"
+    session_id = _build_ai_session_id(user_id, clean_mock)
     now = datetime.utcnow()
 
     if get_db_mode() == 'mysql':
@@ -55,14 +71,16 @@ def get_or_create_ai_session(user_id: str, mock_id: str = "seeker_mock_heli", ti
             sess = cur.fetchone()
             if not sess:
                 cur.execute(
-                    """INSERT INTO aiChatSessions (id, userId, title, dominantMood, createdAt, updatedAt)
-                       VALUES (%s, %s, %s, %s, %s, %s)""",
-                    (session_id, user_id, title, "Đồng cảm", now, now)
+                    """INSERT INTO aiChatSessions (id, userId, title, botId, botName, dominantMood, createdAt, updatedAt)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
+                    (session_id, user_id, title, clean_mock[:50], resolved_bot_name[:100], "Đồng cảm", now, now)
                 )
                 sess = {
                     "id": session_id,
                     "userId": user_id,
                     "title": title,
+                    "botId": clean_mock,
+                    "botName": resolved_bot_name,
                     "dominantMood": "Đồng cảm",
                     "createdAt": now.isoformat(),
                     "updatedAt": now.isoformat()
@@ -78,6 +96,8 @@ def get_or_create_ai_session(user_id: str, mock_id: str = "seeker_mock_heli", ti
                 "id": session_id,
                 "user_id": user_id,
                 "title": title,
+                "bot_id": clean_mock,
+                "bot_name": resolved_bot_name,
                 "dominant_mood": "Đồng cảm",
                 "created_at": now.isoformat(),
                 "updated_at": now.isoformat()
@@ -90,7 +110,7 @@ def get_or_create_ai_session(user_id: str, mock_id: str = "seeker_mock_heli", ti
         return normalize_ai_session(sess)
 
 def save_ai_chat_turn(user_id: str, user_message: str, ai_reply: str, mock_id: str = "seeker_mock_heli", peer_name: str = "Trợ lý AI Heli"):
-    sess = get_or_create_ai_session(user_id, mock_id, title=f"Tâm sự cùng {peer_name}")
+    sess = get_or_create_ai_session(user_id, mock_id, title=f"Tâm sự cùng {peer_name}", bot_name=peer_name)
     session_id = sess["id"]
     now = datetime.utcnow()
 
@@ -151,7 +171,7 @@ def save_ai_chat_turn(user_id: str, user_message: str, ai_reply: str, mock_id: s
         save_local_store(store)
 
 def get_ai_chat_history(user_id: str, mock_id: str = "seeker_mock_heli", limit: int = 50) -> list:
-    session_id = f"ai_sess_{user_id}_{mock_id}"[:50]
+    session_id = _build_ai_session_id(user_id, mock_id)
     if get_db_mode() == 'mysql':
         conn = get_mysql_conn()
         with conn.cursor() as cur:

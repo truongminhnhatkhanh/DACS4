@@ -3,7 +3,7 @@ import json
 import re
 import sys
 import time
-from typing import Optional
+from typing import Any, Optional, Union
 
 if hasattr(sys.stdout, "reconfigure"):
     try:
@@ -83,8 +83,9 @@ def parse_ai_json(text: str) -> dict:
 
 
 async def generate_ai_content(
-    prompt: str,
+    prompt: Union[str, list[dict[str, Any]]],
     *,
+    system_instruction: Optional[str] = None,
     response_format: Optional[dict] = None,
     thinking_level: Optional[str] = "minimal",
     timeout_seconds: float = 12.0,
@@ -104,6 +105,8 @@ async def generate_ai_content(
                 "input": prompt,
                 "store": False,
             }
+            if system_instruction:
+                kwargs["system_instruction"] = system_instruction
             resolved_thinking = _resolve_thinking_level(model_name, thinking_level)
             if resolved_thinking:
                 kwargs["generation_config"] = {"thinking_level": resolved_thinking}

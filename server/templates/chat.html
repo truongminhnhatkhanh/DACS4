@@ -1242,6 +1242,7 @@
         const greetData = await greetRes.json();
         if (greetData.greeting) {
           appendUserMessage('peer', greetData.greeting);
+          chatMessages.push({ sender: currentPeer ? currentPeer.name : 'Trợ lý AI', text: greetData.greeting });
           return;
         }
       }

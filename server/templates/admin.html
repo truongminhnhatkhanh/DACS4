@@ -5,11 +5,11 @@
 {% block content %}
 <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
   <!-- Tiêu đề & Nút làm mới -->
-  <div class="flex items-center justify-between mb-8">
-    <div>
-      <h1 class="text-2xl font-bold text-forest-ink font-display flex items-center space-x-2">
+  <div class="flex flex-wrap items-start sm:items-center justify-between gap-3 mb-8">
+    <div class="min-w-0">
+      <h1 class="text-xl sm:text-2xl font-bold text-forest-ink font-display flex flex-wrap items-center gap-2">
         <span>Bảng Điều Khiển Quản Trị</span>
-        <span class="px-2.5 py-0.5 rounded-pill bg-mint-mist text-pine border border-emerald-pulse/30 text-xs font-semibold">
+        <span class="px-2.5 py-0.5 rounded-pill bg-mint-mist text-pine border border-emerald-pulse/30 text-xs font-semibold shrink-0">
           Heli Admin
         </span>
       </h1>
@@ -288,14 +288,14 @@
 
       return `
         <div class="bg-white border rounded-card p-4 shadow-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${isSuspended ? 'border-red-200 bg-red-50/20' : 'border-hairline'}">
-          <div class="flex items-center space-x-3">
+          <div class="flex items-center space-x-3 min-w-0 w-full sm:w-auto">
             <div class="w-10 h-10 rounded-full bg-paper border border-hairline flex items-center justify-center overflow-hidden shrink-0">
               ${avatarHtml}
             </div>
-            <div>
-              <div class="flex items-center space-x-2">
-                <span class="text-sm font-bold text-forest-ink">${safeName}</span>
-                ${u.username ? `<span class="text-xs font-mono text-graphite">(@${escapeHtml(u.username)})</span>` : ''}
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-sm font-bold text-forest-ink break-words">${safeName}</span>
+                ${u.username ? `<span class="text-xs font-mono text-graphite break-all">(@${escapeHtml(u.username)})</span>` : ''}
                 ${roleBadge}
               </div>
               <div class="flex items-center space-x-3 text-[11px] text-graphite mt-1 flex-wrap gap-y-1">
