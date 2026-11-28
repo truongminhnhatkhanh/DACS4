@@ -4,7 +4,7 @@
 
 {% block content %}
 <!-- Banner Nhắc nhở Đăng nhập khi chưa xác thực -->
-<div id="chat-auth-banner" class="hidden max-w-6xl mx-auto px-4 pt-4">
+<div id="chat-auth-banner" class="hidden w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-4">
   <div class="bg-amber-50 border border-amber-200/90 rounded-2xl p-4 text-xs text-amber-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
     <div class="flex items-center space-x-2.5">
       <i data-lucide="lock" class="w-5 h-5 text-amber-600 shrink-0"></i>
@@ -24,12 +24,12 @@
   </div>
 </div>
 
-<div class="max-w-6xl mx-auto px-4 py-6">
+<div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
   <!-- Layout 2 cột: Cột trái (Trợ lý AI & Chọn bạn trực tuyến) - Cột phải (Khung Chat & Lá chắn AI) -->
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-140px)] min-h-[580px]">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100dvh-140px)] lg:min-h-[580px]">
     
     <!-- CỘT TRÁI: 3 TRỢ LÝ AI & CHỌN BẠN ĐỂ TRÒ CHUYỆN (4 cột) -->
-    <div class="lg:col-span-4 bg-white border border-hairline rounded-card p-4 shadow-subtle flex flex-col h-full overflow-hidden">
+    <div class="lg:col-span-4 bg-white border border-hairline rounded-card p-4 shadow-subtle flex flex-col min-h-[420px] max-h-[520px] lg:max-h-none lg:h-full overflow-hidden">
       <!-- Header Seeker -->
       <div class="flex items-center justify-between pb-3 border-b border-hairline mb-3">
         <div>
@@ -163,7 +163,7 @@
     </div>
 
     <!-- CỘT PHẢI: KHUNG TRÒ CHUYỆN & SAFETY SHIELD (8 cột) -->
-    <div class="lg:col-span-8 bg-white border border-hairline rounded-card shadow-subtle flex flex-col h-full overflow-hidden relative">
+    <div class="lg:col-span-8 bg-white border border-hairline rounded-card shadow-subtle flex flex-col min-h-[480px] h-[70dvh] lg:h-full overflow-hidden relative">
       
       <!-- Chat Header -->
       <div class="px-5 py-3.5 border-b border-hairline bg-paper/50 flex items-center justify-between">

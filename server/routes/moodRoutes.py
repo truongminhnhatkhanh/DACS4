@@ -10,9 +10,11 @@ from server.models.moodModel import (
     get_user_mood_history,
     get_user_mood_stats,
     generate_ai_mood_advice,
+    MOOD_PALETTE
+)
+from server.models.challengeModel import (
     get_user_challenges,
     toggle_challenge_task,
-    MOOD_PALETTE
 )
 
 router = APIRouter(prefix="/mood", tags=["mood"])

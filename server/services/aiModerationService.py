@@ -1,7 +1,22 @@
-import json
 import random
-import re
-from server.services.geminiClient import is_ai_configured, generate_ai_content
+from pydantic import BaseModel, Field
+from server.services.geminiClient import is_ai_configured, generate_ai_content, parse_ai_json
+
+
+class ModerationResponse(BaseModel):
+    """Structured moderation and comfort output schema."""
+
+    approved: bool = Field(description="True if content is safe to publish, False if toxic/harmful.")
+    is_toxic: bool = Field(description="True if content contains hate speech, abuse, violence, self-harm incitement, or scam.")
+    reason: str = Field(description="Short Vietnamese rejection reason if rejected, or empty string if approved.")
+    comfort_message: str = Field(description="Warm, brief empathetic comfort message in Vietnamese if approved, or empty string if rejected.")
+
+
+_MODERATION_RESPONSE_FORMAT = {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": ModerationResponse.model_json_schema(),
+}
 
 FALLBACK_TOXIC_KEYWORDS = [
     'địt', 'đm', 'dcm', 'vcl', 'clgt', 'lồn', 'cặc', 'buồi', 'chó đẻ',
@@ -36,15 +51,22 @@ async def inspect_and_comfort(post_content: str):
               "comfort_message": "câu an ủi ngắn gọn ấm áp nếu được duyệt"
             }}
             """
-            text = await generate_ai_content(prompt)
+            text = await generate_ai_content(prompt, response_format=_MODERATION_RESPONSE_FORMAT)
             if text:
-                clean_json = re.sub(r'```json|```', '', text).strip()
-                parsed = json.loads(clean_json)
+                parsed = parse_ai_json(text)
+                is_toxic = bool(parsed.get("is_toxic"))
+                approved = False if is_toxic else bool(parsed.get("approved", True))
+                raw_reason = (parsed.get("reason") or "").strip()
+                reason = raw_reason if (is_toxic or not approved) else None
+                comfort_message = "" if is_toxic or not approved else (
+                    (parsed.get("comfort_message") or "").strip()
+                    or "Mình luôn ở đây lắng nghe bạn, bạn đã vất vả rồi!"
+                )
                 return {
-                    "approved": bool(parsed.get("approved")),
-                    "is_toxic": bool(parsed.get("is_toxic")),
-                    "reason": parsed.get("reason"),
-                    "comfort_message": parsed.get("comfort_message") or 'Mình luôn ở đây lắng nghe bạn, bạn đã vất vả rồi!'
+                    "approved": approved,
+                    "is_toxic": is_toxic,
+                    "reason": reason,
+                    "comfort_message": comfort_message,
                 }
         except Exception as error:
             print(f"[AI Moderation] Lỗi gọi Gemini API, chuyển sang Heuristic: {error}")

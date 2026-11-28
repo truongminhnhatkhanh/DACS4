@@ -18,6 +18,7 @@ import uvicorn
 
 from server.config import env
 from server.config.db import init_db, get_db_mode
+from server.services.geminiClient import is_ai_configured
 from server.sockets.signalingHandler import sio
 
 from pathlib import Path
@@ -42,7 +43,7 @@ async def lifespan(app: FastAPI):
     print("====================================================")
     print(f"🚀 Python Backend Server đang chạy tại: http://localhost:{env.PORT}")
     print(f"🌐 Cho phép kết nối từ Client: {env.CLIENT_URL}")
-    print(f"🤖 Chế độ Gemini AI: {'Kích hoạt' if env.GEMINI_API_KEY else 'Heuristic Fallback (sẵn sàng)'}")
+    print(f"🤖 Chế độ Gemini AI: {'Kích hoạt (' + env.GEMINI_MODEL + ')' if is_ai_configured else 'Heuristic Fallback (sẵn sàng)'}")
     print("====================================================")
     yield
 
@@ -148,7 +149,8 @@ def get_system_health():
         "ai": {
             "provider": "Google Gemini",
             "model": env.GEMINI_MODEL,
-            "status": "ONLINE" if env.GEMINI_API_KEY else "HEURISTIC_FALLBACK",
+            "fallbackModel": env.GEMINI_FALLBACK_MODEL,
+            "status": "ONLINE" if is_ai_configured else "HEURISTIC_FALLBACK",
             "autoModeration": True,
             "safetyShield": "ACTIVE"
         },

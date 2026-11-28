@@ -36,6 +36,13 @@ def generate_empathetic_fallback_reply(message: str, bot_name: str = "Trợ lý 
 
     return 'Cảm ơn bạn đã mở lòng chia sẻ cùng mình. Ở đây hoàn toàn ẩn danh và an toàn, không có bất kỳ sự phán xét nào cả. Cứ thoải mái tâm sự bất cứ điều gì bạn đang nghĩ nhé, mình luôn ở đây đồng hành cùng bạn.'
 
+BOT_PERSONAS = {
+    "seeker_mock_heli": ("Trợ lý AI Heli", "đồng cảm, lắng nghe chung, hỗ trợ gỡ rối áp lực học tập và đồ án DACS4"),
+    "seeker_mock_1": ("Họa Mi Trắng (AI)", "chuyên giải tỏa áp lực thi cử, deadline và công việc"),
+    "seeker_mock_2": ("Cá Voi 52Hz (AI)", "xoa dịu nỗi cô đơn đêm muộn, lắng nghe không phán xét"),
+}
+
+
 class ChatRequest(BaseModel):
     message: str
     peerName: Optional[str] = None
@@ -52,19 +59,22 @@ async def ai_chat(body: ChatRequest, user: dict = Depends(authenticate)):
     if not clean_msg:
         raise HTTPException(status_code=400, detail="Nội dung tin nhắn không được để trống.")
 
-    bot_name = body.peerName or "Trợ lý AI Heli"
+    mock_id = body.mockId or "seeker_mock_heli"
+    default_bot_name, persona_desc = BOT_PERSONAS.get(mock_id, BOT_PERSONAS["seeker_mock_heli"])
+    bot_name = body.peerName or default_bot_name
 
     if is_ai_configured:
         try:
-            history_text = ""
-            if isinstance(body.chatHistory, list):
-                history_text = "\n".join(
-                    f"{m.get('sender', 'Người dùng')}: {m.get('text', '')}"
-                    for m in body.chatHistory[-8:]
-                )
+            history_items = body.chatHistory if isinstance(body.chatHistory, list) else []
+            if history_items and (history_items[-1].get("text") or "").strip() == clean_msg:
+                history_items = history_items[:-1]
+            history_text = "\n".join(
+                f"{m.get('sender', 'Người dùng')}: {m.get('text', '')}"
+                for m in history_items[-8:]
+            )
 
             prompt = f"""
-Bạn là một người bạn tâm sự đồng cảm, chữa lành và lắng nghe mang tên "{bot_name}".
+Bạn là "{bot_name}" ({persona_desc}) — một người bạn tâm sự đồng cảm, chữa lành và lắng nghe trên nền tảng ẩn danh Heli.
 Đối tượng trò chuyện: Người dùng ẩn danh đang tìm kiếm sự sẻ chia, giải tỏa cảm xúc.
 
 NGUYÊN TẮC VÀNG KHI LẮNG NGHE & PHẢN HỒI:
@@ -76,7 +86,7 @@ NGUYÊN TẮC VÀNG KHI LẮNG NGHE & PHẢN HỒI:
 3. Độ dài: từ 2 đến 4 câu văn tự nhiên, mộc mạc, giàu cảm xúc, không dùng gạch đầu dòng khô khan.
 
 Lịch sử trò chuyện gần đây:
-{history_text}
+{history_text or "(Chưa có tin nhắn trước đó)"}
 
 Người dùng vừa nhắn:
 "{clean_msg}"
@@ -86,24 +96,19 @@ Câu phản hồi ấm áp của bạn:
             ai_reply = await generate_ai_content(prompt)
             if ai_reply and ai_reply.strip():
                 final_reply = ai_reply.strip()
-                save_ai_chat_turn(user["userId"], clean_msg, final_reply, body.mockId or "seeker_mock_heli", bot_name)
-                return {"success": True, "reply": final_reply}
+                save_ai_chat_turn(user["userId"], clean_msg, final_reply, mock_id, bot_name)
+                return {"success": True, "reply": final_reply, "aiPowered": True}
         except Exception as e:
             print(f"[AI Chat Route] Lỗi gọi Gemini API, dùng Heuristic: {e}")
 
-    reply = generate_empathetic_fallback_reply(clean_msg, bot_name, body.mockId or "seeker_mock_heli")
-    save_ai_chat_turn(user["userId"], clean_msg, reply, body.mockId or "seeker_mock_heli", bot_name)
-    return {"success": True, "reply": reply}
+    reply = generate_empathetic_fallback_reply(clean_msg, bot_name, mock_id)
+    save_ai_chat_turn(user["userId"], clean_msg, reply, mock_id, bot_name)
+    return {"success": True, "reply": reply, "aiPowered": False}
 
 # Lời chào mở đầu từ AI (không hardcode phía frontend)
 @router.get("/greet", dependencies=[Depends(ai_rate_limiter)])
 async def ai_greet(mockId: Optional[str] = "seeker_mock_heli", user: dict = Depends(authenticate)):
-    personas = {
-        "seeker_mock_heli": ("Trợ lý AI Heli", "đồng cảm, lắng nghe chung, hỗ trợ gỡ rối áp lực học tập và đồ án DACS4"),
-        "seeker_mock_1": ("Họa Mi Trắng (AI)", "chuyên giải tỏa áp lực thi cử, deadline và công việc"),
-        "seeker_mock_2": ("Cá Voi 52Hz (AI)", "xoa dịu nỗi cô đơn đêm muộn, lắng nghe không phán xét"),
-    }
-    bot_name, persona_desc = personas.get(mockId or "seeker_mock_heli", personas["seeker_mock_heli"])
+    bot_name, persona_desc = BOT_PERSONAS.get(mockId or "seeker_mock_heli", BOT_PERSONAS["seeker_mock_heli"])
     anon_name = user.get("anonymousName") or "bạn"
     if is_ai_configured:
         prompt = (

@@ -14,10 +14,12 @@ from server.models.postModel import (
     get_post_by_id,
     get_approved_posts,
     get_posts_by_user_id,
+)
+from server.models.postInteractionModel import (
     toggle_like_post,
     toggle_save_post,
     get_saved_posts,
-    report_post
+    report_post,
 )
 from server.models.commentModel import (
     create_comment,

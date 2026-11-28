@@ -46,92 +46,293 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     body { background-color: #f8fafc; color: #0f172a; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+
+    /* Responsive Adaptive Navbar (Popover khi hẹp, Inline khi rộng) */
+    .site-header .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .site-header .header-inner > * {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .site-header.is-measuring,
+    .site-header.is-measuring * {
+      transition: none !important;
+    }
+
+    .site-header .site-nav {
+      margin-inline-start: auto;
+    }
+
+    .site-header .menu-button {
+      anchor-name: --menu-button;
+    }
+
+    .site-header .site-menu {
+      position: fixed;
+      inset: auto;
+      inset-block-start: 4.5rem;
+      inset-inline-end: 1rem;
+      inset-block-start: anchor(--menu-button bottom);
+      inset-inline-end: anchor(--menu-button end);
+      inline-size: min(82dvw, 19rem);
+      max-inline-size: calc(100dvw - 2rem);
+      block-size: fit-content;
+      max-block-size: calc(100dvh - 6rem);
+      margin-block-start: 0.5rem;
+      overflow: auto;
+      padding: 0.5rem;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+      z-index: 60;
+    }
+
+    @supports not selector(:popover-open) {
+      .site-header .site-menu[popover]:not(.\:popover-open) {
+        display: none;
+      }
+    }
+
+    .site-header .site-menu[popover]:not(:is(:popover-open, .\:popover-open)) {
+      display: none;
+    }
+
+    .site-header .site-menu[popover]:is(:popover-open, .\:popover-open) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .site-header .site-menu a {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      inline-size: 100%;
+      min-block-size: 40px;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.75rem;
+    }
+
+    .site-header .site-menu .nav-divider,
+    .site-header .site-menu .nav-support-label {
+      display: none;
+    }
+
+    #user-loading.hidden,
+    #user-logged-in.hidden,
+    #user-anonymous.hidden,
+    #nav-admin-item.hidden,
+    #nav-admin-link.hidden,
+    #back-to-top-btn.hidden {
+      display: none;
+    }
+
+    .site-header.is-wide .header-inner {
+      justify-content: flex-start;
+      gap: 1.5rem;
+    }
+
+    .site-header.is-wide .site-nav {
+      margin-inline-start: 0;
+    }
+
+    .site-header.is-wide #nav-user-container {
+      margin-inline-start: auto;
+    }
+
+    .site-header.is-wide .menu-button {
+      display: none;
+    }
+
+    .site-header.is-wide .site-menu {
+      position: static;
+      inset: auto;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.25rem;
+      inline-size: auto;
+      max-inline-size: none;
+      block-size: auto;
+      max-block-size: none;
+      overflow: visible;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .site-header.is-wide .site-menu::backdrop {
+      display: none;
+    }
+
+    .site-header.is-wide .site-menu a {
+      inline-size: auto;
+      min-block-size: 0;
+      padding: 0.375rem 0.75rem;
+      border-radius: 9999px;
+    }
+
+    .site-header.is-wide .site-menu .nav-divider {
+      display: inline-block;
+    }
+
+    @media (min-width: 1280px) {
+      .site-header.is-wide .site-menu .nav-support-label {
+        display: inline-flex;
+      }
+    }
+
+    .site-header :is(a, button):focus-visible {
+      outline: 2px solid #047857;
+      outline-offset: 2px;
+    }
+
+    @media (forced-colors: active) {
+      .site-header .site-menu a[aria-current="page"] {
+        border: 2px solid Highlight;
+        forced-color-adjust: none;
+      }
+    }
+
+    .back-to-top-btn {
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    .mood-bar-fill {
+      inline-size: var(--bar-width, 0%);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .back-to-top-btn {
+        transition: opacity 0.2s ease-out, translate 0.2s ease-out, background-color 0.15s ease;
+      }
+    }
   </style>
+  <script>
+    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+      const polyfill = document.createElement('script');
+      polyfill.src = 'https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js';
+      document.head.appendChild(polyfill);
+    }
+  </script>
 </head>
 <body class="min-h-screen flex flex-col antialiased">
   <!-- Navbar chính -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-hairline shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+  <header id="site-header" class="site-header sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-hairline shadow-sm">
+    <div id="header-inner" class="header-inner w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
       <!-- Logo thương hiệu -->
-      <a href="/" class="flex items-center space-x-2.5 group shrink-0 whitespace-nowrap">
-        <div class="w-9 h-9 rounded-full bg-pine/10 border border-pine/30 flex items-center justify-center text-pine font-bold text-lg group-hover:scale-105 transition-transform shrink-0">
+      <a href="/" class="flex items-center space-x-2 sm:space-x-2.5 group shrink-0 whitespace-nowrap">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-pine/10 border border-pine/30 flex items-center justify-center text-pine font-bold text-base sm:text-lg group-hover:scale-105 transition-transform shrink-0" aria-hidden="true">
           🌱
         </div>
         <div>
-          <span class="text-lg font-bold text-forest-ink font-display tracking-tight flex items-center space-x-1">
+          <span class="text-base sm:text-lg font-bold text-forest-ink font-display tracking-tight flex items-center space-x-1">
             <span>HELI</span>
           </span>
-          <p class="text-[10px] text-graphite hidden 2xl:block">Tâm sự Ẩn danh & Trợ lý AI An toàn</p>
+          <p class="text-[10px] text-graphite hidden 2xl:block">Tâm sự Ẩn danh &amp; Trợ lý AI An toàn</p>
         </div>
       </a>
 
       <!-- Menu Điều hướng -->
-      <nav class="flex items-center space-x-1 lg:space-x-1.5 text-xs font-medium overflow-x-auto no-scrollbar">
-        <!-- Tính năng cốt lõi (Core Thesis) -->
-        <a href="/" class="px-3 py-1.5 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'feed' %}bg-mint-mist text-pine font-semibold border border-emerald-pulse/30{% else %}text-graphite hover:text-forest-ink hover:bg-paper{% endif %}">
-          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
-          <span>Bảng tin</span>
-        </a>
+      <nav aria-label="Chính" class="site-nav flex items-center text-[13px] font-medium">
+        <button
+          id="mobile-menu-btn"
+          class="menu-button inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-pill border border-hairline bg-white hover:bg-paper text-forest-ink font-medium cursor-pointer shadow-2xs min-h-[32px]"
+          type="button"
+          popovertarget="site-menu"
+          popovertargetaction="toggle"
+          aria-controls="site-menu"
+        >
+          <i data-lucide="menu" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span class="sr-only min-[400px]:not-sr-only">Menu</span>
+        </button>
 
-        <a href="/chat" class="px-3 py-1.5 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'chat' %}bg-mint-mist text-pine font-semibold border border-emerald-pulse/30{% else %}text-graphite hover:text-forest-ink hover:bg-paper{% endif %}">
-          <i data-lucide="message-circle" class="w-4 h-4 shrink-0"></i>
-          <span>Chat P2P</span>
-        </a>
+        <ul id="site-menu" class="site-menu" popover="auto">
+          <li>
+            <a href="/" {% if active_page == 'feed' %}aria-current="page"{% endif %} class="transition-colors whitespace-nowrap {% if active_page == 'feed' %}bg-mint-mist text-emerald-800 font-semibold border border-emerald-pulse/40{% else %}text-graphite hover:text-forest-ink hover:bg-paper{% endif %}">
+              <i data-lucide="book-open" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span>Bảng tin</span>
+            </a>
+          </li>
 
-        <span class="hidden md:inline-block h-4 w-px bg-hairline mx-0.5 shrink-0" aria-hidden="true"></span>
+          <li>
+            <a href="/chat" {% if active_page == 'chat' %}aria-current="page"{% endif %} class="transition-colors whitespace-nowrap {% if active_page == 'chat' %}bg-mint-mist text-emerald-800 font-semibold border border-emerald-pulse/40{% else %}text-graphite hover:text-forest-ink hover:bg-paper{% endif %}">
+              <i data-lucide="message-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span>Chat P2P</span>
+            </a>
+          </li>
 
-        <!-- Nhóm tiện ích hỗ trợ tinh thần (Wellness) -->
-        <div class="flex items-center space-x-0.5 bg-paper/80 border border-hairline/80 rounded-pill px-1 py-0.5 shrink-0">
-          <span class="hidden xl:inline text-[10px] text-graphite/80 font-medium pl-2 pr-1 whitespace-nowrap">Hỗ trợ:</span>
-          <a href="/mood" class="px-2.5 py-1 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'mood' %}bg-white text-pine font-semibold border border-emerald-pulse/30 shadow-2xs{% else %}text-graphite hover:text-forest-ink hover:bg-white/70{% endif %}">
-            <i data-lucide="smile" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
-            <span>Cảm xúc</span>
-          </a>
+          <li class="nav-divider h-4 w-px bg-hairline mx-1 shrink-0" aria-hidden="true"></li>
+          <li class="nav-support-label items-center text-[10px] text-graphite font-medium pl-1 pr-0.5 select-none" aria-hidden="true">Hỗ trợ:</li>
 
-          <a href="/relax" class="px-2.5 py-1 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'relax' %}bg-white text-pine font-semibold border border-emerald-pulse/30 shadow-2xs{% else %}text-graphite hover:text-forest-ink hover:bg-white/70{% endif %}">
-            <i data-lucide="headphones" class="w-3.5 h-3.5 text-emerald-600 shrink-0"></i>
-            <span>Thư giãn</span>
-          </a>
+          <li>
+            <a href="/mood" {% if active_page == 'mood' %}aria-current="page"{% endif %} class="transition-colors whitespace-nowrap {% if active_page == 'mood' %}bg-mint-mist text-emerald-800 font-semibold border border-emerald-pulse/40{% else %}text-graphite hover:text-forest-ink hover:bg-paper{% endif %}">
+              <i data-lucide="smile" class="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true"></i>
+              <span>Cảm xúc</span>
+            </a>
+          </li>
 
-          <a href="/saved" class="px-2.5 py-1 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'saved' %}bg-white text-pine font-semibold border border-emerald-pulse/30 shadow-2xs{% else %}text-graphite hover:text-forest-ink hover:bg-white/70{% endif %}">
-            <i data-lucide="bookmark" class="w-3.5 h-3.5 text-indigo-500 shrink-0"></i>
-            <span>Đã lưu</span>
-          </a>
-        </div>
+          <li>
+            <a href="/relax" {% if active_page == 'relax' %}aria-current="page"{% endif %} class="transition-colors whitespace-nowrap {% if active_page == 'relax' %}bg-mint-mist text-emerald-800 font-semibold border border-emerald-pulse/40{% else %}text-graphite hover:text-forest-ink hover:bg-paper{% endif %}">
+              <i data-lucide="headphones" class="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true"></i>
+              <span>Thư giãn</span>
+            </a>
+          </li>
 
-        <!-- Nút Quản trị: Mặc định ẩn, chỉ hiển thị khi tài khoản có quyền admin -->
-        <a href="/admin" id="nav-admin-link" class="hidden px-3 py-1.5 rounded-pill transition-colors flex items-center space-x-1.5 whitespace-nowrap shrink-0 {% if active_page == 'admin' %}bg-purple-50 text-purple-700 font-semibold border border-purple-200{% else %}text-graphite hover:text-purple-700 hover:bg-purple-50/50{% endif %}">
-          <i data-lucide="shield" class="w-4 h-4 shrink-0"></i>
-          <span>Quản trị</span>
-        </a>
+          <li>
+            <a href="/saved" {% if active_page == 'saved' %}aria-current="page"{% endif %} class="transition-colors whitespace-nowrap {% if active_page == 'saved' %}bg-mint-mist text-emerald-800 font-semibold border border-emerald-pulse/40{% else %}text-graphite hover:text-forest-ink hover:bg-paper{% endif %}">
+              <i data-lucide="bookmark" class="w-4 h-4 text-indigo-500 shrink-0" aria-hidden="true"></i>
+              <span>Đã lưu</span>
+            </a>
+          </li>
+
+          <!-- Nút Quản trị: Mặc định ẩn, chỉ hiển thị khi tài khoản có quyền admin -->
+          <li id="nav-admin-item" class="hidden">
+            <a href="/admin" id="nav-admin-link" {% if active_page == 'admin' %}aria-current="page"{% endif %} class="hidden transition-colors whitespace-nowrap {% if active_page == 'admin' %}bg-purple-50 text-purple-700 font-semibold border border-purple-200{% else %}text-graphite hover:text-purple-700 hover:bg-purple-50/50{% endif %}">
+              <i data-lucide="shield" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span>Quản trị</span>
+            </a>
+          </li>
+        </ul>
       </nav>
 
       <!-- Khu vực Tài khoản / Đăng nhập -->
-      <div id="nav-user-container" class="flex items-center space-x-2 shrink-0 whitespace-nowrap">
+      <div id="nav-user-container" class="flex items-center space-x-1.5 sm:space-x-2 shrink-0 whitespace-nowrap">
         <div id="user-loading" class="text-xs text-graphite animate-pulse">Đang kết nối...</div>
         
         <!-- Khung khi ĐÃ đăng nhập -->
-        <div id="user-logged-in" class="hidden flex items-center space-x-2">
+        <div id="user-logged-in" class="hidden flex items-center space-x-1.5 sm:space-x-2">
           <!-- Chuông thông báo (Notification Bell) -->
           <div class="relative" id="notif-bell-container">
-            <button id="notif-bell-btn" onclick="toggleNotificationDropdown(event)" class="relative p-2 rounded-full hover:bg-paper text-graphite hover:text-pine border border-transparent hover:border-hairline transition-colors cursor-pointer" title="Thông báo hệ thống & AI">
-              <i data-lucide="bell" class="w-4 h-4"></i>
+            <button id="notif-bell-btn" onclick="toggleNotificationDropdown(event)" class="relative p-2 rounded-full hover:bg-paper text-graphite hover:text-pine border border-transparent hover:border-hairline transition-colors cursor-pointer" title="Thông báo hệ thống & AI" aria-label="Thông báo hệ thống và AI">
+              <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
               <span id="notif-badge" class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-signal-red text-white text-[9px] font-bold flex items-center justify-center shadow-xs hidden">0</span>
             </button>
 
             <!-- Dropdown Menu Thông báo -->
-            <div id="notif-dropdown" class="hidden absolute right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2 w-80 sm:w-96 bg-white border border-hairline rounded-2xl shadow-float z-50 overflow-hidden text-left">
+            <div id="notif-dropdown" class="hidden absolute right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-2 w-80 sm:w-96 max-w-[calc(100dvw-2rem)] bg-white border border-hairline rounded-2xl shadow-float z-50 overflow-hidden text-left">
               <!-- Header -->
               <div class="px-4 py-3 border-b border-hairline bg-paper/50 flex items-center justify-between">
                 <div class="flex items-center space-x-2">
                   <span class="text-sm font-bold text-forest-ink flex items-center space-x-1.5">
-                    <span>🔔</span>
+                    <span aria-hidden="true">🔔</span>
                     <span>Thông báo</span>
                   </span>
                   <span id="notif-header-count" class="text-[10px] font-semibold px-2 py-0.5 rounded-pill bg-mint-mist text-pine border border-emerald-pulse/30 hidden">0 mới</span>
                 </div>
                 <button onclick="markAllNotificationsRead()" class="text-[11px] text-pine hover:underline font-medium cursor-pointer flex items-center space-x-1" title="Đánh dấu tất cả là đã đọc">
-                  <i data-lucide="check-check" class="w-3.5 h-3.5"></i>
+                  <i data-lucide="check-check" class="w-3.5 h-3.5" aria-hidden="true"></i>
                   <span>Đọc tất cả</span>
                 </button>
               </div>
@@ -143,7 +344,7 @@
 
               <!-- Trạng thái trống -->
               <div id="notif-empty" class="hidden text-center py-8 px-4 text-xs text-graphite">
-                <div class="text-2xl mb-2">🌿</div>
+                <div class="text-2xl mb-2" aria-hidden="true">🌿</div>
                 <p class="font-medium text-forest-ink">Bạn chưa có thông báo mới nào</p>
                 <p class="text-[11px] text-gray-500 mt-0.5">Heli AI sẽ gửi thông báo khi bài viết được duyệt tự động hoặc có lời an ủi.</p>
               </div>
@@ -151,43 +352,103 @@
               <!-- Footer -->
               <div class="px-4 py-2.5 bg-paper/30 border-t border-hairline text-center">
                 <a href="/saved?tab=my-posts" class="text-xs text-pine font-medium hover:underline flex items-center justify-center space-x-1">
-                  <span>Xem bài viết của tôi & trạng thái AI</span>
-                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  <span>Xem bài viết của tôi &amp; trạng thái AI</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 </a>
               </div>
             </div>
           </div>
 
-          <div onclick="openProfileModal()" class="flex items-center space-x-2 bg-paper hover:bg-mint-mist/50 cursor-pointer border border-hairline px-3 py-1.5 rounded-pill transition-colors select-none" title="Nhấn để đổi Avatar & Cập nhật Hồ sơ">
+          <button type="button" onclick="openProfileModal()" class="flex items-center space-x-1.5 sm:space-x-2 bg-paper hover:bg-mint-mist/50 cursor-pointer border border-hairline px-2 sm:px-3 py-1.5 rounded-pill transition-colors select-none min-w-0" title="Nhấn để đổi Avatar & Cập nhật Hồ sơ">
             <div id="nav-avatar" class="w-6 h-6 rounded-full overflow-hidden bg-white border border-hairline flex items-center justify-center text-xs font-bold text-pine shrink-0">
               🍃
             </div>
-            <span id="nav-username" class="text-xs font-semibold text-forest-ink max-w-[110px] truncate">Ẩn danh</span>
-            <span id="nav-role-badge" class="text-[9px] px-1.5 py-0.2 rounded-pill font-mono bg-mint-mist text-pine border border-emerald-pulse/30">USER</span>
-          </div>
+            <span id="nav-username" class="text-xs font-semibold text-forest-ink max-w-[56px] sm:max-w-[110px] truncate">Ẩn danh</span>
+            <span id="nav-role-badge" class="hidden sm:inline-block text-[9px] px-1.5 py-0.2 rounded-pill font-mono bg-mint-mist text-pine border border-emerald-pulse/30">USER</span>
+          </button>
 
-          <button onclick="openProfileModal()" class="p-2 rounded-full hover:bg-paper text-graphite hover:text-forest-ink border border-transparent hover:border-hairline transition-colors cursor-pointer" title="Hồ sơ cá nhân & Đổi Avatar">
-            <i data-lucide="user" class="w-4 h-4"></i>
+          <button type="button" onclick="openProfileModal()" class="hidden sm:inline-flex p-2 rounded-full hover:bg-paper text-graphite hover:text-forest-ink border border-transparent hover:border-hairline transition-colors cursor-pointer" title="Hồ sơ cá nhân & Đổi Avatar" aria-label="Hồ sơ cá nhân">
+            <i data-lucide="user" class="w-4 h-4" aria-hidden="true"></i>
           </button>
           
-          <button onclick="handleLogout()" class="p-2 rounded-full hover:bg-red-50 text-graphite hover:text-signal-red border border-transparent hover:border-red-100 transition-colors cursor-pointer" title="Đăng xuất">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
+          <button type="button" onclick="handleLogout()" class="p-2 rounded-full hover:bg-red-50 text-graphite hover:text-signal-red border border-transparent hover:border-red-100 transition-colors cursor-pointer" title="Đăng xuất" aria-label="Đăng xuất">
+            <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
           </button>
         </div>
 
         <!-- Khung khi CHƯA đăng nhập -->
-        <div id="user-anonymous" class="hidden flex items-center space-x-2">
-          <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-pill bg-white hover:bg-paper text-xs font-medium text-forest-ink border border-hairline transition-colors shadow-subtle cursor-pointer">
+        <div id="user-anonymous" class="hidden flex items-center space-x-1.5 sm:space-x-2">
+          <button type="button" onclick="openAuthModal('login')" class="px-2.5 sm:px-3.5 py-1.5 rounded-pill bg-white hover:bg-paper text-[11px] sm:text-xs font-medium text-forest-ink border border-hairline transition-colors shadow-subtle cursor-pointer">
             Đăng nhập
           </button>
-          <button onclick="createAnonymousSession(true)" class="px-3.5 py-1.5 rounded-pill bg-pine hover:bg-emerald-600 text-xs font-medium text-white transition-colors shadow-subtle cursor-pointer flex items-center space-x-1">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>Tạo phiên ẩn danh</span>
+          <button type="button" onclick="createAnonymousSession(true)" class="px-2.5 sm:px-3.5 py-1.5 rounded-pill bg-pine hover:bg-emerald-600 text-[11px] sm:text-xs font-medium text-white transition-colors shadow-subtle cursor-pointer flex items-center space-x-1">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+            <span class="sm:hidden">Ẩn danh</span>
+            <span class="hidden sm:inline">Tạo phiên ẩn danh</span>
           </button>
         </div>
       </div>
     </div>
   </header>
+  <script>
+    (function () {
+      const header = document.getElementById('site-header');
+      const inner = document.getElementById('header-inner');
+      const menu = document.getElementById('site-menu');
+      if (!header || !inner || !menu) return;
+
+      let lastWidth = 0;
+
+      window.syncHeaderLayout = function syncHeaderLayout(force = false) {
+        const currentWidth = header.clientWidth;
+        const isCurrentlyWide = header.classList.contains('is-wide');
+        if (!force && !isCurrentlyWide && currentWidth <= lastWidth) {
+          lastWidth = currentWidth;
+          return;
+        }
+        lastWidth = currentWidth;
+
+        let wasOpen = false;
+        if (!isCurrentlyWide) {
+          try {
+            wasOpen = menu.matches(':popover-open') || menu.classList.contains(':popover-open');
+          } catch (e) {
+            wasOpen = menu.classList.contains(':popover-open');
+          }
+        }
+        header.classList.add('is-measuring');
+        header.classList.add('is-wide');
+        menu.removeAttribute('popover');
+
+        const fitsWide = inner.scrollWidth <= inner.clientWidth;
+
+        if (fitsWide) {
+          header.classList.add('is-wide');
+          menu.removeAttribute('popover');
+        } else {
+          header.classList.remove('is-wide');
+          menu.setAttribute('popover', 'auto');
+          if (wasOpen && typeof menu.showPopover === 'function') {
+            try { menu.showPopover(); } catch (e) {}
+          }
+        }
+
+        requestAnimationFrame(() => {
+          header.classList.remove('is-measuring');
+        });
+      };
+
+      window.syncHeaderLayout(true);
+
+      if (typeof ResizeObserver === 'function') {
+        const headerObserver = new ResizeObserver(() => window.syncHeaderLayout(false));
+        headerObserver.observe(header);
+        const menuObserver = new ResizeObserver(() => window.syncHeaderLayout(true));
+        menuObserver.observe(menu);
+      }
+      window.addEventListener('load', () => window.syncHeaderLayout(true));
+    })();
+  </script>
 
   <!-- Nội dung trang -->
   <main class="flex-1">
@@ -195,21 +456,86 @@
   </main>
 
   <!-- Footer -->
-  <footer class="bg-white border-t border-hairline py-6 text-center text-xs text-graphite">
-    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-      <p>HELI - Hệ thống Chia sẻ Tâm sự Ẩn danh Hybrid P2P & Trợ lý AI An toàn (VKU DACS4)</p>
-      <div class="flex items-center space-x-4">
-        <a href="/api/health" target="_blank" class="hover:text-pine flex items-center space-x-1">
-          <i data-lucide="activity" class="w-3.5 h-3.5 text-pine"></i>
-          <span>Health API</span>
-        </a>
-        <a href="/docs" target="_blank" class="hover:text-pine flex items-center space-x-1">
-          <i data-lucide="file-code" class="w-3.5 h-3.5 text-indigo-600"></i>
-          <span>Swagger Docs</span>
-        </a>
+  <footer class="bg-white border-t border-hairline mt-auto text-xs text-graphite">
+    <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <!-- Cột 1: Giới thiệu nền tảng -->
+        <div class="md:col-span-6 lg:col-span-8 xl:col-span-9 min-w-0 space-y-3">
+          <a href="/" class="inline-flex items-center space-x-2.5 group min-h-[24px]">
+            <div class="w-8 h-8 rounded-full bg-pine/10 border border-pine/30 flex items-center justify-center text-base shrink-0" aria-hidden="true">
+              🌱
+            </div>
+            <div>
+              <span class="text-base font-bold text-forest-ink font-display tracking-tight block leading-tight">HELI</span>
+              <span class="text-[11px] text-graphite block">Tâm sự Ẩn danh &amp; Chăm sóc Tinh thần</span>
+            </div>
+          </a>
+          <p class="text-xs leading-relaxed text-graphite max-w-md">
+            Không gian sẻ chia an toàn, lắng nghe không phán xét và đồng hành cùng sức khỏe tinh thần của bạn mỗi ngày.
+          </p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="px-2.5 py-1 rounded-pill bg-mint-mist text-emerald-800 border border-emerald-pulse/30 text-[11px] font-medium">
+              Ẩn danh an toàn
+            </span>
+            <span class="px-2.5 py-1 rounded-pill bg-paper text-forest-ink border border-hairline text-[11px] font-medium">
+              Trò chuyện riêng tư 1-1
+            </span>
+          </div>
+        </div>
+
+        <!-- Cột 2: Thông tin liên hệ -->
+        <div class="md:col-span-6 lg:col-span-4 xl:col-span-3 min-w-0">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-forest-ink mb-3">Thông tin liên hệ</h2>
+          <ul role="list" class="space-y-2.5">
+            <li class="flex items-start space-x-2">
+              <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="min-w-0 leading-relaxed">
+                <p><strong class="text-forest-ink font-semibold">Trương Minh Nhật Khánh</strong> — Mã SV: <span class="font-mono text-forest-ink">24ITE047</span></p>
+                <p><strong class="text-forest-ink font-semibold">Lê Thị Hồng Hạnh</strong> — Mã SV: <span class="font-mono text-forest-ink">24ITE034</span></p>
+              </div>
+            </li>
+            <li class="flex items-start space-x-2">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-1" aria-hidden="true"></i>
+              <span class="leading-relaxed">470 Trần Đại Nghĩa, Ngũ Hành Sơn, TP. Đà Nẵng (VKU)</span>
+            </li>
+            <li class="flex items-center space-x-2">
+              <i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true"></i>
+              <a href="mailto:lienhe@heli-care.vn" class="inline-flex items-center min-h-[24px] text-graphite hover:text-emerald-700 transition-colors break-all">
+                lienhe@heli-care.vn
+              </a>
+            </li>
+            <li class="flex items-start space-x-2">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true"></i>
+              <span>Hoạt động trực tuyến 24/7 • Phản hồi góp ý trong 24 giờ</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bản quyền & Cam kết -->
+      <div class="mt-8 pt-5 border-t border-hairline flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-graphite text-center sm:text-left">
+        <p>&copy; 2026 HELI. Bảo lưu mọi quyền.</p>
+        <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <span>Tôn trọng quyền riêng tư</span>
+          <span aria-hidden="true">&bull;</span>
+          <span>Cộng đồng văn minh</span>
+          <span aria-hidden="true">&bull;</span>
+          <span>Lắng nghe không phán xét</span>
+        </div>
       </div>
     </div>
   </footer>
+
+  <!-- Nút cuộn lên đầu trang -->
+  <button
+    type="button"
+    id="back-to-top-btn"
+    aria-label="Cuộn lên đầu trang"
+    title="Lên đầu trang"
+    class="back-to-top-btn hidden fixed bottom-6 right-6 z-30 w-10 h-10 rounded-full bg-pine hover:bg-emerald-600 text-white shadow-float flex items-center justify-center cursor-pointer"
+  >
+    <i data-lucide="chevron-up" class="w-5 h-5" aria-hidden="true"></i>
+  </button>
 
   <!-- ================= MODALS DÙNG CHUNG ================= -->
 
@@ -522,6 +848,7 @@
     function renderUserNav() {
       document.getElementById('user-loading').classList.add('hidden');
       const adminNav = document.getElementById('nav-admin-link');
+      const adminItem = document.getElementById('nav-admin-item');
 
       if (currentUser) {
         document.getElementById('user-logged-in').classList.remove('hidden');
@@ -539,12 +866,12 @@
         }
 
         // Chỉ hiển thị tab Quản trị cho tài khoản Admin
-        if (adminNav) {
-          if (currentUser.role === 'admin') {
-            adminNav.classList.remove('hidden');
-          } else {
-            adminNav.classList.add('hidden');
-          }
+        if (currentUser.role === 'admin') {
+          if (adminNav) adminNav.classList.remove('hidden');
+          if (adminItem) adminItem.classList.remove('hidden');
+        } else {
+          if (adminNav) adminNav.classList.add('hidden');
+          if (adminItem) adminItem.classList.add('hidden');
         }
 
         // Tự động tải thông báo & khởi tạo kết nối Socket toàn cục (Active Socket Lockout <500ms)
@@ -554,10 +881,15 @@
         document.getElementById('user-logged-in').classList.add('hidden');
         document.getElementById('user-anonymous').classList.remove('hidden');
         if (adminNav) adminNav.classList.add('hidden');
+        if (adminItem) adminItem.classList.add('hidden');
         if (window.heliSocket) {
           try { window.heliSocket.disconnect(); } catch (e) {}
           window.heliSocket = null;
         }
+      }
+
+      if (typeof window.syncHeaderLayout === 'function') {
+        window.syncHeaderLayout(true);
       }
 
       if (typeof onSessionLoaded === 'function') {
@@ -1052,9 +1384,30 @@
       }
     });
 
-    // Khởi động icons và session
+    // Khởi động icons, nút lên đầu trang và session
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
+      if (typeof window.syncHeaderLayout === 'function') {
+        window.syncHeaderLayout(true);
+      }
+
+      const backToTopBtn = document.getElementById('back-to-top-btn');
+      if (backToTopBtn) {
+        const updateBackToTop = () => {
+          if (window.scrollY > 300) {
+            backToTopBtn.classList.remove('hidden');
+          } else {
+            backToTopBtn.classList.add('hidden');
+          }
+        };
+        window.addEventListener('scroll', updateBackToTop, { passive: true });
+        backToTopBtn.addEventListener('click', () => {
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        });
+        updateBackToTop();
+      }
+
       initSession();
     });
   </script>

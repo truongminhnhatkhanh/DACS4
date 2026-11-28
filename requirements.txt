@@ -16,7 +16,7 @@ python-dotenv>=1.0.1
 pydantic>=2.6.0
 
 # 3. SDK Trí tuệ Nhân tạo Google Gemini (AI Moderation & Safety Shield)
-google-genai>=0.1.0
+google-genai>=3.5.0
 
 # 4. Quản trị Cơ sở Dữ liệu MySQL & Fallback Store
 PyMySQL>=1.1.0

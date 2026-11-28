@@ -3,9 +3,12 @@
 {% block title %}Bảng Tin Tâm Sự - HELI Platform{% endblock %}
 
 {% block content %}
-<div class="max-w-3xl mx-auto px-4 py-8">
-  <!-- Banner giới thiệu -->
-  <div class="bg-gradient-to-br from-mint-mist to-emerald-50 border border-emerald-pulse/30 rounded-card p-6 mb-8 shadow-subtle text-center relative overflow-hidden">
+<div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
+    <!-- Cột chính: Banner, Đăng bài & Bảng tin -->
+    <div class="lg:col-span-8 xl:col-span-9 min-w-0">
+      <!-- Banner giới thiệu -->
+      <div class="bg-gradient-to-br from-mint-mist to-emerald-50 border border-emerald-pulse/30 rounded-card p-6 mb-6 shadow-subtle text-center relative overflow-hidden">
     <div class="absolute -right-6 -bottom-6 text-7xl opacity-20 select-none">🌱</div>
     <span class="text-xs font-semibold px-3 py-1 rounded-pill bg-white text-pine border border-emerald-pulse/30 inline-flex items-center space-x-1 shadow-xs mb-2">
       <i data-lucide="shield-check" class="w-3.5 h-3.5 text-pine"></i>
@@ -19,8 +22,8 @@
     </p>
   </div>
 
-  <!-- Box Đăng bài viết tâm sự mới -->
-  <div class="bg-white border border-hairline rounded-card p-5 mb-8 shadow-subtle">
+      <!-- Box Đăng bài viết tâm sự mới -->
+      <div class="bg-white border border-hairline rounded-card p-5 mb-6 shadow-subtle">
     <!-- Banner nhắc nhở đăng nhập nếu chưa đăng nhập -->
     <div id="feed-auth-banner" class="hidden p-3.5 bg-amber-50 border border-amber-200/80 rounded-xl mb-4 text-xs text-amber-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
       <div class="flex items-center space-x-2">
@@ -169,16 +172,127 @@
       </button>
     </div>
 
-    <!-- Dropdown số bài mỗi trang -->
-    <div class="flex items-center space-x-2 text-xs text-graphite order-3">
-      <span>Mỗi trang:</span>
-      <select id="feed-page-size" onchange="changePageSize(this.value)" class="bg-white border border-hairline rounded-pill px-2.5 py-1 text-xs text-forest-ink focus:outline-none focus:border-pine cursor-pointer shadow-2xs">
-        <option value="8" selected>8 bài</option>
-        <option value="12">12 bài</option>
-        <option value="16">16 bài</option>
-        <option value="24">24 bài</option>
-      </select>
+      <!-- Dropdown số bài mỗi trang -->
+      <div class="flex items-center space-x-2 text-xs text-graphite order-3">
+        <span>Mỗi trang:</span>
+        <select id="feed-page-size" onchange="changePageSize(this.value)" class="bg-white border border-hairline rounded-pill px-2.5 py-1 text-xs text-forest-ink focus:outline-none focus:border-pine cursor-pointer shadow-2xs">
+          <option value="8" selected>8 bài</option>
+          <option value="12">12 bài</option>
+          <option value="16">16 bài</option>
+          <option value="24">24 bài</option>
+        </select>
+      </div>
     </div>
+    </div>
+
+    <!-- Cột phụ bên phải: Dữ liệu cộng đồng & Bài viết nổi bật (không trùng menu) -->
+    <aside class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-24 space-y-4 min-w-0" aria-label="Thông tin cộng đồng và lọc nhanh">
+      <!-- Thẻ 1: Nhịp cảm xúc cộng đồng (Bấm để lọc bảng tin) -->
+      <section class="bg-white border border-hairline rounded-card p-5 shadow-subtle space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-forest-ink font-display">Nhịp cảm xúc cộng đồng</h2>
+            <p class="text-[11px] text-graphite mt-0.5">Chọn một tâm trạng để lọc nhanh bài viết</p>
+          </div>
+          <button type="button" onclick="setMoodFilter('Tất cả')" class="text-[11px] font-medium text-emerald-700 hover:underline cursor-pointer shrink-0">
+            Xem tất cả
+          </button>
+        </div>
+
+        {% if initial_mood_stats %}
+        <ul role="list" class="space-y-2">
+          {% for item in initial_mood_stats %}
+          <li>
+            <button
+              type="button"
+              onclick="setMoodFilter('{{ item.mood }}')"
+              data-sidebar-mood="{{ item.mood }}"
+              aria-pressed="false"
+              class="sidebar-mood-btn w-full text-left p-2 rounded-xl border border-hairline bg-paper/50 hover:bg-mint-mist/50 hover:border-emerald-pulse/40 transition-colors cursor-pointer space-y-1.5"
+            >
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-forest-ink truncate">{{ item.mood }}</span>
+                <span class="text-[11px] text-graphite font-mono shrink-0">{{ item.count }} bài</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-hairline/70 overflow-hidden" aria-hidden="true">
+                <div class="mood-bar-fill h-full rounded-full bg-pine" style="--bar-width: {{ item.percent }}%;"></div>
+              </div>
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-xs text-graphite">Chưa có dữ liệu cảm xúc cộng đồng.</p>
+        {% endif %}
+      </section>
+
+      <!-- Thẻ 2: Tâm sự được đồng cảm nhiều -->
+      <section class="bg-white border border-hairline rounded-card p-5 shadow-subtle space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-forest-ink font-display">Được đồng cảm nhiều</h2>
+          <span class="px-2 py-0.5 rounded-pill bg-paper border border-hairline text-[11px] font-medium text-graphite">
+            {{ initial_total or 0 }} bài viết
+          </span>
+        </div>
+
+        {% if initial_top_posts %}
+        <ul role="list" class="space-y-2.5">
+          {% for post in initial_top_posts %}
+          <li>
+            <button
+              type="button"
+              onclick="focusFeaturedPost('{{ post.id }}')"
+              class="w-full text-left p-3 rounded-xl border border-hairline bg-paper/50 hover:bg-mint-mist/40 hover:border-emerald-pulse/40 transition-colors cursor-pointer space-y-1.5"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-forest-ink truncate">{{ post.anonymous_name }}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-pill bg-mint-mist text-emerald-800 border border-emerald-pulse/30 font-medium shrink-0">{{ post.mood_tag }}</span>
+              </div>
+              <p class="text-[11px] text-graphite leading-relaxed line-clamp-2">{{ post.excerpt }}</p>
+              <div class="flex items-center gap-3 text-[11px] text-graphite pt-0.5">
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="heart" class="w-3 h-3 text-signal-red" aria-hidden="true"></i>
+                  <span>{{ post.like_count }}</span>
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="message-square" class="w-3 h-3" aria-hidden="true"></i>
+                  <span>{{ post.comment_count }} bình luận</span>
+                </span>
+              </div>
+            </button>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-xs text-graphite">Chưa có bài viết nổi bật.</p>
+        {% endif %}
+      </section>
+
+      <!-- Thẻ 3: Nguyên tắc chia sẻ & Đường dây nóng -->
+      <section class="bg-white border border-hairline rounded-card p-5 shadow-subtle space-y-3">
+        <h2 class="text-sm font-bold text-forest-ink font-display">Nguyên tắc &amp; An toàn</h2>
+        <ul role="list" class="space-y-1.5 text-xs text-graphite">
+          <li class="flex items-start gap-2">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true"></i>
+            <span>Ẩn danh hoàn toàn, không hiển thị thông tin cá nhân thật.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true"></i>
+            <span>AI tự động lọc ngôn từ công kích và gợi ý an ủi nhẹ nhàng.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true"></i>
+            <span>Bật <strong>Chỉ mình tôi</strong> khi muốn viết nhật ký trị liệu riêng.</span>
+          </li>
+        </ul>
+        <div class="p-3 rounded-xl bg-paper border border-hairline space-y-1 text-[11px]">
+          <p class="font-semibold text-forest-ink">Hỗ trợ khẩn cấp 24/7:</p>
+          <p class="text-graphite">
+            Tổng đài Quốc gia: <a href="tel:111" class="font-bold text-signal-red hover:underline">111</a> • Ngày Mai: <a href="tel:19006006" class="font-bold text-emerald-700 hover:underline">1900 6006</a>
+          </p>
+        </div>
+      </section>
+    </aside>
   </div>
 </div>
 
@@ -403,15 +517,15 @@
     const isSaved = Boolean(p.user_has_saved);
 
     return `
-      <article class="bg-white border border-hairline rounded-card p-5 shadow-subtle transition-shadow hover:shadow-md">
+      <article id="post-${escapeHtml(p.id)}" class="bg-white border border-hairline rounded-card p-5 shadow-subtle transition-shadow hover:shadow-md">
         <!-- Post Header -->
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center space-x-2.5">
+        <div class="flex items-start justify-between gap-2 mb-3">
+          <div class="flex items-center space-x-2.5 min-w-0">
             <div class="w-9 h-9 rounded-full bg-paper border border-hairline flex items-center justify-center overflow-hidden shrink-0">
               ${avt}
             </div>
-            <div>
-              <div class="flex items-center space-x-1.5">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="text-xs font-bold text-forest-ink">${escapeHtml(p.anonymous_name || 'Người dùng ẩn danh')}</span>
                 <span class="text-[10px] px-2 py-0.5 rounded-pill bg-mint-mist text-pine font-medium border border-emerald-pulse/30">
                   ${escapeHtml(p.mood_tag || 'Tâm sự')}
@@ -918,8 +1032,52 @@
         ? 'mood-filter-btn px-3 py-1 rounded-pill border bg-forest-ink text-white border-forest-ink font-medium whitespace-nowrap cursor-pointer'
         : 'mood-filter-btn px-3 py-1 rounded-pill border bg-white text-graphite border-hairline hover:text-forest-ink font-medium whitespace-nowrap cursor-pointer';
     });
+    document.querySelectorAll('.sidebar-mood-btn').forEach(btn => {
+      const active = btn.dataset.sidebarMood === mood;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.className = active
+        ? 'sidebar-mood-btn w-full text-left p-2 rounded-xl border border-emerald-pulse/60 bg-mint-mist/70 transition-colors cursor-pointer space-y-1.5'
+        : 'sidebar-mood-btn w-full text-left p-2 rounded-xl border border-hairline bg-paper/50 hover:bg-mint-mist/50 hover:border-emerald-pulse/40 transition-colors cursor-pointer space-y-1.5';
+    });
     currentPage = 1;
     fetchFeedPosts();
+  }
+
+  async function focusFeaturedPost(postId) {
+    if (!postId) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scrollBehavior = reduced ? 'auto' : 'smooth';
+
+    let card = document.getElementById(`post-${postId}`);
+    if (!card) {
+      try {
+        const headers = currentToken ? { 'Authorization': `Bearer ${currentToken}` } : {};
+        const res = await fetch(`/api/posts/${encodeURIComponent(postId)}`, { headers, credentials: 'include' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.post) {
+            const container = document.getElementById('posts-container');
+            if (container) {
+              container.insertAdjacentHTML('afterbegin', renderPostCard(data.post));
+              if (window.lucide) lucide.createIcons();
+              card = document.getElementById(`post-${postId}`);
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('Không thể tải bài viết nổi bật:', err);
+      }
+    }
+
+    if (card) {
+      card.scrollIntoView({ behavior: scrollBehavior, block: 'center' });
+      card.classList.add('ring-2', 'ring-pine/50');
+      setTimeout(() => card.classList.remove('ring-2', 'ring-pine/50'), 2200);
+      const box = document.getElementById(`comments-box-${postId}`);
+      if (box && box.classList.contains('hidden')) {
+        toggleComments(postId);
+      }
+    }
   }
 
   function handleSearchKey(e) {

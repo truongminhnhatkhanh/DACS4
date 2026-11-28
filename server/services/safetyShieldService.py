@@ -1,6 +1,22 @@
-import json
-import re
-from server.services.geminiClient import is_ai_configured, generate_ai_content
+from typing import List
+from pydantic import BaseModel, Field
+from server.services.geminiClient import is_ai_configured, generate_ai_content, parse_ai_json
+
+
+class SafetyShieldResponse(BaseModel):
+    """Structured safety shield analysis schema."""
+
+    risk_level: str = Field(description="One of SAFE, WARNING, or DANGER.")
+    flagged_issues: List[str] = Field(description="Short Vietnamese descriptions of detected risk signals.")
+    advice: str = Field(description="Brief, caring, firm safety advice in Vietnamese.")
+    emergency_alert: bool = Field(description="True if immediate life/trafficking/extortion danger is detected.")
+
+
+_SAFETY_RESPONSE_FORMAT = {
+    "type": "text",
+    "mime_type": "application/json",
+    "schema": SafetyShieldResponse.model_json_schema(),
+}
 
 def heuristic_risk_analysis(formatted_chat: str):
     lower = formatted_chat.lower()
@@ -75,15 +91,22 @@ async def analyze_chat_risk(chat_history: list):
               "emergency_alert": true / false
             }}
             """
-            text = await generate_ai_content(prompt)
+            text = await generate_ai_content(prompt, response_format=_SAFETY_RESPONSE_FORMAT)
             if text:
-                clean_json = re.sub(r'```json|```', '', text).strip()
-                parsed = json.loads(clean_json)
+                parsed = parse_ai_json(text)
+                raw_risk = str(parsed.get("risk_level", "SAFE")).strip().upper()
+                risk_level = raw_risk if raw_risk in ("SAFE", "WARNING", "DANGER") else "SAFE"
+                emergency_alert = bool(parsed.get("emergency_alert"))
+                if emergency_alert:
+                    risk_level = "DANGER"
+                flagged = parsed.get("flagged_issues")
+                if not isinstance(flagged, list) or not flagged:
+                    flagged = ["Không phát hiện dấu hiệu rủi ro rõ ràng."]
                 return {
-                    "risk_level": parsed.get("risk_level", "SAFE"),
-                    "flagged_issues": parsed.get("flagged_issues", []),
-                    "advice": parsed.get("advice", ""),
-                    "emergency_alert": bool(parsed.get("emergency_alert"))
+                    "risk_level": risk_level,
+                    "flagged_issues": [str(item) for item in flagged],
+                    "advice": (parsed.get("advice") or "").strip() or "Hãy luôn giữ tinh thần cảnh giác và bảo vệ thông tin cá nhân.",
+                    "emergency_alert": emergency_alert,
                 }
         except Exception as error:
             print(f"[AI Safety Shield] Lỗi phân tích Gemini: {error}")

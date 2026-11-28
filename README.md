@@ -6,7 +6,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![TailwindCSS](https://img.shields.io/badge/Tailwind-CSS%203.4-38B2AC.svg?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-ASGI-black.svg?logo=socket.io&logoColor=white)](https://socket.io/)
-[![Google Gemini](https://img.shields.io/badge/AI-Google%20GenAI%201.5-blueviolet.svg?logo=google&logoColor=white)](https://ai.google.dev/)
+[![Google Gemini](https://img.shields.io/badge/AI-Google%20Gemini%203.5%20%2F%204-blueviolet.svg?logo=google&logoColor=white)](https://ai.google.dev/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-orange.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Tests](https://img.shields.io/badge/Tests-73%2F73%20PASS-brightgreen.svg)](#)
 
@@ -55,7 +55,7 @@ Toàn bộ hệ thống (Backend FastAPI, Frontend Jinja2 SSR + Tailwind CSS, Re
    - Các cuộc trò chuyện 1-1 riêng tư kết nối trực tiếp qua kênh dữ liệu **RTCDataChannel** (mã hóa DTLS/SCTP).
    - Máy chủ trung tâm chỉ làm nhiệm vụ báo hiệu (**Signaling Broker**) để bắt tay phiên. Toàn bộ nội dung tin nhắn chỉ nằm trong bộ nhớ RAM tạm thời của 2 trình duyệt máy khách, **hoàn toàn không lưu trữ log tin nhắn vào CSDL máy chủ**. Đóng tab là dữ liệu tự hủy sạch sẽ.
 
-3. **Hệ thống Trí tuệ Nhân tạo 2 lớp (Dual-Tier AI Engine - Google Gemini 1.5)**:
+3. **Hệ thống Trí tuệ Nhân tạo 2 lớp (Dual-Tier AI Engine - Google Gemini 3.5 / 4)**:
    - **Lớp 1 - AI Safety Shield**: Quét trước nội dung bài viết và tin nhắn, phát hiện các nguy cơ tự hại, ngôn từ thù ghét, bẫy việc làm bất thường hoặc mua bán người qua biên giới. Tự động hiển thị hộp thoại khẩn cấp kết nối tới Tổng đài Quốc gia 111 và Đường dây nóng Ngày Mai 1900 6006.
    - **Lớp 2 - AI Heli Buddy**: Trợ lý tâm lý độc lập 24/7, duy trì ngữ cảnh trò chuyện đa lượt, phân tích cảm xúc và hướng dẫn các kỹ thuật chánh niệm (thở 4-7-8, tiếp đất 5-4-3-2-1).
 
@@ -81,12 +81,12 @@ Toàn bộ hệ thống (Backend FastAPI, Frontend Jinja2 SSR + Tailwind CSS, Re
 |                                HELI APPLICATION SERVER                                  |
 |   - Python FastAPI (ASGI Async I/O Engine)   - Socket.IO WebRTC Signaling Broker        |
 |   - Xác thực JWT & Phân quyền Role Guard     - Cơ chế ngắt kết nối Socket tức thời      |
-|   - Tích hợp Google Gemini AI 1.5 SDK        - Lá chắn phát hiện nguy cơ Safety Shield  |
+|   - Tích hợp Google Gemini Interactions API  - Lá chắn phát hiện nguy cơ Safety Shield  |
 |   - Jinja2 SSR Templates + Tailwind CSS      - Quản trị Bể kết nối MySQL / JSON Store   |
 +-----------------------------------------------------------------------------------------+
           |                                                                      |
           v                                                                      v
-[ Cơ sở Dữ liệu MySQL / Local Store ]                           [ Google Gemini 1.5 Pro / Flash ]
+[ Cơ sở Dữ liệu MySQL / Local Store ]                           [ Google Gemini 3.5 / 4 API ]
 (Tài khoản, Bài viết, Bình luận, Báo cáo)                       (Phân tích cảm xúc & Kiểm duyệt)
 ```
 
@@ -104,43 +104,25 @@ DACS4/
 │   ├── data/
 │   │   └── store.json                     # Local persistent store (tự động fallback khi offline MySQL)
 │   ├── middleware/                        # auth.py, admin.py, rateLimiter.py
-│   ├── models/                            # userModel.py, postModel.py, commentModel.py, safetyModel.py, moodModel.py
-│   ├── routes/                            # authRoutes.py, postRoutes.py, aiRoutes.py, adminRoutes.py, moodRoutes.py
+│   ├── models/                            # userModel.py, postModel.py, postInteractionModel.py, commentModel.py, safetyModel.py, moodModel.py, challengeModel.py, aiChatModel.py, notificationModel.py
+│   ├── routes/                            # authRoutes.py, postRoutes.py, aiRoutes.py, adminRoutes.py, moodRoutes.py, userRoutes.py, viewRoutes.py, configRoutes.py, notificationRoutes.py
+│   ├── scripts/                           # seedData.py, seedMysql.py
 │   ├── services/                          # aiModerationService.py, safetyShieldService.py, geminiClient.py
-│   ├── sockets/                           # signalingHandler.py (Socket.IO Signaling Broker & Lockout)
-│   ├── static/                            # CSS, JS, SVG Avatars & Tranh minh họa bài viết
-│   ├── templates/                         # Jinja2 Templates (feed.html, chat.html, admin.html, mood.html, relax.html, saved.html)
-│   ├── createCuteAssets.py                # Script sinh tài nguyên SVG động vật & bài viết
-│   ├── seedData.py                        # Script nạp nhanh Mock Data vào Local Store
-│   ├── seedMysql.py                       # Script nạp dữ liệu mẫu vào MySQL
+│   ├── sockets/                           # socketState.py, signalingHandler.py
+│   ├── static/                            # SVG Avatars & Tranh minh họa bài viết
+│   ├── templates/                         # Jinja2 Templates (feed.html, chat.html, admin.html, mood.html, relax.html, saved.html, health.html)
 │   └── main.py                            # Entry point FastAPI & Socket.IO ASGI
 │
 ├── docs/                                  # HỒ SƠ HỌC THUẬT, BÁO CÁO & SLIDES
-│   ├── BAO_CAO_DACS4_24ITE047_24ITE034.docx # Báo cáo tốt nghiệp Word chuẩn in ấn VKU
-│   ├── SLIDES_DEFENSE_PRESENTATION_EN.md  # Slide bảo vệ chuẩn Marp Markdown (Tiếng Anh)
-│   ├── slides.html                        # Slide bảo vệ Web tương tác chuẩn bị sẵn
-│   ├── Figure_Net_1_Hybrid_P2P_Architecture.drawio # Sơ đồ Kiến trúc Mạng Hybrid P2P
-│   ├── Figure_Net_2_OSI_TCPIP_Protocol_Stack.drawio# Sơ đồ Ngăn xếp Giao thức Mạng
-│   ├── Figure_Net_3_WebRTC_NAT_Signaling_Flow.drawio# Sơ đồ Báo hiệu WebRTC & STUN NAT
-│   ├── Figure_1_Bieu_do_Use_case.drawio   # Toàn bộ 14 sơ đồ UML chuẩn học thuật
-│   ├── Figure_2_Bieu_do_lop.drawio
-│   ├── Figure_3_Bieu_do_hoat_dong_Dang_bai_kiem_duyet_AI.drawio
-│   ├── Figure_4_Bieu_do_hoat_dong_Khoi_phuc_tai_khoan.drawio
-│   ├── Figure_5_Bieu_do_hoat_dong_Quet_an_toan_AI_Safety_Shield.drawio
-│   ├── Figure_6_Bieu_do_tuan_tu_Dang_bai_kiem_duyet_AI.drawio
-│   ├── Figure_7_Bieu_do_tuan_tu_Chat_1_1_Realtime_Safety_Shield.drawio
-│   ├── Figure_8_Bieu_do_tuan_tu_Khoi_phuc_tai_khoan.drawio
-│   ├── Figure_8_1_Bieu_do_tuan_tu_Tam_su_cung_Tro_ly_AI.drawio
-│   ├── Figure_8_2_Bieu_do_tuan_tu_Theo_doi_cam_xuc_Tu_cham_soc.drawio
-│   ├── Figure_9_So_do_co_so_du_lieu_ERD.drawio
-│   ├── rendered_diagrams/                 # Bản vẽ PNG độ nét cao xuất từ Draw.io
-│   └── app_screenshots/                   # Ảnh chụp giao diện thực tế hệ thống
+│   ├── report/                            # BAO_CAO_DACS4_24ITE047_24ITE034.docx
+│   ├── slides/                            # slides.html & SLIDES_DEFENSE_PRESENTATION_EN.md
+│   ├── diagrams/                          # figures/ (*.drawio chính), rendered/ (*.png), extra/ (sơ đồ bổ sung)
+│   └── screenshots/                       # Ảnh chụp giao diện thực tế hệ thống (01_feed.png .. 09_health_monitor.png)
 │
 ├── database.sql                           # Schema CSDL MySQL & Dữ liệu mẫu hoàn chỉnh
 ├── requirements.txt                       # Thư viện Python phục vụ Backend & Báo cáo
 ├── startPythonServer.bat                  # File batch 1-click khởi chạy toàn bộ máy chủ
 ├── .env.example                           # Mẫu cấu hình biến môi trường
-├── READMENOW.md                           # Hồ sơ minh chứng đối chiếu 9 bài học môn Lập trình Mạng
 └── README.md                              # Tài liệu hướng dẫn đồ án
 ```
 
@@ -179,9 +161,9 @@ Hệ thống đã chuẩn bị sẵn bộ dữ liệu mẫu gồm 27 tài khoả
 
 Để nạp mới hoặc làm sạch dữ liệu mẫu bất kỳ lúc nào, chỉ cần chạy lệnh:
 ```bash
-python server/seedData.py
+python server/scripts/seedData.py
 ```
-*(Nếu muốn nạp trực tiếp vào CSDL MySQL khi có MySQL cục bộ, hãy chạy `python server/seedMysql.py`).*
+*(Nếu muốn nạp trực tiếp vào CSDL MySQL khi có MySQL cục bộ, hãy chạy `python server/scripts/seedMysql.py`).*
 
 ---
 
@@ -235,14 +217,14 @@ python server/seedData.py
 ## 📄 HỒ SƠ TÀI LIỆU BẢO VỆ ĐỒ ÁN (THESIS ARTIFACTS)
 
 Tất cả các tài liệu chính thức đều được đặt tại thư mục [`docs/`](file:///D:/DACS4/docs/):
-- **Báo cáo tốt nghiệp hoàn chỉnh:** [`docs/BAO_CAO_DACS4_24ITE047_24ITE034.docx`](file:///D:/DACS4/docs/BAO_CAO_DACS4_24ITE047_24ITE034.docx) *(Chuẩn in ấn 4 chương VKU, font Times New Roman, danh mục hình vẽ & bảng biểu)*.
-- **Bản trình chiếu Slide bảo vệ Web (Tiếng Anh):** [`docs/slides.html`](file:///D:/DACS4/docs/slides.html) *(Mở trực tiếp trên Chrome/Edge để thuyết trình trước Hội đồng)*.
-- **Bản Slide Marp Markdown:** [`docs/SLIDES_DEFENSE_PRESENTATION_EN.md`](file:///D:/DACS4/docs/SLIDES_DEFENSE_PRESENTATION_EN.md).
+- **Báo cáo tốt nghiệp hoàn chỉnh:** [`docs/report/BAO_CAO_DACS4_24ITE047_24ITE034.docx`](file:///D:/DACS4/docs/report/BAO_CAO_DACS4_24ITE047_24ITE034.docx) *(Chuẩn in ấn 4 chương VKU, font Times New Roman, danh mục hình vẽ & bảng biểu)*.
+- **Bản trình chiếu Slide bảo vệ Web (Tiếng Anh):** [`docs/slides/slides.html`](file:///D:/DACS4/docs/slides/slides.html) *(Mở trực tiếp trên Chrome/Edge để thuyết trình trước Hội đồng)*.
+- **Bản Slide Marp Markdown:** [`docs/slides/SLIDES_DEFENSE_PRESENTATION_EN.md`](file:///D:/DACS4/docs/slides/SLIDES_DEFENSE_PRESENTATION_EN.md).
 - **Bộ 3 sơ đồ chuyên sâu Lập trình Mạng:**
-  - [`Figure_Net_1_Hybrid_P2P_Architecture.drawio`](file:///D:/DACS4/docs/Figure_Net_1_Hybrid_P2P_Architecture.drawio)
-  - [`Figure_Net_2_OSI_TCPIP_Protocol_Stack.drawio`](file:///D:/DACS4/docs/Figure_Net_2_OSI_TCPIP_Protocol_Stack.drawio)
-  - [`Figure_Net_3_WebRTC_NAT_Signaling_Flow.drawio`](file:///D:/DACS4/docs/Figure_Net_3_WebRTC_NAT_Signaling_Flow.drawio)
-- **14 Sơ đồ thiết kế hệ thống Draw.io:** Đặt tên và đánh số theo đúng chuẩn format học thuật VKU (`Figure_1` đến `Figure_9`).
+  - [`Figure_Net_1_Hybrid_P2P_Architecture.drawio`](file:///D:/DACS4/docs/diagrams/figures/Figure_Net_1_Hybrid_P2P_Architecture.drawio)
+  - [`Figure_Net_2_OSI_TCPIP_Protocol_Stack.drawio`](file:///D:/DACS4/docs/diagrams/figures/Figure_Net_2_OSI_TCPIP_Protocol_Stack.drawio)
+  - [`Figure_Net_3_WebRTC_NAT_Signaling_Flow.drawio`](file:///D:/DACS4/docs/diagrams/figures/Figure_Net_3_WebRTC_NAT_Signaling_Flow.drawio)
+- **14 Sơ đồ thiết kế hệ thống Draw.io:** Đặt tên và đánh số theo đúng chuẩn format học thuật VKU (`Figure_1` đến `Figure_9`) tại [`docs/diagrams/figures/`](file:///D:/DACS4/docs/diagrams/figures/) và bản ảnh PNG tại [`docs/diagrams/rendered/`](file:///D:/DACS4/docs/diagrams/rendered/).
 
 ---
 

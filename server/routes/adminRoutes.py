@@ -12,9 +12,11 @@ from server.models.userModel import (
 from server.models.postModel import (
     get_all_posts_admin,
     delete_post,
+    count_posts,
+)
+from server.models.postInteractionModel import (
     get_post_reports,
     resolve_post_report,
-    count_posts
 )
 from server.models.commentModel import (
     get_all_comments_admin,
