@@ -41,7 +41,7 @@ from contextlib import asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
     print("====================================================")
-    print(f"🚀 Python Backend Server đang chạy tại: http://localhost:{env.PORT}")
+    print(f"🚀 Python Backend Server đang chạy tại: {env.PUBLIC_URL} (port {env.PORT})")
     print(f"🌐 Cho phép kết nối từ Client: {env.CLIENT_URL}")
     print(f"🤖 Chế độ Gemini AI: {'Kích hoạt (' + env.GEMINI_MODEL + ')' if is_ai_configured else 'Heuristic Fallback (sẵn sàng)'}")
     print("====================================================")
@@ -63,8 +63,11 @@ async def custom_http_exception_handler(request: Request, exc: HTTPException):
     )
 
 # Cấu hình CORS
-origins = [
+origins = list(dict.fromkeys(filter(None, [
     env.CLIENT_URL,
+    env.RENDER_EXTERNAL_URL,
+    env.PUBLIC_URL,
+    *env.ALLOWED_ORIGINS,
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "http://localhost:3000",
@@ -72,7 +75,7 @@ origins = [
     "http://127.0.0.1:5000",
     f"http://localhost:{env.PORT}",
     f"http://127.0.0.1:{env.PORT}",
-]
+])))
 
 fastapi_app.add_middleware(
     CORSMiddleware,

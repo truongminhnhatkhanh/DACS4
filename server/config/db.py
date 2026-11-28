@@ -74,32 +74,72 @@ def save_local_store(data):
         os.replace(tmp_file, LOCAL_STORE_FILE)
 
 def get_mysql_conn():
-    return pymysql.connect(
-        host=env.DB_HOST,
-        port=env.DB_PORT,
-        user=env.DB_USER,
-        password=env.DB_PASSWORD,
-        database=env.DB_NAME,
-        charset="utf8mb4",
-        cursorclass=DictCursor,
-        autocommit=True
-    )
+    connect_kwargs = {
+        "host": env.DB_HOST,
+        "port": env.DB_PORT,
+        "user": env.DB_USER,
+        "password": env.DB_PASSWORD,
+        "database": env.DB_NAME,
+        "charset": "utf8mb4",
+        "cursorclass": DictCursor,
+        "autocommit": True,
+        "connect_timeout": 5,
+    }
+    if env.DB_SSL:
+        connect_kwargs["ssl"] = {"ssl": {}}
+    return pymysql.connect(**connect_kwargs)
+
+def _activate_local_fallback(reason: str):
+    """Switch DB mode to JSON store and guarantee a default admin account exists."""
+    global db_mode
+    db_mode = "local"
+    print(f"[DB Status: LOCAL_FALLBACK] {reason}")
+    print(f"[DB] Đang sử dụng Local Persistent Store ({LOCAL_STORE_FILE}).")
+
+    store = get_local_store()
+    existing_admin = next((u for u in store["users"] if u.get("role") == "admin"), None)
+    if not existing_admin:
+        now_iso = datetime.utcnow().isoformat()
+        store["users"].append({
+            "id": "admin-master-id",
+            "username": env.ADMIN_USERNAME,
+            "anonymous_name": "Quản trị viên (Admin)",
+            "anonymousName": "Quản trị viên (Admin)",
+            "password_hash": env.ADMIN_PASSWORD_HASH,
+            "passwordHash": env.ADMIN_PASSWORD_HASH,
+            "role": "admin",
+            "status": "ACTIVE",
+            "is_guest": False,
+            "isGuest": False,
+            "created_at": now_iso,
+            "createdAt": now_iso,
+        })
+        save_local_store(store)
+        print(f"[DB] Đã khởi tạo tài khoản Admin mặc định trong Local Store (username: {env.ADMIN_USERNAME})")
 
 def init_db():
     global db_mode
-    is_production = env.ENV == "production"
+    use_json_only = env.STORE_BACKEND == "json" or (
+        env.IS_RENDER and env.DB_HOST in ("localhost", "127.0.0.1") and env.DB_USE_FALLBACK
+    )
+    if use_json_only:
+        _activate_local_fallback("Chế độ Local JSON Store được kích hoạt cho môi trường triển khai.")
+        return
 
     print(f"[DB] Đang thử kết nối tới MySQL tại {env.DB_HOST}:{env.DB_PORT}...")
     try:
         # 1. Thử tạo database nếu chưa có
-        root_conn = pymysql.connect(
-            host=env.DB_HOST,
-            port=env.DB_PORT,
-            user=env.DB_USER,
-            password=env.DB_PASSWORD,
-            charset="utf8mb4",
-            connect_timeout=1
-        )
+        root_kwargs = {
+            "host": env.DB_HOST,
+            "port": env.DB_PORT,
+            "user": env.DB_USER,
+            "password": env.DB_PASSWORD,
+            "charset": "utf8mb4",
+            "connect_timeout": 3,
+        }
+        if env.DB_SSL:
+            root_kwargs["ssl"] = {"ssl": {}}
+        root_conn = pymysql.connect(**root_kwargs)
         with root_conn.cursor() as cur:
             cur.execute(f"CREATE DATABASE IF NOT EXISTS `{env.DB_NAME}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;")
         root_conn.close()
@@ -348,33 +388,8 @@ def init_db():
         print(f"[DB Status: MYSQL] Kết nối thành công CSDL: {env.DB_NAME}")
 
     except Exception as error:
-        if is_production:
-            print(f"[DB FATAL] Môi trường Production bắt buộc kết nối MySQL: {error}")
-            raise error
-
         if env.DB_USE_FALLBACK:
-            db_mode = "local"
-            print(f"[DB Status: LOCAL_FALLBACK] Không thể kết nối MySQL ({error}).")
-            print(f"[DB] Đang sử dụng Local Persistent Store ({LOCAL_STORE_FILE}) cho môi trường phát triển.")
-
-            store = get_local_store()
-            existing_admin = next((u for u in store["users"] if u.get("role") == "admin"), None)
-            if not existing_admin:
-                store["users"].append({
-                    "id": "admin-master-id",
-                    "username": "admin",
-                    "anonymous_name": "Quản trị viên (Admin)",
-                    "anonymousName": "Quản trị viên (Admin)",
-                    "password_hash": env.ADMIN_PASSWORD_HASH,
-                    "passwordHash": env.ADMIN_PASSWORD_HASH,
-                    "role": "admin",
-                    "status": "ACTIVE",
-                    "is_guest": False,
-                    "isGuest": False,
-                    "created_at": datetime.utcnow().isoformat(),
-                    "createdAt": datetime.utcnow().isoformat()
-                })
-                save_local_store(store)
-                print("[DB] Đã khởi tạo tài khoản Admin mặc định trong Local Store (username: admin)")
+            _activate_local_fallback(f"Không thể kết nối MySQL ({error}).")
         else:
+            print(f"[DB FATAL] Không thể kết nối MySQL và DB_USE_FALLBACK=false: {error}")
             raise error

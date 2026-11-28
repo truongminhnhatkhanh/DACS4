@@ -31,6 +31,22 @@ def create_jwt_token(payload_data: dict, expires_days: int = env.JWT_EXPIRES_DAY
     payload = {**payload_data, "exp": exp}
     return jwt.encode(payload, env.JWT_SECRET, algorithm=env.JWT_ALGORITHM)
 
+def _is_https_request(request: Request) -> bool:
+    forwarded_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    if forwarded_proto:
+        return forwarded_proto == "https"
+    return request.url.scheme == "https"
+
+def _set_session_cookie(response: Response, request: Request, token: str, max_age: int = env.COOKIE_MAX_AGE) -> None:
+    response.set_cookie(
+        key="session_token",
+        value=token,
+        max_age=max_age,
+        httponly=True,
+        samesite="lax",
+        secure=_is_https_request(request),
+    )
+
 class RegisterRequest(BaseModel):
     username: str
     password: str
@@ -53,7 +69,7 @@ class AdminLoginRequest(BaseModel):
 
 # 1. Đăng ký tài khoản
 @router.post("/register", status_code=201, dependencies=[Depends(auth_rate_limiter)])
-async def register(body: RegisterRequest, response: Response):
+async def register(body: RegisterRequest, request: Request, response: Response):
     username = body.username.strip()
     if not re.match(r"^[a-zA-Z0-9_.-]{3,30}$", username):
         raise HTTPException(
@@ -105,14 +121,7 @@ async def register(body: RegisterRequest, response: Response):
         "isGuest": False
     })
 
-    response.set_cookie(
-        key="session_token",
-        value=token,
-        max_age=env.COOKIE_MAX_AGE,
-        httponly=True,
-        samesite="lax",
-        secure=(env.ENV == "production")
-    )
+    _set_session_cookie(response, request, token)
 
     return {
         "message": "Đăng ký tài khoản thành công",
@@ -128,7 +137,7 @@ async def register(body: RegisterRequest, response: Response):
 
 # 2. Đăng nhập tài khoản
 @router.post("/login", dependencies=[Depends(auth_rate_limiter)])
-async def login(body: LoginRequest, response: Response):
+async def login(body: LoginRequest, request: Request, response: Response):
     username = body.username.strip()
     password = body.password
 
@@ -148,14 +157,7 @@ async def login(body: LoginRequest, response: Response):
                 "isGuest": False
             }, expires_days=7)
 
-            response.set_cookie(
-                key="session_token",
-                value=admin_token,
-                max_age=7 * 24 * 60 * 60,
-                httponly=True,
-                samesite="lax",
-                secure=(env.ENV == "production")
-            )
+            _set_session_cookie(response, request, admin_token, max_age=7 * 24 * 60 * 60)
             return {
                 "message": "Đăng nhập thành công với quyền Quản trị viên",
                 "userId": "admin-master-id",
@@ -195,14 +197,7 @@ async def login(body: LoginRequest, response: Response):
         "isGuest": False
     })
 
-    response.set_cookie(
-        key="session_token",
-        value=token,
-        max_age=env.COOKIE_MAX_AGE,
-        httponly=True,
-        samesite="lax",
-        secure=(env.ENV == "production")
-    )
+    _set_session_cookie(response, request, token)
 
     return {
         "message": "Đăng nhập thành công",
@@ -219,7 +214,7 @@ async def login(body: LoginRequest, response: Response):
 
 # 3. Khách ẩn danh
 @router.post("/anonymous-session", status_code=201)
-async def anonymous_session(response: Response):
+async def anonymous_session(request: Request, response: Response):
     user_id = str(uuid.uuid4())
     anonymous_name = generate_anonymous_name()
     plain_recovery_code = generate_secure_recovery_code()
@@ -242,14 +237,7 @@ async def anonymous_session(response: Response):
         "isGuest": True
     })
 
-    response.set_cookie(
-        key="session_token",
-        value=token,
-        max_age=env.COOKIE_MAX_AGE,
-        httponly=True,
-        samesite="lax",
-        secure=(env.ENV == "production")
-    )
+    _set_session_cookie(response, request, token)
 
     return {
         "message": "Khởi tạo phiên khách ẩn danh thành công",
@@ -263,7 +251,7 @@ async def anonymous_session(response: Response):
 
 # 4. Khôi phục tài khoản
 @router.post("/recover", dependencies=[Depends(auth_rate_limiter)])
-async def recover(body: RecoverRequest, response: Response):
+async def recover(body: RecoverRequest, request: Request, response: Response):
     user = None
     if body.recoveryCode and body.recoveryCode.strip():
         user = find_user_by_recovery_code(body.recoveryCode.strip().upper())
@@ -301,14 +289,7 @@ async def recover(body: RecoverRequest, response: Response):
         "isGuest": bool(user.get("is_guest"))
     })
 
-    response.set_cookie(
-        key="session_token",
-        value=token,
-        max_age=env.COOKIE_MAX_AGE,
-        httponly=True,
-        samesite="lax",
-        secure=(env.ENV == "production")
-    )
+    _set_session_cookie(response, request, token)
 
     return {
         "message": "Khôi phục tài khoản thành công",
@@ -324,7 +305,7 @@ async def recover(body: RecoverRequest, response: Response):
 
 # 5. Đăng nhập Admin
 @router.post("/admin-login", dependencies=[Depends(auth_rate_limiter)])
-async def admin_login(body: AdminLoginRequest, response: Response):
+async def admin_login(body: AdminLoginRequest, request: Request, response: Response):
     if body.username != env.ADMIN_USERNAME:
         raise HTTPException(status_code=401, detail="Tên đăng nhập hoặc mật khẩu không chính xác.")
 
@@ -345,14 +326,7 @@ async def admin_login(body: AdminLoginRequest, response: Response):
         "isGuest": False
     }, expires_days=7)
 
-    response.set_cookie(
-        key="session_token",
-        value=admin_token,
-        max_age=7 * 24 * 60 * 60,
-        httponly=True,
-        samesite="lax",
-        secure=(env.ENV == "production")
-    )
+    _set_session_cookie(response, request, admin_token, max_age=7 * 24 * 60 * 60)
 
     return {
         "message": "Đăng nhập quyền Quản trị viên thành công",
@@ -367,12 +341,13 @@ async def get_me(user: dict = Depends(authenticate)):
 
 # 7. Đăng xuất (Xóa sạch cookie phiên)
 @router.api_route("/logout", methods=["POST", "GET"])
-async def logout(response: Response):
+async def logout(request: Request, response: Response):
     response.delete_cookie(
         key="session_token",
         path="/",
         httponly=True,
-        samesite="lax"
+        samesite="lax",
+        secure=_is_https_request(request),
     )
     response.delete_cookie(
         key="session_token",

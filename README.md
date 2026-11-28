@@ -228,5 +228,22 @@ Tất cả các tài liệu chính thức đều được đặt tại thư mụ
 
 ---
 
+## 🌐 TRIỂN KHAI CÔNG KHAI TRÊN RENDER (PUBLIC LINK)
+
+Hệ thống đã tích hợp sẵn file [`render.yaml`](render.yaml) (Render Blueprint) để đưa ứng dụng lên Internet với đường link HTTPS công khai (`https://<ten-dich-vu>.onrender.com`):
+
+1. Đẩy mã nguồn mới nhất lên GitHub (`git push origin main`).
+2. Đăng nhập [Render Dashboard](https://dashboard.render.com) -> **New +** -> **Blueprint** (hoặc **Web Service**), chọn repository `DACS4`.
+3. Render tự động nhận cấu hình từ `render.yaml`:
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn server.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips="*"`
+   - **Health Check:** `/api/health`
+4. Nhập các biến môi trường bảo mật khi Render yêu cầu:
+   - `GEMINI_API_KEY`: API Key Google Gemini (tùy chọn; bỏ trống vẫn chạy Heuristic Fallback).
+   - `ADMIN_PASSWORD`: Mật khẩu quản trị cho tài khoản `admin`.
+   - *(Lưu ý WebRTC 2 người khác mạng Wi-Fi/4G)*: Nếu cần chat P2P qua NAT nghiêm ngặt, bổ sung `TURN_SERVER_URL`, `TURN_USERNAME`, `TURN_CREDENTIAL`.
+
+---
+
 ## 🤝 LỜI CẢM ƠN
 Nhóm tác giả xin chân thành cảm ơn sự hướng dẫn tận tâm và định hướng khoa học quý báu của **TS. Lý Quỳnh Trân** cùng quý Thầy, Cô Khoa Khoa học Máy tính - Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (**VKU**) đã hỗ trợ chúng em hoàn thành xuất sắc đồ án này.

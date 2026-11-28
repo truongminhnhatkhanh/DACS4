@@ -273,6 +273,7 @@
             </a>
           </li>
 
+          {% if active_page != 'admin' %}
           <li class="nav-divider h-4 w-px bg-hairline mx-1 shrink-0" aria-hidden="true"></li>
           <li class="nav-support-label items-center text-[10px] text-graphite font-medium pl-1 pr-0.5 select-none" aria-hidden="true">Hỗ trợ:</li>
 
@@ -296,6 +297,7 @@
               <span>Đã lưu</span>
             </a>
           </li>
+          {% endif %}
 
           <!-- Nút Quản trị: Mặc định ẩn, chỉ hiển thị khi tài khoản có quyền admin -->
           <li id="nav-admin-item" class="hidden">
@@ -349,6 +351,7 @@
                 <p class="text-[11px] text-gray-500 mt-0.5">Heli AI sẽ gửi thông báo khi bài viết được duyệt tự động hoặc có lời an ủi.</p>
               </div>
 
+              {% if active_page != 'admin' %}
               <!-- Footer -->
               <div class="px-4 py-2.5 bg-paper/30 border-t border-hairline text-center">
                 <a href="/saved?tab=my-posts" class="text-xs text-pine font-medium hover:underline flex items-center justify-center space-x-1">
@@ -356,6 +359,7 @@
                   <i data-lucide="arrow-right" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 </a>
               </div>
+              {% endif %}
             </div>
           </div>
 
