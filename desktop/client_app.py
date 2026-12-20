@@ -28,7 +28,9 @@ from desktop.theme import (
     FONTS,
     ScrollableFrame,
     apply_ttk_theme,
+    bind_tk_lifecycle_cleanup,
     center_window,
+    drain_queue_quiet,
     enable_dpi_awareness,
     make_badge,
     make_card,
@@ -131,6 +133,7 @@ class HeliClientApp:
 
         self._build_auth_gate()
         self._after_id = self.root.after(80, self._drain_ui_queue)
+        bind_tk_lifecycle_cleanup(self.root, self)
 
         if auto_resume and saved.get("token"):
             self.root.after(200, lambda: self.connect_to_server(resume_token=saved["token"]))
@@ -2013,12 +2016,25 @@ class HeliClientApp:
                 self.root.after_cancel(self._after_id)
             except Exception:
                 pass
-        try:
-            self.p2p_node.stop()
-        except Exception:
-            pass
-        self.tcp.disconnect(stop_reconnect=True)
-        self._executor.shutdown(wait=False)
+            self._after_id = None
+        if getattr(self, "p2p_node", None) is not None:
+            self.p2p_node.on_message = None
+            self.p2p_node.on_typing = None
+            self.p2p_node.on_peer_left = None
+            self.p2p_node.on_status_change = None
+            try:
+                self.p2p_node.stop()
+            except Exception:
+                pass
+        if getattr(self, "tcp", None) is not None:
+            self.tcp.set_event_callback(None)
+            self.tcp.set_status_callback(None)
+            self.tcp.disconnect(stop_reconnect=True)
+        drain_queue_quiet(self._ui_queue)
+        self._photo_cache.clear()
+        self._photo_refs.clear()
+        self.chat_messages.clear()
+        self._executor.shutdown(wait=False, cancel_futures=True)
 
 
 def main() -> None:

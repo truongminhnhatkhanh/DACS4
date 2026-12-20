@@ -641,10 +641,16 @@ def test_e2e_ai_moderation_and_p2p_report_lockout(e2e_env, tmp_path, tk_root, mo
             peer_b_retry.close()
 
         # Verify P2P_REPORT_CREATED and REPORT_RESOLVED in Audit logs & report status RESOLVED
-        audit_ev_types = {e["eventType"] for e in get_recent_server_events(limit=80)}
-        assert "P2P_REPORT_CREATED" in audit_ev_types
-        assert "REPORT_RESOLVED" in audit_ev_types
-        assert any(r["id"] == rep_id and r["status"] == "RESOLVED" for r in get_post_reports())
+        assert _pump(
+            tk_root,
+            lambda: (
+                {"P2P_REPORT_CREATED", "REPORT_RESOLVED"}.issubset(
+                    {e["eventType"] for e in get_recent_server_events(limit=80)}
+                )
+                and any(r["id"] == rep_id and r["status"] == "RESOLVED" for r in get_post_reports())
+            ),
+            timeout=5.0,
+        )
     finally:
         peer_a.close()
         peer_b.close()

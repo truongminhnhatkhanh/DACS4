@@ -11,7 +11,18 @@ from tkinter import messagebox, simpledialog, ttk
 from typing import Any, Callable, Optional
 
 from desktop.assets import load_pil_image, pil_to_photo_image
-from desktop.theme import COLORS, FONTS, ScrollableFrame, apply_ttk_theme, center_window, enable_dpi_awareness, make_badge, make_card
+from desktop.theme import (
+    COLORS,
+    FONTS,
+    ScrollableFrame,
+    apply_ttk_theme,
+    bind_tk_lifecycle_cleanup,
+    center_window,
+    drain_queue_quiet,
+    enable_dpi_awareness,
+    make_badge,
+    make_card,
+)
 from server.config import env
 from server.models.adminInspectorModel import (
     get_ai_session_messages_admin,
@@ -163,6 +174,7 @@ class HeliServerApp:
         self._build_ui()
         self._start_asyncio_thread()
         self._after_id = self.root.after(100, self._drain_ui_queue)
+        bind_tk_lifecycle_cleanup(self.root, self)
 
         if auto_start:
             self.root.after(150, self.start_server)
@@ -882,6 +894,7 @@ class HeliServerApp:
                 self.root.after_cancel(self._after_id)
             except Exception:
                 pass
+            self._after_id = None
         if self._loop and self._loop.is_running():
             if self.tcp_server.running:
                 try:
@@ -891,7 +904,23 @@ class HeliServerApp:
             self._loop.call_soon_threadsafe(self._loop.stop)
         if self._loop_thread and self._loop_thread.is_alive():
             self._loop_thread.join(timeout=2.0)
-        self._db_executor.shutdown(wait=False)
+        if getattr(self, "tcp_server", None) is not None:
+            self.tcp_server.on_ui_event = None
+        drain_queue_quiet(self._ui_queue)
+        for cache_attr in (
+            "_posts_cache",
+            "_reports_cache",
+            "_users_cache",
+            "_ai_sessions_cache",
+            "_audit_logs_cache",
+            "_pending_audit_conns",
+            "_photo_cache",
+            "_inspector_photos",
+        ):
+            cache = getattr(self, cache_attr, None)
+            if cache is not None and hasattr(cache, "clear"):
+                cache.clear()
+        self._db_executor.shutdown(wait=True, cancel_futures=True)
 
     # ---- DATA REFRESHERS ----
     def _refresh_all_data(self) -> None:

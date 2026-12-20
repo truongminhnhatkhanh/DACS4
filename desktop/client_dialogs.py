@@ -8,7 +8,7 @@ from typing import Any, Callable, Optional
 
 from desktop.assets import load_pil_image, pil_to_photo_image
 from desktop.tcp_client import HeliTcpClient
-from desktop.theme import COLORS, FONTS, ScrollableFrame, center_window, make_card
+from desktop.theme import COLORS, FONTS, ScrollableFrame, bind_tk_lifecycle_cleanup, center_window, make_card
 
 MOOD_TAGS = ["Buồn bã", "Áp lực", "Cô đơn", "Lo âu", "Bình yên", "Biết ơn", "Hy vọng", "Vui vẻ"]
 REPORT_REASONS = [
@@ -163,6 +163,7 @@ def open_post_composer_dialog(
     center_window(win, 580, 560)
     win.transient(parent)
     win.grab_set()
+    bind_tk_lifecycle_cleanup(win)
 
     card = make_card(win, pad=16)
     card.pack(fill="both", expand=True, padx=14, pady=14)
@@ -426,6 +427,7 @@ def open_report_post_dialog(parent: tk.Misc, tcp: HeliTcpClient, run_bg: Callabl
     center_window(win, 460, 320)
     win.transient(parent)
     win.grab_set()
+    bind_tk_lifecycle_cleanup(win)
 
     tk.Label(win, text="🚨 Gửi báo cáo tới Quản trị viên Server", bg=COLORS["bg_card"], fg=COLORS["danger"], font=FONTS["h2"]).pack(anchor="w", padx=18, pady=(14, 8))
     reason_var = tk.StringVar(master=win, value=REPORT_REASONS[0])
@@ -468,6 +470,7 @@ def open_report_p2p_dialog(
     center_window(win, 500, 420)
     win.transient(parent)
     win.grab_set()
+    bind_tk_lifecycle_cleanup(win)
 
     tk.Label(
         win,

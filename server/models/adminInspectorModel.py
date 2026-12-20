@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from server.config.db import get_db_mode, get_local_store, get_mysql_conn, save_local_store
+from server.config.db import _store_lock, get_db_mode, get_local_store, get_mysql_conn, save_local_store
 from server.models.aiChatModel import get_ai_chat_history, normalize_ai_message, normalize_ai_session
 from server.models.challengeModel import get_user_challenges
 from server.models.commentModel import get_all_comments_admin
@@ -74,24 +74,25 @@ def log_server_event(
             "createdAt": now.isoformat(),
         })
 
-    store = get_local_store()
-    key = "serverAuditLogs" if "serverAuditLogs" in store else "server_audit_logs"
-    entry = _normalize_audit_event({
-        "id": event_id,
-        "connId": conn_id,
-        "ipAddress": ip_address,
-        "port": port,
-        "userId": user_id,
-        "anonymousName": anonymous_name,
-        "eventType": clean_type,
-        "details": clean_details,
-        "createdAt": now.isoformat(),
-    })
-    logs = store.setdefault(key, [])
-    logs.insert(0, entry)
-    if len(logs) > _AUDIT_MAX_LOCAL_ROWS:
-        del logs[_AUDIT_MAX_LOCAL_ROWS:]
-    save_local_store(store)
+    with _store_lock:
+        store = get_local_store()
+        key = "serverAuditLogs" if "serverAuditLogs" in store else "server_audit_logs"
+        entry = _normalize_audit_event({
+            "id": event_id,
+            "connId": conn_id,
+            "ipAddress": ip_address,
+            "port": port,
+            "userId": user_id,
+            "anonymousName": anonymous_name,
+            "eventType": clean_type,
+            "details": clean_details,
+            "createdAt": now.isoformat(),
+        })
+        logs = store.setdefault(key, [])
+        logs.insert(0, entry)
+        if len(logs) > _AUDIT_MAX_LOCAL_ROWS:
+            del logs[_AUDIT_MAX_LOCAL_ROWS:]
+        save_local_store(store)
     return entry
 
 
@@ -304,13 +305,14 @@ def resolve_report_admin(
                 cur.execute("UPDATE postReports SET postSnapshot = %s WHERE id = %s", (snap, report_id))
             conn.close()
         else:
-            store = get_local_store()
-            key = "postReports" if "postReports" in store else "post_reports"
-            for r in store.get(key, []):
-                if r.get("id") == report_id:
-                    r["postSnapshot"] = snap
-                    save_local_store(store)
-                    break
+            with _store_lock:
+                store = get_local_store()
+                key = "postReports" if "postReports" in store else "post_reports"
+                for r in store.get(key, []):
+                    if r.get("id") == report_id:
+                        r["postSnapshot"] = snap
+                        save_local_store(store)
+                        break
         delete_post(post_id, user_id=None, is_admin=True)
         post_deleted = True
 

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import ctypes
+import gc
+import queue
 import tkinter as tk
 from tkinter import ttk
+from typing import Any
 
 COLORS = {
     "bg_app": "#f1f5f9",
@@ -232,3 +235,39 @@ class ScrollableFrame(tk.Frame):
     def scroll_to_bottom(self) -> None:
         self.update_idletasks()
         self.canvas.yview_moveto(1.0)
+
+
+def drain_queue_quiet(q: queue.Queue[Any]) -> None:
+    """Drain queued items silently so bound closures can be released immediately."""
+    while True:
+        try:
+            q.get_nowait()
+        except queue.Empty:
+            break
+
+
+def bind_tk_lifecycle_cleanup(root: tk.Misc, app: Any = None) -> None:
+    """Finalize app callbacks and Tk Variables on the Main thread during <Destroy>."""
+    app_ref = [app]
+
+    def _on_destroy(event: tk.Event) -> None:
+        if event.widget is not root:
+            return
+        target = app_ref[0]
+        app_ref[0] = None
+        if target is not None:
+            shutdown_fn = getattr(target, "shutdown", None)
+            if callable(shutdown_fn):
+                try:
+                    shutdown_fn()
+                except Exception:
+                    pass
+            for attr, val in list(vars(target).items()):
+                if isinstance(val, tk.Variable):
+                    setattr(target, attr, None)
+        gc.collect()
+
+    try:
+        root.bind("<Destroy>", _on_destroy, add="+")
+    except tk.TclError:
+        pass
