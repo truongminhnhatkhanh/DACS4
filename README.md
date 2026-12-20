@@ -1,5 +1,59 @@
 # HELI - ANONYMOUS MENTAL WELLNESS & SAFETY PLATFORM
-### HỆ THỐNG CHIA SẺ TÂM SỰ ẨN DANH HYBRID P2P & TRỢ LÝ AI AN TOÀN (PHIÊN BẢN THUẦN PYTHON)
+### HỆ THỐNG CHIA SẺ TÂM SỰ & HỖ TRỢ TÂM LÝ — PHIÊN BẢN DESKTOP HYBRID P2P THUẦN TCP (`HELI-TCP/1.0`)
+
+---
+
+## 🖥️ HƯỚNG DẪN CHẠY BẢN DESKTOP HYBRID P2P 2 MÁY QUA TCP (KHÔNG DÙNG WEB LOCALHOST)
+
+Hệ thống gồm **2 ứng dụng Desktop thuần Python (`tkinter` + `Pillow`)** sử dụng giao thức khung độ dài `HELI-TCP/1.0` (`[4 byte uint32 BE] + [JSON UTF-8]`, `TCP_NODELAY = 1`) với mô hình **Hybrid P2P TCP**:
+
+### 1. Kiến trúc Hybrid P2P (`Tracker Port 9000` + `Dynamic Peer TCP Port` + `Relay Fallback`)
+
+```
+[ Client A (HeliClientApp) ] <=== Direct P2P TCP (HELI-TCP/1.0 + HMAC-SHA256) ===> [ Client B (HeliClientApp) ]
+    (HeliPeerNode: 0.0.0.0:0)         (0 bytes đi qua Server RAM / CSDL)              (HeliPeerNode: 0.0.0.0:0)
+               \                                                                          /
+                \--- TCP Control & Relay Fallback (Port 9000: HELI-TCP/1.0) -------------/
+                                                    |
+                                                    v
+                                  [ Server Tracker (HeliServerApp: 0.0.0.0:9000) ]
+                                  - Auth, Feed, AI Moderation, Signaling (chat.match_found)
+                                  - Relay Fallback RAM-only (khi NAT/Firewall chặn Direct)
+                                  - Tab 1–4: Tracker Peers, Hybrid P2P/Relay, Báo cáo, AI Audit
+```
+
+- **Tracker Server (Port `9000`):** Xác thực JWT, Bảng tin tâm sự, Kiểm duyệt AI 2 lớp, Trợ lý AI Buddy (`ai.*`), danh sách Seeker ẩn IP thô (`chat.seekers.list` chỉ trả `p2pReady: bool`; `peerEndpoints` + `p2pSecret` 64-hex chỉ trao đổi riêng trong `chat.match_found`), và đóng vai trò **Relay RAM-only** khi không bắt tay được P2P trực tiếp.
+- **🟢 Direct P2P (`HeliPeerNode` — Dynamic Peer TCP Port `0.0.0.0:0`):** Mỗi Client mở sẵn 1 cổng TCP động để peer đối diện bắt tay xác thực lẫn nhau bằng challenge-response **HMAC-SHA256**. Toàn bộ tin nhắn `p2p.message` đi thẳng Peer ↔ Peer (**0 bytes** lưu ở Server RAM hay CSDL). Nếu Tracker tạm dừng/khởi động lại (`server.shutting_down`), cuộc trò chuyện **P2P Direct vẫn sống bình thường** và tự đồng bộ lại metadata phòng qua `chat.p2p.sync` khi kết nối lại Tracker.
+- **🟡 Relay Fallback (`chat.relay.send`):** Nếu kết nối trực tiếp tới cổng Peer bị chặn bởi Firewall/NAT sau `< 3.5s` (hoặc peer không mở cổng P2P `p2pListenPort=0`), phiên tự chuyển sang **Relay RAM-only** qua Server (`0 bytes` ghi xuống MySQL/ổ đĩa; tự xóa sạch khi rời phòng hoặc Admin đóng phòng).
+- **🛡️ AI Moderation, Báo cáo P2P & Active Socket Lockout:**
+  - Tự động kiểm duyệt bài viết & bình luận (`AI_MOD_APPROVED`, `AI_MOD_REJECTED`, `AI_MOD_CRISIS`, `AI_COMMENT_REJECTED`); nội dung khủng hoảng hiển thị hộp thoại hỗ trợ Tổng đài **111** & Đường dây nóng **1900 6006**.
+  - Client có thể gửi **Báo cáo Chat P2P** (`chat.p2p_report`, đính kèm tối đa 15 tin nhắn gần nhất) ngay cả sau khi đối phương rời phòng; Admin xử lý tại Tab 3 (**Khóa tài khoản** trên `targetUserId` → phát `server.force_disconnect` khóa Socket & dừng `HeliPeerNode` tức thời).
+
+### 2. Hướng dẫn khởi chạy trên 2 máy
+
+1. **Trên Máy 1 (Server Tracker & Quản lý):**
+   - Nhấp đúp [`start_heli_server.bat`](start_heli_server.bat) hoặc chạy `python -m desktop.server_app`.
+   - **HELI Server Manager** tự khởi động TCP Tracker (`0.0.0.0:9000`) và hiển thị sẵn **IP LAN** (ví dụ `192.168.1.15`).
+2. **Trên Máy 2 (và các máy Client cùng LAN / Radmin VPN / ZeroTier):**
+   - Nhấp đúp [`start_heli_client.bat`](start_heli_client.bat) hoặc chạy `python -m desktop.client_app`.
+   - Nhập **IP của Máy 1** và Port **`9000`** → bấm **Kết nối** → Đăng nhập / Đăng ký / Khách ẩn danh.
+
+### 3. Cấu hình Windows Firewall cho cả Máy 1 và Máy 2
+
+- **Trên Máy 1 (Server Tracker):** Mở Inbound TCP Port **`9000`** bằng **PowerShell (Admin)**:
+  ```powershell
+  New-NetFirewallRule -DisplayName "HELI Tracker TCP 9000" -Direction Inbound -LocalPort 9000 -Protocol TCP -Action Allow
+  ```
+- **Trên Máy 2 / các máy Client (Peer P2P Direct):** Vì mỗi Client lắng nghe trên một **Dynamic Peer TCP Port** (`0.0.0.0:0`), hãy cho phép tiến trình `python.exe` nhận kết nối Inbound trên máy Client để hai máy bắt tay **🟢 P2P Direct** trực tiếp (mở **PowerShell (Admin)** trên từng máy Client):
+  ```powershell
+  $pyPath = (Get-Command python).Source
+  New-NetFirewallRule -DisplayName "HELI P2P Client Inbound" -Direction Inbound -Program $pyPath -Protocol TCP -Action Allow
+  ```
+  *(Lưu ý: Nếu dùng môi trường ảo `.venv`, thay `$pyPath` bằng đường dẫn tới `python.exe` trong `.venv\Scripts\python.exe`, và chọn mạng **Private** nếu Windows Defender hiện popup hỏi quyền. Trường hợp một mạng bị chặn Inbound hoàn toàn, hệ thống tự fallback sang **🟡 Relay RAM** qua cổng 9000.)*
+
+---
+
+## 🚀 PHIÊN BẢN WEB CŨ (THAM KHẢO LƯU TRỮ)
 
 [![VKU Graduation Project](https://img.shields.io/badge/VKU-DACS4%20Capstone-blue.svg)](http://vku.udn.vn/)
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB.svg?logo=python&logoColor=white)](https://python.org/)
@@ -110,14 +164,14 @@ DACS4/
 │   ├── services/                          # aiModerationService.py, safetyShieldService.py, geminiClient.py
 │   ├── sockets/                           # socketState.py, signalingHandler.py
 │   ├── static/                            # SVG Avatars & Tranh minh họa bài viết
-│   ├── templates/                         # Jinja2 Templates (feed.html, chat.html, admin.html, mood.html, relax.html, saved.html, health.html)
+│   ├── templates/                         # Jinja2 Templates (feed.html, chat.html, admin.html, mood.html, relax.html, saved.html)
 │   └── main.py                            # Entry point FastAPI & Socket.IO ASGI
 │
 ├── docs/                                  # HỒ SƠ HỌC THUẬT, BÁO CÁO & SLIDES
 │   ├── report/                            # BAO_CAO_DACS4_24ITE047_24ITE034.docx
 │   ├── slides/                            # slides.html & SLIDES_DEFENSE_PRESENTATION_EN.md
 │   ├── diagrams/                          # figures/ (*.drawio chính), rendered/ (*.png), extra/ (sơ đồ bổ sung)
-│   └── screenshots/                       # Ảnh chụp giao diện thực tế hệ thống (01_feed.png .. 09_health_monitor.png)
+│   └── screenshots/                       # Ảnh chụp giao diện thực tế hệ thống (01_feed.png .. 08_admin_dashboard.png)
 │
 ├── database.sql                           # Schema CSDL MySQL & Dữ liệu mẫu hoàn chỉnh
 ├── requirements.txt                       # Thư viện Python phục vụ Backend & Báo cáo
@@ -151,7 +205,6 @@ pip install -r requirements.txt
 python -m server.main
 ```
 - Server hoạt động tại: **`http://localhost:5000`**
-- API Health Check: **`http://localhost:5000/api/health`**
 
 ---
 
@@ -237,7 +290,7 @@ Hệ thống đã tích hợp sẵn file [`render.yaml`](render.yaml) (Render Bl
 3. Render tự động nhận cấu hình từ `render.yaml`:
    - **Build Command:** `pip install -r requirements.txt`
    - **Start Command:** `uvicorn server.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips="*"`
-   - **Health Check:** `/api/health`
+   - **Health Check:** `/`
 4. Nhập các biến môi trường bảo mật khi Render yêu cầu:
    - `GEMINI_API_KEY`: API Key Google Gemini (tùy chọn; bỏ trống vẫn chạy Heuristic Fallback).
    - `ADMIN_PASSWORD`: Mật khẩu quản trị cho tài khoản `admin`.

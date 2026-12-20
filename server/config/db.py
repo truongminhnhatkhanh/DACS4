@@ -37,7 +37,9 @@ INITIAL_LOCAL_STORE = {
     "safety_shield_logs": [],
     "admin_logs": [],
     "chat_sessions": [],
-    "notifications": []
+    "notifications": [],
+    "serverAuditLogs": [],
+    "server_audit_logs": []
 }
 
 def get_db_mode():
@@ -183,6 +185,8 @@ def init_db():
                 isPrivate BOOLEAN DEFAULT FALSE,
                 status ENUM('PENDING', 'APPROVED', 'REJECTED') DEFAULT 'PENDING',
                 rejectionReason VARCHAR(255) NULL,
+                aiCategory VARCHAR(30) DEFAULT NULL,
+                aiSeverity VARCHAR(20) DEFAULT NULL,
                 createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
@@ -235,7 +239,10 @@ def init_db():
             cur.execute("""
             CREATE TABLE IF NOT EXISTS postReports (
                 id VARCHAR(36) PRIMARY KEY,
-                postId VARCHAR(36) NOT NULL,
+                postId VARCHAR(36) NULL,
+                reportType ENUM('POST', 'P2P_CHAT') NOT NULL DEFAULT 'POST',
+                targetUserId VARCHAR(36) DEFAULT NULL,
+                postSnapshot TEXT NULL,
                 reporterId VARCHAR(36) NOT NULL,
                 reason VARCHAR(255) NOT NULL,
                 details TEXT NULL,
@@ -243,7 +250,7 @@ def init_db():
                 resolvedBy VARCHAR(36) NULL,
                 createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-                FOREIGN KEY (postId) REFERENCES posts(id) ON DELETE CASCADE,
+                FOREIGN KEY (postId) REFERENCES posts(id) ON DELETE SET NULL,
                 FOREIGN KEY (reporterId) REFERENCES users(id) ON DELETE CASCADE
             );
             """)
@@ -294,6 +301,7 @@ def init_db():
                 id VARCHAR(50) PRIMARY KEY,
                 sessionId VARCHAR(50) NOT NULL,
                 sender VARCHAR(20) NOT NULL,
+                content TEXT NULL,
                 message TEXT NOT NULL,
                 emotionDetected VARCHAR(100) NULL,
                 topicDetected VARCHAR(255) NULL,
@@ -347,8 +355,55 @@ def init_db():
             );
             """)
 
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS serverAuditLogs (
+                id VARCHAR(36) PRIMARY KEY,
+                connId VARCHAR(40) NULL,
+                ipAddress VARCHAR(64) NULL,
+                port INT NULL,
+                userId VARCHAR(36) NULL,
+                anonymousName VARCHAR(100) NULL,
+                eventType VARCHAR(40) NOT NULL,
+                details TEXT NULL,
+                createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_audit_created (createdAt),
+                INDEX idx_audit_event (eventType),
+                INDEX idx_audit_user (userId)
+            );
+            """)
+
             try:
                 cur.execute("ALTER TABLE challengeLogs ADD COLUMN subTasks TEXT NULL")
+            except Exception:
+                pass
+            try:
+                cur.execute("ALTER TABLE aiChatMessages ADD COLUMN content TEXT NULL")
+            except Exception:
+                pass
+            try:
+                cur.execute("ALTER TABLE postReports ADD COLUMN postSnapshot TEXT NULL")
+            except Exception:
+                pass
+            try:
+                cur.execute("ALTER TABLE posts ADD COLUMN aiCategory VARCHAR(30) DEFAULT NULL")
+            except Exception:
+                pass
+            try:
+                cur.execute("ALTER TABLE posts ADD COLUMN aiSeverity VARCHAR(20) DEFAULT NULL")
+            except Exception:
+                pass
+            try:
+                cur.execute("ALTER TABLE postReports ADD COLUMN reportType ENUM('POST', 'P2P_CHAT') NOT NULL DEFAULT 'POST'")
+            except Exception:
+                pass
+            try:
+                cur.execute("ALTER TABLE postReports ADD COLUMN targetUserId VARCHAR(36) DEFAULT NULL")
+            except Exception:
+                pass
+            try:
+                cur.execute("ALTER TABLE postReports MODIFY postId VARCHAR(36) NULL")
+                cur.execute("ALTER TABLE postReports DROP FOREIGN KEY postReports_ibfk_1")
+                cur.execute("ALTER TABLE postReports ADD CONSTRAINT fk_reports_post FOREIGN KEY (postId) REFERENCES posts(id) ON DELETE SET NULL")
             except Exception:
                 pass
 
@@ -365,11 +420,12 @@ def init_db():
                 cur.execute("CREATE OR REPLACE VIEW user_notifications AS SELECT id, userId as user_id, title, message, type, link, isRead as is_read, createdAt as created_at FROM notifications")
                 cur.execute("CREATE OR REPLACE VIEW post_likes AS SELECT id, postId as post_id, userId as user_id, createdAt as created_at FROM postLikes")
                 cur.execute("CREATE OR REPLACE VIEW saved_posts AS SELECT id, postId as post_id, userId as user_id, createdAt as created_at FROM savedPosts")
-                cur.execute("CREATE OR REPLACE VIEW post_reports AS SELECT id, postId as post_id, reporterId as reporter_id, reason, details, status, resolvedBy as resolved_by, createdAt as created_at, updatedAt as updated_at FROM postReports")
+                cur.execute("CREATE OR REPLACE VIEW post_reports AS SELECT id, postId as post_id, reportType as report_type, targetUserId as target_user_id, reporterId as reporter_id, reason, details, status, resolvedBy as resolved_by, createdAt as created_at, updatedAt as updated_at FROM postReports")
                 cur.execute("CREATE OR REPLACE VIEW safety_shield_logs AS SELECT id, userId as user_id, riskLevel as risk_level, emergencyAlert as emergency_alert, flaggedIssues as flagged_issues, advice, createdAt as created_at FROM safetyShieldLogs")
                 cur.execute("CREATE OR REPLACE VIEW chat_sessions AS SELECT id, peerAId as peer_a_id, peerBId as peer_b_id, status, createdAt as created_at FROM chatSessions")
                 cur.execute("CREATE OR REPLACE VIEW ai_chat_sessions AS SELECT id, userId as user_id, botId as bot_id, botName as bot_name, dominantMood as dominant_mood, createdAt as created_at, updatedAt as updated_at FROM aiChatSessions")
                 cur.execute("CREATE OR REPLACE VIEW ai_chat_messages AS SELECT id, sessionId as session_id, sender, message, message as content, emotionDetected as emotion_detected, topicDetected as topic_detected, createdAt as created_at FROM aiChatMessages")
+                cur.execute("CREATE OR REPLACE VIEW server_audit_logs AS SELECT id, connId as conn_id, ipAddress as ip_address, port, userId as user_id, anonymousName as anonymous_name, eventType as event_type, details, createdAt as created_at FROM serverAuditLogs")
             except Exception:
                 pass
 

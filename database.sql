@@ -48,6 +48,8 @@ CREATE TABLE posts (
   isPrivate BOOLEAN NOT NULL DEFAULT FALSE COMMENT 'Bài viết riêng tư chỉ mình tôi',
   status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING' COMMENT 'Trạng thái kiểm duyệt',
   rejectionReason VARCHAR(255) DEFAULT NULL COMMENT 'Lý do AI từ chối duyệt',
+  aiCategory VARCHAR(30) DEFAULT NULL COMMENT 'Phân loại kiểm duyệt AI',
+  aiSeverity VARCHAR(20) DEFAULT NULL COMMENT 'Mức độ rủi ro AI',
   createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Thời điểm đăng',
   updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Thời điểm cập nhật',
   PRIMARY KEY (id),
@@ -106,7 +108,10 @@ CREATE TABLE savedPosts (
 DROP TABLE IF EXISTS postReports;
 CREATE TABLE postReports (
   id VARCHAR(36) NOT NULL,
-  postId VARCHAR(36) NOT NULL,
+  postId VARCHAR(36) DEFAULT NULL,
+  reportType ENUM('POST', 'P2P_CHAT') NOT NULL DEFAULT 'POST',
+  targetUserId VARCHAR(36) DEFAULT NULL,
+  postSnapshot TEXT DEFAULT NULL,
   reporterId VARCHAR(36) NOT NULL,
   reason VARCHAR(255) NOT NULL,
   details TEXT DEFAULT NULL,
@@ -115,7 +120,7 @@ CREATE TABLE postReports (
   createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updatedAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  CONSTRAINT fk_reports_post FOREIGN KEY (postId) REFERENCES posts (id) ON DELETE CASCADE,
+  CONSTRAINT fk_reports_post FOREIGN KEY (postId) REFERENCES posts (id) ON DELETE SET NULL,
   CONSTRAINT fk_reports_reporter FOREIGN KEY (reporterId) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -195,6 +200,7 @@ CREATE TABLE challengeLogs (
   userId VARCHAR(36) NOT NULL,
   dayIndex INT NOT NULL,
   completedDate VARCHAR(20) NOT NULL,
+  subTasks TEXT DEFAULT NULL,
   createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uniq_user_day (userId, dayIndex),
@@ -215,6 +221,24 @@ CREATE TABLE notifications (
   PRIMARY KEY (id),
   INDEX idx_notifs_user (userId),
   CONSTRAINT fk_notifs_user FOREIGN KEY (userId) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 13. Bảng serverAuditLogs (Nhật ký kết nối & quản trị TCP Server, không lưu nội dung chat ẩn danh 1-1)
+DROP TABLE IF EXISTS serverAuditLogs;
+CREATE TABLE serverAuditLogs (
+  id VARCHAR(36) NOT NULL,
+  connId VARCHAR(40) DEFAULT NULL,
+  ipAddress VARCHAR(64) DEFAULT NULL,
+  port INT DEFAULT NULL,
+  userId VARCHAR(36) DEFAULT NULL,
+  anonymousName VARCHAR(100) DEFAULT NULL,
+  eventType VARCHAR(40) NOT NULL,
+  details TEXT DEFAULT NULL,
+  createdAt TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  INDEX idx_audit_created (createdAt),
+  INDEX idx_audit_event (eventType),
+  INDEX idx_audit_user (userId)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

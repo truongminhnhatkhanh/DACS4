@@ -178,11 +178,11 @@ def get_ai_chat_history(user_id: str, mock_id: str = "seeker_mock_heli", limit: 
             cur.execute(
                 """SELECT * FROM aiChatMessages 
                    WHERE sessionId = %s 
-                   ORDER BY createdAt ASC 
+                   ORDER BY createdAt DESC 
                    LIMIT %s""",
                 (session_id, limit)
             )
-            rows = cur.fetchall() or []
+            rows = list(reversed(cur.fetchall() or []))
         conn.close()
         return [normalize_ai_message(r) for r in rows]
     else:

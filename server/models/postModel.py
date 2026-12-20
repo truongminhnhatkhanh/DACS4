@@ -25,6 +25,11 @@ def normalize_post(post):
         ("userHasSaved", "user_has_saved"),
         ("savedAt", "saved_at"),
         ("reportCount", "report_count"),
+        ("aiCategory", "ai_category"),
+        ("aiSeverity", "ai_severity"),
+        ("reportType", "report_type"),
+        ("targetUserId", "target_user_id"),
+        ("postSnapshot", "post_snapshot"),
     ]
     for c, s in pairs:
         val = res.get(c) if c in res else res.get(s)
@@ -117,6 +122,8 @@ def create_post(
     is_private: bool = False,
     status: str = "PENDING",
     rejection_reason: str = None,
+    ai_category: str = None,
+    ai_severity: str = None,
 ):
     now_local = datetime.now()
     is_priv_val = 1 if is_private else 0
@@ -125,9 +132,9 @@ def create_post(
         conn = get_mysql_conn()
         with conn.cursor() as cur:
             cur.execute(
-                """INSERT INTO posts (id, userId, moodTag, content, imageUrl, isPrivate, status, rejectionReason, createdAt, updatedAt)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, NOW(), NOW())""",
-                (post_id, user_id, mood_tag, content, image_url, is_priv_val, status, rejection_reason),
+                """INSERT INTO posts (id, userId, moodTag, content, imageUrl, isPrivate, status, rejectionReason, aiCategory, aiSeverity, createdAt, updatedAt)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW(), NOW())""",
+                (post_id, user_id, mood_tag, content, image_url, is_priv_val, status, rejection_reason, ai_category, ai_severity),
             )
             cur.execute("SELECT * FROM posts WHERE id = %s", (post_id,))
             created_row = cur.fetchone()
@@ -143,6 +150,8 @@ def create_post(
             "isPrivate": is_private,
             "status": status,
             "rejectionReason": rejection_reason,
+            "aiCategory": ai_category,
+            "aiSeverity": ai_severity,
             "createdAt": now_local.isoformat(),
             "updatedAt": now_local.isoformat(),
         })
@@ -162,6 +171,10 @@ def create_post(
         "status": status,
         "rejection_reason": rejection_reason,
         "rejectionReason": rejection_reason,
+        "ai_category": ai_category,
+        "aiCategory": ai_category,
+        "ai_severity": ai_severity,
+        "aiSeverity": ai_severity,
         "created_at": now_local.isoformat(),
         "createdAt": now_local.isoformat(),
         "updated_at": now_local.isoformat(),
@@ -172,14 +185,29 @@ def create_post(
     return normalize_post(new_post)
 
 
-def update_post_status(post_id: str, status: str, rejection_reason: str = None):
+def update_post_status(
+    post_id: str,
+    status: str,
+    rejection_reason: str = None,
+    ai_category: str = None,
+    ai_severity: str = None,
+):
     now_local = datetime.now()
     if get_db_mode() == "mysql":
         conn = get_mysql_conn()
         with conn.cursor() as cur:
+            fields = ["status = %s", "rejectionReason = %s", "updatedAt = NOW()"]
+            params = [status, rejection_reason]
+            if ai_category is not None:
+                fields.append("aiCategory = %s")
+                params.append(ai_category)
+            if ai_severity is not None:
+                fields.append("aiSeverity = %s")
+                params.append(ai_severity)
+            params.append(post_id)
             cur.execute(
-                "UPDATE posts SET status = %s, rejectionReason = %s, updatedAt = NOW() WHERE id = %s",
-                (status, rejection_reason, post_id),
+                f"UPDATE posts SET {', '.join(fields)} WHERE id = %s",
+                tuple(params),
             )
         conn.close()
         return
@@ -190,6 +218,12 @@ def update_post_status(post_id: str, status: str, rejection_reason: str = None):
         post["status"] = status
         post["rejection_reason"] = rejection_reason
         post["rejectionReason"] = rejection_reason
+        if ai_category is not None:
+            post["ai_category"] = ai_category
+            post["aiCategory"] = ai_category
+        if ai_severity is not None:
+            post["ai_severity"] = ai_severity
+            post["aiSeverity"] = ai_severity
         post["updated_at"] = now_local.isoformat()
         post["updatedAt"] = now_local.isoformat()
         save_local_store(store)

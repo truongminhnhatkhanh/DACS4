@@ -22,6 +22,8 @@ ENV = os.getenv("NODE_ENV", os.getenv("APP_ENV", "development"))
 IS_RENDER = os.getenv("RENDER", "").lower() == "true" or bool(os.getenv("RENDER_EXTERNAL_URL"))
 IS_PRODUCTION = ENV.lower() == "production" or IS_RENDER
 PORT = int(os.getenv("PORT", "5000") or "5000")
+TCP_HOST = os.getenv("HELI_TCP_HOST", "0.0.0.0").strip() or "0.0.0.0"
+TCP_PORT = int(os.getenv("HELI_TCP_PORT", "9000") or "9000")
 RENDER_EXTERNAL_URL = os.getenv("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
 PUBLIC_URL = os.getenv("PUBLIC_URL", RENDER_EXTERNAL_URL or f"http://localhost:{PORT}").strip().rstrip("/")
 CLIENT_URL = os.getenv("CLIENT_URL", RENDER_EXTERNAL_URL or "http://localhost:5173").strip().rstrip("/")
