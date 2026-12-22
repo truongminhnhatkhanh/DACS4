@@ -2127,7 +2127,13 @@ class HeliClientApp:
                     return
                 msg = (res or {}).get("message") or {}
                 if msg.get("riskLevel") in ("WARNING", "DANGER"):
-                    self._show_safety_banner(msg["riskLevel"], "Phát hiện nội dung có dấu hiệu rủi ro/lừa đảo! Hãy cẩn trọng.", msg["riskLevel"] == "DANGER")
+                    safety = heuristic_risk_analysis(f"{my_name}: {text}")
+                    advice = (
+                        safety.get("advice")
+                        if safety.get("risk_level") in ("WARNING", "DANGER")
+                        else "Phát hiện nội dung có dấu hiệu rủi ro, lừa đảo hoặc ngôn từ thù ghét! Hãy cẩn trọng."
+                    )
+                    self._show_safety_banner(msg["riskLevel"], advice, bool(safety.get("emergency_alert")) or msg["riskLevel"] == "DANGER")
 
             self._run_bg(lambda: self.tcp.request("chat.relay.send", {"roomId": room_id, "text": text}), _sent)
 

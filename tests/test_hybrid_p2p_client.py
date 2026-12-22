@@ -653,3 +653,229 @@ def test_on_tcp_event_host_fifo_order_preserves_immediate_inbound_p2p_message(hy
             cwin.destroy()
         except Exception:
             pass
+
+
+def test_moderation_and_crisis_dialogs_fit_all_widgets_without_clipping(tk_root):
+    import tkinter as tk
+    from client.dialogs import show_ai_moderation_or_crisis_dialog, show_recovery_code_dialog
+    from shared.theme import apply_ttk_theme
+
+    apply_ttk_theme(tk_root)
+    host = tk.Toplevel(tk_root)
+    host.geometry("10x10+-3000+-3000")
+    host.update()
+    try:
+        for msg in (
+            "Nội dung chứa lời lẽ lăng mạ, tấn công cá nhân và quấy rối người khác.",
+            "[CRISIS_HOTLINE] Nội dung có dấu hiệu khủng hoảng hoặc tự gây hại. Liên hệ 111 hoặc 1900 6006.",
+        ):
+            win = show_ai_moderation_or_crisis_dialog(host, msg, title="Không thể gửi bình luận")
+            win.update()
+            try:
+                assert win.winfo_width() >= win.winfo_reqwidth()
+                assert win.winfo_height() >= win.winfo_reqheight()
+                card = win.winfo_children()[0]
+                for child in card.winfo_children():
+                    assert child.winfo_x() + child.winfo_width() <= card.winfo_width()
+                    assert child.winfo_y() + child.winfo_height() <= card.winfo_height()
+                    if child.winfo_class() == "TButton":
+                        assert child.winfo_height() >= child.winfo_reqheight()
+                        assert child.winfo_width() >= child.winfo_reqwidth()
+            finally:
+                win.destroy()
+
+        show_recovery_code_dialog(host, "HELI-ADMN-2026-SAFE")
+        rec_win = host.winfo_children()[-1]
+        rec_win.update()
+        try:
+            assert rec_win.winfo_width() >= rec_win.winfo_reqwidth()
+            assert rec_win.winfo_height() >= rec_win.winfo_reqheight()
+        finally:
+            rec_win.destroy()
+    finally:
+        host.destroy()
+
+
+def test_server_report_jump_to_reported_user_tab(hybrid_ui_env, tk_root):
+    from server.app import HeliServerApp
+    from server.models import postInteractionModel, postModel, userModel
+
+    win = tk.Toplevel(tk_root)
+    win.withdraw()
+    app = None
+    try:
+        app = HeliServerApp(win, auto_start=False, default_host="127.0.0.1", default_port=0)
+        app.tcp_server.auto_init_db = False
+
+        author = userModel.create_user("u_bad_post", "Tác Giả Vi Phạm", username="bad_author", password_hash="x")
+        peer_bad = userModel.create_user("u_bad_p2p", "Đối Phương Xấu", username="bad_p2p", password_hash="x")
+        reporter = userModel.create_user("u_rep_ok", "Người Báo Cáo", username="rep_ok", password_hash="x")
+        postModel.create_post("post_bad_1", author["id"], "Áp lực", "Bài viết vi phạm", status="APPROVED")
+        postInteractionModel.report_post("rep_post_jump", "post_bad_1", reporter["id"], "Ngôn từ thù ghét / Công kích")
+        postInteractionModel.report_p2p_chat(
+            "rep_p2p_jump",
+            reporter["id"],
+            peer_bad["id"],
+            "Lừa đảo tài chính / Dụ dỗ việc làm",
+            "[23:00] Đối Phương Xấu: chuyển khoản đi",
+        )
+
+        app._refresh_all_data()
+        assert _pump(
+            tk_root,
+            lambda: app.tree_reports.exists("rep_post_jump") and app.tree_reports.exists("rep_p2p_jump"),
+            timeout=5.0,
+        )
+
+        # Even if user search filter currently hides the reported user, jumping clears filter & selects them
+        app.user_search_var.set("non_matching_filter")
+        app.tree_reports.selection_set("rep_post_jump")
+        app._on_report_select()
+        app._jump_to_reported_user_tab()
+
+        assert _pump(
+            tk_root,
+            lambda: (
+                app.active_nav == "users"
+                and app.user_search_var.get() == ""
+                and app.tree_users.selection() == (author["id"],)
+            ),
+            timeout=5.0,
+        )
+
+        # Jump from P2P chat report also selects peer_bad
+        app.tree_reports.selection_set("rep_p2p_jump")
+        app._on_report_select()
+        app._jump_to_reported_user_tab()
+
+        assert _pump(
+            tk_root,
+            lambda: app.tree_users.selection() == (peer_bad["id"],),
+            timeout=5.0,
+        )
+    finally:
+        if app is not None:
+            app.shutdown()
+        try:
+            win.destroy()
+        except Exception:
+            pass
+
+
+def test_server_dashboard_layout_charts_and_controls(hybrid_ui_env, tk_root):
+    from server.app import HeliServerApp, _classify_tcp_action_group, _format_uptime
+    from server.models import postModel, userModel
+
+    assert _classify_tcp_action_group("auth.login") == "AUTH"
+    assert _classify_tcp_action_group("posts.create") == "POSTS"
+    assert _classify_tcp_action_group("chat.p2p.status") == "CHAT"
+    assert _classify_tcp_action_group("ai.chat") == "AI"
+    assert _classify_tcp_action_group("mood.checkin") == "OTHER"
+    assert _format_uptime(3665) == "01:01:05"
+
+    win = tk.Toplevel(tk_root)
+    win.withdraw()
+    app = None
+    try:
+        app = HeliServerApp(win, auto_start=False, default_host="127.0.0.1", default_port=0)
+        app.tcp_server.auto_init_db = False
+
+        assert app.active_nav == "dashboard"
+        assert str(app.btn_start.cget("state")) == "normal"
+        assert str(app.btn_stop.cget("state")) == "disabled"
+
+        u = userModel.create_user("u_dash", "User Dash", username="udash", password_hash="x")
+        postModel.create_post("p_app", u["id"], "Vui vẻ", "Bài duyệt", status="APPROVED")
+        postModel.create_post("p_rej", u["id"], "Áp lực", "Bài từ chối", status="REJECTED")
+
+        app.start_server()
+        assert _pump(tk_root, lambda: app.tcp_server.running, timeout=5.0)
+        assert _pump(tk_root, lambda: str(app.btn_stop.cget("state")) == "normal", timeout=3.0)
+        assert str(app.btn_start.cget("state")) == "disabled"
+
+        app._refresh_all_data()
+        assert _pump(tk_root, lambda: len(app._posts_cache) >= 2, timeout=5.0)
+        app._tick_dashboard_metrics(reschedule=False)
+        tk_root.update_idletasks()
+
+        assert len(app.traffic_canvas.find_all()) > 0
+        assert len(app.donut_canvas.find_all()) > 0
+        assert all(len(cv.find_all()) > 0 for cv in app._spark_canvases.values())
+
+        for key in ("peers", "rooms", "posts", "reports", "users", "ai", "packets", "dashboard"):
+            app._select_nav(key)
+            assert app.active_nav == key
+
+        app.stop_server()
+        assert _pump(tk_root, lambda: not app.tcp_server.running, timeout=5.0)
+        assert _pump(tk_root, lambda: str(app.btn_start.cget("state")) == "normal", timeout=3.0)
+    finally:
+        if app is not None:
+            app.shutdown()
+        try:
+            win.destroy()
+        except Exception:
+            pass
+
+
+def test_server_report_detail_shows_p2p_messages_and_post_comments_inline(hybrid_ui_env, tk_root):
+    from server.app import HeliServerApp
+    from server.models import commentModel, postInteractionModel, postModel, userModel
+
+    win = tk.Toplevel(tk_root)
+    win.withdraw()
+    app = None
+    try:
+        app = HeliServerApp(win, auto_start=False, default_host="127.0.0.1", default_port=0)
+        app.tcp_server.auto_init_db = False
+
+        author = userModel.create_user("u_ev_auth", "Tác Giả Evidence", username="uevauth", password_hash="x")
+        rep_user = userModel.create_user("u_ev_rep", "Người Tố Cáo", username="uevrep", password_hash="x")
+        p = postModel.create_post(
+            "p_ev_1",
+            author["id"],
+            "Áp lực",
+            "Nội dung bài bị báo cáo có kèm bình luận",
+            status="APPROVED",
+            ai_category="HATE_SPEECH",
+            ai_severity="MEDIUM",
+        )
+        commentModel.create_comment("c_ev_1", p["id"], rep_user["anonymousName"], "Bình luận vi phạm kèm theo bài", user_id=rep_user["id"])
+        postInteractionModel.report_post("rep_ev_post", p["id"], rep_user["id"], "Ngôn từ thù ghét", details="Xem kèm comment")
+        postInteractionModel.report_p2p_chat(
+            "rep_ev_p2p",
+            rep_user["id"],
+            author["id"],
+            "Ngôn từ thù ghét",
+            "[12:01] Tác Giả Evidence: Tin nhắn 1\n[12:02] Tác Giả Evidence: Tin nhắn 2",
+        )
+
+        app._refresh_reports_table()
+        assert _pump(
+            tk_root,
+            lambda: app.tree_reports.exists("rep_ev_post") and app.tree_reports.exists("rep_ev_p2p"),
+            timeout=5.0,
+        )
+
+        app.tree_reports.selection_set("rep_ev_post")
+        app._on_report_select()
+        post_detail = app.txt_report_detail.get("1.0", "end")
+        assert "NỘI DUNG BÀI VIẾT BỊ BÁO CÁO" in post_detail
+        assert "Nội dung bài bị báo cáo có kèm bình luận" in post_detail
+        assert "HATE_SPEECH / MEDIUM" in post_detail
+        assert "Bình luận vi phạm kèm theo bài" in post_detail
+
+        app.tree_reports.selection_set("rep_ev_p2p")
+        app._on_report_select()
+        p2p_detail = app.txt_report_detail.get("1.0", "end")
+        assert "CHỨNG CỨ CHAT P2P ĐÍNH KÈM" in p2p_detail
+        assert "[Chứng cứ Chat P2P]" not in p2p_detail
+        assert "[12:01] Tác Giả Evidence: Tin nhắn 1" in p2p_detail
+        assert "[12:02] Tác Giả Evidence: Tin nhắn 2" in p2p_detail
+    finally:
+        if app is not None:
+            app.shutdown()
+        try:
+            win.destroy()
+        except Exception:
+            pass

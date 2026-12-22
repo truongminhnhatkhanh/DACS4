@@ -302,7 +302,10 @@ def resolve_report_admin(
         if get_db_mode() == "mysql":
             conn = get_mysql_conn()
             with conn.cursor() as cur:
-                cur.execute("UPDATE postReports SET postSnapshot = %s WHERE id = %s", (snap, report_id))
+                cur.execute(
+                    "UPDATE postReports SET postSnapshot = %s, targetUserId = COALESCE(targetUserId, %s) WHERE id = %s",
+                    (snap, author_id, report_id),
+                )
             conn.close()
         else:
             with _store_lock:
@@ -311,6 +314,9 @@ def resolve_report_admin(
                 for r in store.get(key, []):
                     if r.get("id") == report_id:
                         r["postSnapshot"] = snap
+                        if not (r.get("targetUserId") or r.get("target_user_id")) and author_id:
+                            r["targetUserId"] = author_id
+                            r["target_user_id"] = author_id
                         save_local_store(store)
                         break
         delete_post(post_id, user_id=None, is_admin=True)

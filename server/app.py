@@ -5,6 +5,7 @@ import datetime
 import queue
 import socket
 import threading
+import time
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
 from tkinter import messagebox, simpledialog, ttk
@@ -14,7 +15,6 @@ from shared.assets import load_pil_image, pil_to_photo_image
 from shared.theme import (
     COLORS,
     FONTS,
-    ScrollableFrame,
     apply_ttk_theme,
     bind_tk_lifecycle_cleanup,
     center_window,
@@ -24,6 +24,7 @@ from shared.theme import (
     make_card,
 )
 from server.config import env
+from server.config.db import get_db_mode
 from server.models.adminInspectorModel import (
     get_ai_session_messages_admin,
     get_recent_server_events,
@@ -35,6 +36,7 @@ from server.models.postInteractionModel import get_post_reports
 from server.models.postModel import get_all_posts_admin, get_post_by_id
 from server.models.safetyModel import get_recent_safety_logs
 from server.models.userModel import get_all_users_admin
+from server.services.geminiClient import is_ai_configured
 from server.tcp.tcp_server import HeliTcpServer
 
 AI_P2P_AUDIT_EVENT_TYPES = (
@@ -48,6 +50,157 @@ AI_P2P_AUDIT_EVENT_TYPES = (
     "TRACKER_METADATA_CLOSED",
 )
 _AI_P2P_AUDIT_SET = set(AI_P2P_AUDIT_EVENT_TYPES)
+_ALERT_EVENT_TYPES = frozenset({
+    "AI_MOD_REJECTED",
+    "AI_MOD_CRISIS",
+    "AI_COMMENT_REJECTED",
+    "REPORT_CREATED",
+    "P2P_REPORT_CREATED",
+    "SAFETY_ALERT",
+    "SUSPEND",
+    "KICK",
+})
+_TCP_ACTION_PREFIXES = (
+    ("auth.", "AUTH"),
+    ("posts.", "POSTS"),
+    ("chat.", "CHAT"),
+    ("ai.", "AI"),
+)
+
+
+def _classify_tcp_action_group(action: Optional[str]) -> str:
+    """Map a HELI-TCP/1.0 action name into a high-level dashboard category."""
+    clean = str(action or "").strip().lower()
+    for prefix, group in _TCP_ACTION_PREFIXES:
+        if clean.startswith(prefix):
+            return group
+    return "OTHER"
+
+
+def _format_uptime(seconds: float) -> str:
+    """Format elapsed server uptime seconds as HH:MM:SS."""
+    total = max(0, int(seconds))
+    hrs, rem = divmod(total, 3600)
+    mins, secs = divmod(rem, 60)
+    return f"{hrs:02d}:{mins:02d}:{secs:02d}"
+
+
+def _draw_sparkline(canvas: tk.Canvas, values: list[int], stroke: str) -> None:
+    """Render a compact trend polyline inside a KPI card canvas."""
+    try:
+        if not canvas.winfo_exists():
+            return
+        canvas.delete("all")
+        w = max(72, int(canvas.winfo_width() or 78))
+        h = max(24, int(canvas.winfo_height() or 28))
+        pts = list(values or [0])
+        if len(pts) == 1:
+            pts = [pts[0], pts[0]]
+        max_v = max(1, max(pts))
+        coords: list[float] = []
+        pad_x, pad_y = 4, 4
+        span_x = max(1, w - pad_x * 2)
+        span_y = max(1, h - pad_y * 2)
+        for idx, val in enumerate(pts):
+            x = pad_x + (idx / max(1, len(pts) - 1)) * span_x
+            y = (h - pad_y) - (val / max_v) * span_y
+            coords.extend((x, y))
+        canvas.create_line(*coords, fill=stroke, width=2, smooth=False)
+        lx, ly = coords[-2], coords[-1]
+        canvas.create_oval(lx - 2.5, ly - 2.5, lx + 2.5, ly + 2.5, fill=stroke, outline="")
+    except tk.TclError:
+        pass
+
+
+def _draw_traffic_chart(canvas: tk.Canvas, samples: list[tuple[str, int, int]]) -> None:
+    """Draw real-time HELI-TCP packet rate and alert series on a Tk Canvas."""
+    try:
+        if not canvas.winfo_exists():
+            return
+        canvas.delete("all")
+        w = max(360, int(canvas.winfo_width() or 560))
+        h = max(150, int(canvas.winfo_height() or 185))
+        left, right, top, bottom = 40, w - 16, 16, h - 26
+        plot_w = max(10, right - left)
+        plot_h = max(10, bottom - top)
+
+        pts = samples or [("--:--:--", 0, 0), ("--:--:--", 0, 0)]
+        if len(pts) == 1:
+            pts = [pts[0], pts[0]]
+
+        max_val = max(4, max(max(p[1], p[2]) for p in pts))
+        for step_idx in range(5):
+            val = round(max_val * step_idx / 4)
+            y = bottom - (step_idx / 4) * plot_h
+            dash_opt = () if step_idx == 0 else (3, 3)
+            line_col = COLORS["border"] if step_idx == 0 else "#e2e8f0"
+            canvas.create_line(left, y, right, y, fill=line_col, dash=dash_opt)
+            canvas.create_text(left - 8, y, text=str(val), anchor="e", font=("Segoe UI", 8), fill=COLORS["text_muted"])
+
+        total_coords: list[float] = []
+        alert_coords: list[float] = []
+        for idx, (_ts, pkts, alerts) in enumerate(pts):
+            x = left + (idx / max(1, len(pts) - 1)) * plot_w
+            y_pkt = bottom - (pkts / max_val) * plot_h
+            y_alt = bottom - (alerts / max_val) * plot_h
+            total_coords.extend((x, y_pkt))
+            alert_coords.extend((x, y_alt))
+
+        poly_coords = [left, bottom, *total_coords, right, bottom]
+        canvas.create_polygon(*poly_coords, fill=COLORS["primary_soft"], outline="")
+        canvas.create_line(*total_coords, fill=COLORS["primary"], width=2.5)
+        canvas.create_line(*alert_coords, fill=COLORS["danger"], width=2)
+
+        for idx, (x, y) in enumerate(zip(total_coords[0::2], total_coords[1::2])):
+            if idx == len(pts) - 1 or idx % 4 == 0:
+                canvas.create_oval(x - 2.5, y - 2.5, x + 2.5, y + 2.5, fill=COLORS["primary_dark"], outline="")
+
+        label_indices = sorted({0, len(pts) // 2, len(pts) - 1})
+        for idx in label_indices:
+            x = left + (idx / max(1, len(pts) - 1)) * plot_w
+            anchor = "w" if idx == 0 else ("e" if idx == len(pts) - 1 else "center")
+            canvas.create_text(x, bottom + 13, text=pts[idx][0], anchor=anchor, font=("Segoe UI", 8), fill=COLORS["text_muted"])
+    except tk.TclError:
+        pass
+
+
+def _draw_moderation_donut(canvas: tk.Canvas, approved: int, pending: int, rejected: int) -> None:
+    """Draw a donut chart summarizing post AI moderation breakdown."""
+    try:
+        if not canvas.winfo_exists():
+            return
+        canvas.delete("all")
+        w = max(140, int(canvas.winfo_width() or 180))
+        h = max(130, int(canvas.winfo_height() or 150))
+        size = min(w, h) - 24
+        cx, cy = w // 2, h // 2
+        r = max(34, size // 2)
+        bbox = (cx - r, cy - r, cx + r, cy + r)
+        ring_w = 16
+
+        total = approved + pending + rejected
+        if total <= 0:
+            canvas.create_oval(*bbox, outline=COLORS["border"], width=ring_w)
+        else:
+            start_deg = 90.0
+            segments = (
+                (approved, COLORS["primary"]),
+                (pending, COLORS["warning"]),
+                (rejected, COLORS["danger"]),
+            )
+            non_zero = [seg for seg in segments if seg[0] > 0]
+            if len(non_zero) == 1:
+                canvas.create_oval(*bbox, outline=non_zero[0][1], width=ring_w)
+            else:
+                for count, color in non_zero:
+                    extent = -(count / total) * 360.0
+                    canvas.create_arc(*bbox, start=start_deg, extent=extent, style="arc", outline=color, width=ring_w)
+                    start_deg += extent
+
+        canvas.create_text(cx, cy - 8, text=str(total), font=("Segoe UI", 16, "bold"), fill=COLORS["text"])
+        canvas.create_text(cx, cy + 12, text="Bài viết", font=("Segoe UI", 8), fill=COLORS["text_muted"])
+    except tk.TclError:
+        pass
 
 
 def _format_p2p_mode_label(mode: Optional[str]) -> str:
@@ -150,12 +303,21 @@ class HeliServerApp:
         self._loop_thread: Optional[threading.Thread] = None
         self._shutting_down = False
         self._after_id: Optional[str] = None
+        self._tick_after_id: Optional[str] = None
 
         self.tcp_server = HeliTcpServer(on_ui_event=self._enqueue_ui_event, auto_init_db=True)
 
         self.host_var = tk.StringVar(master=self.root, value=default_host)
         self.port_var = tk.StringVar(master=self.root, value=str(default_port))
-        self.status_var = tk.StringVar(master=self.root, value="ĐANG DỪNG")
+        self.status_var = tk.StringVar(master=self.root, value="○ SERVER OFF")
+        self.sidebar_state_var = tk.StringVar(master=self.root, value="STOPPED")
+        self.uptime_var = tk.StringVar(master=self.root, value="00:00:00")
+        self.rate_var = tk.StringVar(master=self.root, value="0 gói/s")
+        self.db_status_var = tk.StringVar(master=self.root, value="⏳ Đang kết nối...")
+        self.ai_status_var = tk.StringVar(
+            master=self.root,
+            value=f"● AI: {env.GEMINI_MODEL}" if is_ai_configured else "○ Heuristic Offline",
+        )
         self.stats_var = tk.StringVar(
             master=self.root,
             value="Online: 0 | P2P Direct: 0 | Relay Live: 0 | Báo cáo chờ: 0 | Gói TCP: 0",
@@ -165,9 +327,45 @@ class HeliServerApp:
             "online": tk.StringVar(master=self.root, value="0"),
             "direct": tk.StringVar(master=self.root, value="0"),
             "relay": tk.StringVar(master=self.root, value="0"),
+            "rooms": tk.StringVar(master=self.root, value="0"),
             "reports": tk.StringVar(master=self.root, value="0"),
             "packets": tk.StringVar(master=self.root, value="0"),
         }
+        self._donut_vars: dict[str, tk.StringVar] = {
+            "approved": tk.StringVar(master=self.root, value="0"),
+            "pending": tk.StringVar(master=self.root, value="0"),
+            "rejected": tk.StringVar(master=self.root, value="0"),
+            "crisis": tk.StringVar(master=self.root, value="0"),
+        }
+        self._action_counts: dict[str, int] = {"AUTH": 0, "POSTS": 0, "CHAT": 0, "AI": 0, "OTHER": 0}
+        self._action_vars: dict[str, tk.StringVar] = {
+            k: tk.StringVar(master=self.root, value="0") for k in self._action_counts
+        }
+        self._nav_badge_vars: dict[str, tk.StringVar] = {
+            "peers": tk.StringVar(master=self.root, value="0"),
+            "rooms": tk.StringVar(master=self.root, value="0"),
+            "posts": tk.StringVar(master=self.root, value="0"),
+            "reports": tk.StringVar(master=self.root, value="0"),
+            "users": tk.StringVar(master=self.root, value="0"),
+            "packets": tk.StringVar(master=self.root, value="0"),
+        }
+
+        self._server_started_at: Optional[float] = None
+        self._last_tick_packets: int = 0
+        self._sec_alert_counter: int = 0
+        self._traffic_samples: list[tuple[str, int, int]] = [
+            (datetime.datetime.now().strftime("%H:%M:%S"), 0, 0) for _ in range(8)
+        ]
+        self._spark_history: dict[str, list[int]] = {
+            "online": [0] * 10,
+            "rooms": [0] * 10,
+            "reports": [0] * 10,
+            "rate": [0] * 10,
+        }
+        self._spark_canvases: dict[str, tk.Canvas] = {}
+        self._nav_buttons: dict[str, tk.Button] = {}
+        self._views: dict[str, tk.Frame] = {}
+        self.active_nav: str = "dashboard"
 
         self._selected_room_id: Optional[str] = None
         self._posts_cache: list[dict[str, Any]] = []
@@ -182,6 +380,7 @@ class HeliServerApp:
         self._build_ui()
         self._start_asyncio_thread()
         self._after_id = self.root.after(100, self._drain_ui_queue)
+        self._tick_after_id = self.root.after(1000, self._tick_dashboard_metrics)
         bind_tk_lifecycle_cleanup(self.root, self)
 
         if auto_start:
@@ -242,12 +441,19 @@ class HeliServerApp:
             except Exception:
                 pass
         elif kind == "server_started":
-            self.status_var.set(f"ĐANG CHẠY ({data['host']}:{data['port']})")
-            self.btn_toggle.configure(text="⏹ Dừng TCP Server", style="Danger.TButton")
+            self._server_started_at = time.monotonic()
+            self._last_tick_packets = self.tcp_server.total_packets
+            self.status_var.set(f"● SERVER ON : {data['port']}")
+            self.sidebar_state_var.set("LISTENING")
+            self._apply_server_running_ui(True)
+            self._update_db_status_badge()
             self._refresh_all_data()
         elif kind == "server_stopped":
-            self.status_var.set("ĐÃ DỪNG")
-            self.btn_toggle.configure(text="▶ Khởi động TCP Server", style="Primary.TButton")
+            self._server_started_at = None
+            self.uptime_var.set("00:00:00")
+            self.status_var.set("○ SERVER OFF")
+            self.sidebar_state_var.set("STOPPED")
+            self._apply_server_running_ui(False)
             flags["clients"] = True
             flags["rooms"] = True
         elif kind in ("client_connected", "client_disconnected"):
@@ -270,6 +476,8 @@ class HeliServerApp:
             flags["posts"] = True
             flags["logs"] = True
         elif kind in ("report_created", "reports_updated"):
+            if kind == "report_created":
+                self._sec_alert_counter += 1
             flags["reports"] = True
             flags["posts"] = True
             flags["logs"] = True
@@ -278,12 +486,18 @@ class HeliServerApp:
             flags["clients"] = True
             flags["logs"] = True
         elif kind in ("ai_chat_turn", "safety_alert", "mood_updated"):
+            if kind == "safety_alert":
+                self._sec_alert_counter += 1
             flags["logs"] = True
         elif kind == "packet":
             self._append_packet_row(data)
             pkt_dir = data.get("dir")
-            pkt_label = data.get("label")
+            pkt_label = str(data.get("label") or "")
             pkt_cid = str(data.get("connId") or "")
+            if pkt_dir == "IN":
+                grp = _classify_tcp_action_group(pkt_label)
+                self._action_counts[grp] = self._action_counts.get(grp, 0) + 1
+                self._action_vars[grp].set(str(self._action_counts[grp]))
             if pkt_dir == "IN" and pkt_label in (
                 "posts.comments.create",
                 "posts.create",
@@ -337,142 +551,468 @@ class HeliServerApp:
 
     # ---- BUILD UI ----
     def _build_ui(self) -> None:
-        # Top clean white Dashboard Header (Web Admin style)
+        self._build_header()
+
+        body = tk.Frame(self.root, bg=COLORS["bg_app"])
+        body.pack(fill="both", expand=True)
+
+        self._build_sidebar(body)
+
+        self.content_area = tk.Frame(body, bg=COLORS["bg_app"], padx=14, pady=12)
+        self.content_area.pack(side="left", fill="both", expand=True)
+
+        self._build_view_dashboard()
+        self._build_view_clients()
+        self._build_view_rooms()
+        self._build_view_posts()
+        self._build_view_reports()
+        self._build_view_users()
+        self._build_view_ai()
+        self._build_view_packets()
+
+        self._select_nav("dashboard")
+        self._apply_server_running_ui(False)
+        self._update_db_status_badge()
+
+    def _build_header(self) -> None:
         header = tk.Frame(
             self.root,
             bg=COLORS["bg_navbar"],
-            padx=20,
-            pady=12,
+            padx=18,
+            pady=10,
             highlightbackground=COLORS["border"],
             highlightthickness=1,
         )
         header.pack(fill="x")
 
-        title_row = tk.Frame(header, bg=COLORS["bg_navbar"])
-        title_row.pack(fill="x")
-
-        brand_left = tk.Frame(title_row, bg=COLORS["bg_navbar"])
+        brand_left = tk.Frame(header, bg=COLORS["bg_navbar"])
         brand_left.pack(side="left")
         make_badge(brand_left, "🛡️", "#ffffff", COLORS["primary_dark"], padx=8, pady=4).pack(side="left")
+        title_box = tk.Frame(brand_left, bg=COLORS["bg_navbar"])
+        title_box.pack(side="left", padx=(8, 0))
         tk.Label(
-            brand_left,
-            text=" HELI SERVER MANAGER",
+            title_box,
+            text="HELI SERVER CONTROL",
             bg=COLORS["bg_navbar"],
             fg="#064e3b",
             font=FONTS["title"],
-        ).pack(side="left", padx=(6, 0))
+        ).pack(anchor="w")
         tk.Label(
-            brand_left,
-            text="  •  TCP Tracker & Điều phối Hybrid P2P LAN",
+            title_box,
+            text="Pure TCP Tracker & Hybrid P2P  •  Giao thức HELI-TCP/1.0",
             bg=COLORS["bg_navbar"],
             fg=COLORS["text_muted"],
+            font=("Segoe UI", 8),
+        ).pack(anchor="w")
+
+        right_pills = tk.Frame(header, bg=COLORS["bg_navbar"])
+        right_pills.pack(side="right")
+
+        make_pill_btn = tk.Button(
+            right_pills,
+            text="📊 Tổng quan",
+            command=lambda: self._select_nav("dashboard"),
+            bg=COLORS["info_soft"],
+            fg=COLORS["info"],
+            activebackground="#dbeafe",
+            activeforeground=COLORS["info"],
             font=FONTS["small_bold"],
-        ).pack(side="left")
+            bd=0,
+            relief="flat",
+            highlightbackground="#bfdbfe",
+            highlightthickness=1,
+            padx=8,
+            pady=3,
+            cursor="hand2",
+        )
+        make_pill_btn.pack(side="left", padx=(0, 6))
 
         lan_ips = detect_lan_ips()
-        lan_text = "  |  ".join(lan_ips)
-        ip_pill = tk.Label(
-            title_row,
-            text=f"IP LAN kết nối: {lan_text}",
+        lan_text = lan_ips[0] if lan_ips else "127.0.0.1"
+        tk.Label(
+            right_pills,
+            text=f"🌐 LAN: {lan_text}",
+            bg=COLORS["bg_app"],
+            fg=COLORS["text"],
+            font=FONTS["mono"],
+            padx=8,
+            pady=3,
+            highlightbackground=COLORS["border"],
+            highlightthickness=1,
+        ).pack(side="left", padx=(0, 6))
+
+        tk.Label(
+            right_pills,
+            textvariable=self.db_status_var,
             bg=COLORS["primary_soft"],
             fg=COLORS["primary_dark"],
             font=FONTS["small_bold"],
-            padx=12,
-            pady=4,
+            padx=8,
+            pady=3,
             highlightbackground=COLORS["border_mint"],
             highlightthickness=1,
-        )
-        ip_pill.pack(side="left", padx=16)
+        ).pack(side="left", padx=(0, 6))
 
+        ai_bg = COLORS["primary_soft"] if is_ai_configured else COLORS["bg_subtle"]
+        ai_fg = COLORS["primary_dark"] if is_ai_configured else COLORS["text_muted"]
+        ai_bd = COLORS["border_mint"] if is_ai_configured else COLORS["border"]
         tk.Label(
-            title_row,
+            right_pills,
+            textvariable=self.ai_status_var,
+            bg=ai_bg,
+            fg=ai_fg,
+            font=FONTS["small_bold"],
+            padx=8,
+            pady=3,
+            highlightbackground=ai_bd,
+            highlightthickness=1,
+        ).pack(side="left", padx=(0, 6))
+
+        self._header_status_lbl = tk.Label(
+            right_pills,
             textvariable=self.status_var,
-            bg=COLORS["primary_soft"],
-            fg=COLORS["primary_dark"],
+            bg=COLORS["danger"],
+            fg="#ffffff",
             font=FONTS["small_bold"],
-            padx=12,
-            pady=4,
-            highlightbackground=COLORS["border_mint"],
+            padx=10,
+            pady=3,
+        )
+        self._header_status_lbl.pack(side="left")
+
+    def _build_sidebar(self, parent: tk.Misc) -> None:
+        sidebar = tk.Frame(
+            parent,
+            bg=COLORS["bg_card"],
+            width=260,
+            padx=10,
+            pady=10,
+            highlightbackground=COLORS["border"],
             highlightthickness=1,
-        ).pack(side="right")
-
-        # Server Controls & Quick Bind Bar
-        ctrl_row = tk.Frame(header, bg=COLORS["bg_app"], padx=12, pady=8, highlightbackground=COLORS["border"], highlightthickness=1)
-        ctrl_row.pack(fill="x", pady=(10, 0))
-
-        tk.Label(ctrl_row, text="Bind Host:", bg=COLORS["bg_app"], fg=COLORS["text_muted"], font=FONTS["small_bold"]).pack(side="left")
-        ttk.Entry(ctrl_row, textvariable=self.host_var, width=16).pack(side="left", padx=(6, 12))
-
-        tk.Label(ctrl_row, text="TCP Port:", bg=COLORS["bg_app"], fg=COLORS["text_muted"], font=FONTS["small_bold"]).pack(side="left")
-        ttk.Entry(ctrl_row, textvariable=self.port_var, width=8).pack(side="left", padx=(6, 12))
-
-        self.btn_toggle = ttk.Button(
-            ctrl_row,
-            text="▶ Khởi động TCP Server",
-            style="Primary.TButton",
-            command=self.toggle_server,
         )
-        self.btn_toggle.pack(side="left", padx=(0, 8))
+        sidebar.pack(side="left", fill="y")
+        sidebar.pack_propagate(False)
 
-        ttk.Button(ctrl_row, text="↻ Làm mới dữ liệu", style="Secondary.TButton", command=self._refresh_all_data).pack(
-            side="left", padx=(0, 12)
+        # Control Card
+        ctrl = make_card(sidebar, pad=10, bg=COLORS["bg_app"], border_color=COLORS["border"])
+        ctrl.pack(fill="x", pady=(0, 10))
+        ctrl_top = tk.Frame(ctrl, bg=COLORS["bg_app"])
+        ctrl_top.pack(fill="x", pady=(0, 6))
+        tk.Label(ctrl_top, text="⚙️ Điều khiển Server", bg=COLORS["bg_app"], fg=COLORS["text"], font=FONTS["small_bold"]).pack(side="left")
+        self._sidebar_state_lbl = tk.Label(
+            ctrl_top,
+            textvariable=self.sidebar_state_var,
+            bg=COLORS["bg_app"],
+            fg=COLORS["danger"],
+            font=("Segoe UI", 8, "bold"),
         )
+        self._sidebar_state_lbl.pack(side="right")
 
+        bind_row = tk.Frame(ctrl, bg=COLORS["bg_app"])
+        bind_row.pack(fill="x", pady=(0, 8))
+        left_b = tk.Frame(bind_row, bg=COLORS["bg_app"])
+        left_b.pack(side="left", fill="x", expand=True, padx=(0, 6))
+        tk.Label(left_b, text="Bind Host", bg=COLORS["bg_app"], fg=COLORS["text_muted"], font=("Segoe UI", 8)).pack(anchor="w")
+        ttk.Entry(left_b, textvariable=self.host_var, width=14).pack(fill="x")
+
+        right_b = tk.Frame(bind_row, bg=COLORS["bg_app"])
+        right_b.pack(side="left")
+        tk.Label(right_b, text="TCP Port", bg=COLORS["bg_app"], fg=COLORS["text_muted"], font=("Segoe UI", 8)).pack(anchor="w")
+        ttk.Entry(right_b, textvariable=self.port_var, width=7).pack()
+
+        btn_pair = tk.Frame(ctrl, bg=COLORS["bg_app"])
+        btn_pair.pack(fill="x", pady=(0, 6))
+        self.btn_start = ttk.Button(btn_pair, text="▶ Bật", style="Primary.TButton", command=self.start_server)
+        self.btn_start.pack(side="left", fill="x", expand=True, padx=(0, 4))
+        self.btn_stop = ttk.Button(btn_pair, text="⏹ Tắt", style="Danger.TButton", command=self.stop_server)
+        self.btn_stop.pack(side="left", fill="x", expand=True)
+
+        ttk.Button(ctrl, text="↻ Làm mới toàn bộ dữ liệu", style="Secondary.TButton", command=self._refresh_all_data).pack(fill="x")
+
+        # Grouped Navigation Menu
+        nav_groups = (
+            (
+                "ĐIỀU HÀNH & GIÁM SÁT",
+                (
+                    ("dashboard", "📊 Dashboard Tổng quan", None),
+                    ("peers", "🖥️ Peers Online", "peers"),
+                    ("rooms", "💬 Phòng Hybrid P2P & Relay", "rooms"),
+                ),
+            ),
+            (
+                "KIỂM DUYỆT & TÀI KHOẢN",
+                (
+                    ("posts", "📝 Bài đăng & Bình luận", "posts"),
+                    ("reports", "🚨 Báo cáo Vi phạm", "reports"),
+                    ("users", "👥 Tất cả Tài khoản", "users"),
+                ),
+            ),
+            (
+                "AI & MẠNG TCP",
+                (
+                    ("ai", "🤖 AI Audit & Safety Shield", None),
+                    ("packets", "📡 Live TCP Packets", "packets"),
+                ),
+            ),
+        )
+        nav_wrap = tk.Frame(sidebar, bg=COLORS["bg_card"])
+        nav_wrap.pack(fill="both", expand=True)
+
+        for grp_idx, (grp_title, items) in enumerate(nav_groups):
+            tk.Label(
+                nav_wrap,
+                text=grp_title,
+                bg=COLORS["bg_card"],
+                fg=COLORS["text_muted"],
+                font=("Segoe UI", 8, "bold"),
+            ).pack(anchor="w", padx=4, pady=(8 if grp_idx > 0 else 2, 3))
+            for key, label, badge_key in items:
+                row_btn = tk.Frame(nav_wrap, bg=COLORS["bg_card"])
+                row_btn.pack(fill="x", pady=1)
+                btn = tk.Button(
+                    row_btn,
+                    text=label,
+                    anchor="w",
+                    bg=COLORS["bg_card"],
+                    fg=COLORS["text"],
+                    activebackground=COLORS["primary_soft"],
+                    activeforeground=COLORS["primary_dark"],
+                    font=FONTS["small_bold"],
+                    bd=0,
+                    relief="flat",
+                    padx=10,
+                    pady=6,
+                    cursor="hand2",
+                    highlightthickness=1,
+                    highlightbackground=COLORS["bg_card"],
+                    command=lambda k=key: self._select_nav(k),
+                )
+                btn.pack(side="left", fill="x", expand=True)
+                self._nav_buttons[key] = btn
+                if badge_key and badge_key in self._nav_badge_vars:
+                    badge_bg = COLORS["danger_soft"] if badge_key == "reports" else COLORS["bg_subtle"]
+                    badge_fg = COLORS["danger"] if badge_key == "reports" else COLORS["text_muted"]
+                    tk.Label(
+                        row_btn,
+                        textvariable=self._nav_badge_vars[badge_key],
+                        bg=badge_bg,
+                        fg=badge_fg,
+                        font=("Segoe UI", 8, "bold"),
+                        padx=6,
+                        pady=2,
+                    ).pack(side="right", padx=(4, 0))
+
+        # Bottom Live Stats Box
+        foot = make_card(sidebar, pad=10, bg=COLORS["bg_app"], border_color=COLORS["border"])
+        foot.pack(fill="x", side="bottom", pady=(8, 0))
+        tk.Label(foot, text="📈 Thống kê nhanh", bg=COLORS["bg_app"], fg=COLORS["text"], font=FONTS["small_bold"]).pack(anchor="w", pady=(0, 4))
+        for label_txt, var, val_fg in (
+            ("Uptime:", self.uptime_var, COLORS["text"]),
+            ("Tốc độ:", self.rate_var, COLORS["info"]),
+            ("Gói TCP:", self._kpi_vars["packets"], COLORS["primary_dark"]),
+        ):
+            r = tk.Frame(foot, bg=COLORS["bg_app"])
+            r.pack(fill="x", pady=1)
+            tk.Label(r, text=label_txt, bg=COLORS["bg_app"], fg=COLORS["text_muted"], font=("Segoe UI", 8)).pack(side="left")
+            tk.Label(r, textvariable=var, bg=COLORS["bg_app"], fg=val_fg, font=("Segoe UI", 8, "bold")).pack(side="right")
         tk.Label(
-            ctrl_row,
+            foot,
             textvariable=self.stats_var,
             bg=COLORS["bg_app"],
             fg=COLORS["text_muted"],
-            font=FONTS["small_bold"],
-        ).pack(side="right")
+            font=("Segoe UI", 7),
+            wraplength=235,
+            justify="left",
+        ).pack(anchor="w", pady=(4, 0))
 
-        # 5 KPI Metric Cards Row (matches 08_admin_dashboard)
-        kpi_wrap = tk.Frame(self.root, bg=COLORS["bg_app"], padx=20, pady=10)
-        kpi_wrap.pack(fill="x")
-        kpi_defs = [
-            ("online", "Peers Đang Online", "Kết nối Socket TCP", COLORS["primary_soft"], COLORS["border_mint"], COLORS["primary_dark"]),
-            ("direct", "Phòng P2P Direct", "0-byte truyền thẳng LAN", COLORS["primary_soft"], COLORS["border_mint"], "#047857"),
-            ("relay", "Phòng Relay RAM", "Chuyển tiếp an toàn tạm thời", COLORS["warning_soft"], "#fde68a", COLORS["warning"]),
-            ("reports", "Báo cáo Chờ xử lý", "Cần Admin kiểm duyệt", COLORS["danger_soft"], "#fecaca", COLORS["danger"]),
-            ("packets", "Tổng Gói HELI-TCP", "Khung tin đã xử lý", COLORS["info_soft"], "#bfdbfe", COLORS["info"]),
-        ]
-        for idx, (k, title, sub, bg_c, bd_c, fg_c) in enumerate(kpi_defs):
-            card = make_card(kpi_wrap, pad=10, bg=bg_c, border_color=bd_c)
-            card.pack(side="left", fill="x", expand=True, padx=(0, 10 if idx < 4 else 0))
+    def _select_nav(self, key: str) -> None:
+        if key not in self._views:
+            return
+        self.active_nav = key
+        for vkey, frame in self._views.items():
+            if vkey == key:
+                if frame.winfo_manager() != "pack":
+                    frame.pack(fill="both", expand=True)
+            else:
+                frame.pack_forget()
+
+        for bkey, btn in self._nav_buttons.items():
+            is_active = bkey == key
+            btn.configure(
+                bg=COLORS["primary_soft"] if is_active else COLORS["bg_card"],
+                fg=COLORS["primary_dark"] if is_active else COLORS["text"],
+                highlightbackground=COLORS["border_mint"] if is_active else COLORS["bg_card"],
+            )
+
+        if key == "dashboard":
+            self._redraw_dashboard_charts()
+
+    def _apply_server_running_ui(self, running: bool) -> None:
+        try:
+            if running:
+                self.btn_start.configure(state="disabled")
+                self.btn_stop.configure(state="normal")
+                self._header_status_lbl.configure(bg=COLORS["primary"], fg="#ffffff")
+                self._sidebar_state_lbl.configure(fg=COLORS["primary_dark"])
+            else:
+                self.btn_start.configure(state="normal")
+                self.btn_stop.configure(state="disabled")
+                self._header_status_lbl.configure(bg=COLORS["danger"], fg="#ffffff")
+                self._sidebar_state_lbl.configure(fg=COLORS["danger"])
+        except tk.TclError:
+            pass
+
+    def _update_db_status_badge(self) -> None:
+        mode = get_db_mode()
+        self.db_status_var.set(f"● MySQL: {env.DB_NAME}" if mode == "mysql" else "● JSON Store")
+
+    def _build_view_dashboard(self) -> None:
+        view = tk.Frame(self.content_area, bg=COLORS["bg_app"])
+        self._views["dashboard"] = view
+
+        top_bar = tk.Frame(view, bg=COLORS["bg_app"])
+        top_bar.pack(fill="x", pady=(0, 8))
+        title_col = tk.Frame(top_bar, bg=COLORS["bg_app"])
+        title_col.pack(side="left")
+        tk.Label(title_col, text="Tổng quan hoạt động Server & An toàn", bg=COLORS["bg_app"], fg=COLORS["text"], font=FONTS["h1"]).pack(anchor="w")
+        tk.Label(
+            title_col,
+            text="Theo dõi lưu lượng HELI-TCP/1.0, phiên Hybrid P2P và kết quả kiểm duyệt AI theo thời gian thực.",
+            bg=COLORS["bg_app"],
+            fg=COLORS["text_muted"],
+            font=FONTS["small"],
+        ).pack(anchor="w")
+
+        act_col = tk.Frame(top_bar, bg=COLORS["bg_app"])
+        act_col.pack(side="right")
+        ttk.Button(act_col, text="🚨 Mở Báo cáo chờ", style="Warn.TButton", command=lambda: self._select_nav("reports")).pack(side="left", padx=(0, 6))
+        ttk.Button(act_col, text="📣 Broadcast toàn Server", style="Primary.TButton", command=self._broadcast_notice).pack(side="left")
+
+        # 4 KPI Cards with Mini Sparklines
+        kpi_row = tk.Frame(view, bg=COLORS["bg_app"])
+        kpi_row.pack(fill="x", pady=(0, 10))
+        kpi_specs = (
+            ("online", "Peers Đang Online", "Kết nối Socket TCP", COLORS["primary_soft"], COLORS["border_mint"], COLORS["primary_dark"], COLORS["primary"], "online"),
+            ("rooms", "Phòng Hybrid P2P", "Direct 0-byte & Relay RAM", COLORS["bg_card"], COLORS["border"], COLORS["text"], COLORS["primary_dark"], "rooms"),
+            ("reports", "Báo cáo Chờ xử lý", "Cần Admin kiểm duyệt", COLORS["danger_soft"], "#fecaca", COLORS["danger"], COLORS["danger"], "reports"),
+            ("packets", "Tổng Gói HELI-TCP", "Khung tin đã xử lý", COLORS["info_soft"], "#bfdbfe", COLORS["info"], COLORS["info"], "rate"),
+        )
+        for idx, (var_key, title, sub, bg_c, bd_c, fg_c, spark_col, spark_key) in enumerate(kpi_specs):
+            card = make_card(kpi_row, pad=10, bg=bg_c, border_color=bd_c)
+            card.pack(side="left", fill="x", expand=True, padx=(0, 10 if idx < 3 else 0))
             tk.Label(card, text=title, bg=bg_c, fg=COLORS["text_muted"], font=FONTS["small_bold"]).pack(anchor="w")
-            tk.Label(card, textvariable=self._kpi_vars[k], bg=bg_c, fg=fg_c, font=("Segoe UI", 16, "bold")).pack(anchor="w", pady=(2, 0))
+            mid = tk.Frame(card, bg=bg_c)
+            mid.pack(fill="x", pady=(2, 0))
+            tk.Label(mid, textvariable=self._kpi_vars[var_key], bg=bg_c, fg=fg_c, font=("Segoe UI", 18, "bold")).pack(side="left")
+            sc = tk.Canvas(mid, width=80, height=28, bg=bg_c, highlightthickness=0)
+            sc.pack(side="right")
+            sc.bind("<Configure>", lambda _e, sk=spark_key, c=sc, col=spark_col: _draw_sparkline(c, self._spark_history.get(sk, [0]), col))
+            self._spark_canvases[spark_key] = sc
             tk.Label(card, text=sub, bg=bg_c, fg=COLORS["text_muted"], font=("Segoe UI", 8)).pack(anchor="w")
 
-        # Main Notebook
-        self.nb = ttk.Notebook(self.root)
-        self.nb.pack(fill="both", expand=True, padx=20, pady=(0, 14))
+        # Middle Row: Real-time TCP Traffic + Moderation Donut
+        mid_row = tk.Frame(view, bg=COLORS["bg_app"])
+        mid_row.pack(fill="both", expand=True, pady=(0, 10))
+        mid_row.columnconfigure(0, weight=2)
+        mid_row.columnconfigure(1, weight=1)
+        mid_row.rowconfigure(0, weight=1)
 
-        self._build_tab_clients()
-        self._build_tab_live_chat()
-        self._build_tab_moderation()
-        self._build_tab_logs()
+        chart_card = make_card(mid_row, pad=12, bg=COLORS["bg_card"], border_color=COLORS["border"])
+        chart_card.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
+        ch_hdr = tk.Frame(chart_card, bg=COLORS["bg_card"])
+        ch_hdr.pack(fill="x", pady=(0, 6))
+        tk.Label(ch_hdr, text="📈 Lưu lượng gói tin HELI-TCP/1.0 (Real-time)", bg=COLORS["bg_card"], fg=COLORS["text"], font=FONTS["h2"]).pack(side="left")
+        tk.Label(ch_hdr, textvariable=self.rate_var, bg=COLORS["primary_soft"], fg=COLORS["primary_dark"], font=FONTS["small_bold"], padx=8, pady=2).pack(side="right")
+        tk.Label(
+            chart_card,
+            text="Đường xanh: tổng gói TCP mỗi giây  •  Đường đỏ: sự kiện cảnh báo AI / Safety / Báo cáo",
+            bg=COLORS["bg_card"],
+            fg=COLORS["text_muted"],
+            font=("Segoe UI", 8),
+        ).pack(anchor="w", pady=(0, 4))
+        self.traffic_canvas = tk.Canvas(chart_card, height=130, bg=COLORS["bg_app"], highlightthickness=1, highlightbackground=COLORS["border"])
+        self.traffic_canvas.pack(fill="both", expand=True)
+        self.traffic_canvas.bind("<Configure>", lambda _e: _draw_traffic_chart(self.traffic_canvas, self._traffic_samples))
 
-    def _build_tab_clients(self) -> None:
-        tab = tk.Frame(self.nb, bg=COLORS["bg_app"], padx=8, pady=8)
-        self.nb.add(tab, text="🖥️ Tracker & Peers Online")
+        donut_card = make_card(mid_row, pad=10, bg=COLORS["bg_card"], border_color=COLORS["border"])
+        donut_card.grid(row=0, column=1, sticky="nsew")
+        tk.Label(donut_card, text="⚖️ Phân bố Kiểm duyệt AI", bg=COLORS["bg_card"], fg=COLORS["text"], font=FONTS["h2"]).pack(anchor="w")
+        self.donut_canvas = tk.Canvas(donut_card, height=112, bg=COLORS["bg_card"], highlightthickness=0)
+        self.donut_canvas.pack(fill="both", expand=True, pady=(2, 4))
+        self.donut_canvas.bind("<Configure>", lambda _e: self._redraw_moderation_donut())
 
-        toolbar = make_card(tab, pad=10)
+        legend_grid = tk.Frame(donut_card, bg=COLORS["bg_card"])
+        legend_grid.pack(fill="x")
+        legend_grid.columnconfigure(0, weight=1)
+        legend_grid.columnconfigure(1, weight=1)
+        for idx, (k, label, bg_c, fg_c) in enumerate((
+            ("approved", "● APPROVED", COLORS["primary_soft"], COLORS["primary_dark"]),
+            ("pending", "● PENDING", COLORS["warning_soft"], COLORS["warning"]),
+            ("rejected", "● REJECTED", COLORS["danger_soft"], COLORS["danger"]),
+            ("crisis", "● CRISIS LOG", COLORS["info_soft"], COLORS["info"]),
+        )):
+            r_idx, c_idx = divmod(idx, 2)
+            pill = tk.Frame(legend_grid, bg=bg_c, padx=6, pady=3)
+            pill.grid(row=r_idx, column=c_idx, sticky="ew", padx=(0, 4 if c_idx == 0 else 0), pady=2)
+            tk.Label(pill, text=label, bg=bg_c, fg=fg_c, font=("Segoe UI", 8, "bold")).pack(side="left")
+            tk.Label(pill, textvariable=self._donut_vars[k], bg=bg_c, fg=fg_c, font=("Segoe UI", 8, "bold")).pack(side="right")
+
+        # Bottom Row: Action Breakdown + Latest Alerts
+        bot_row = tk.Frame(view, bg=COLORS["bg_app"])
+        bot_row.pack(fill="x")
+        bot_row.columnconfigure(0, weight=1)
+        bot_row.columnconfigure(1, weight=1)
+
+        act_card = make_card(bot_row, pad=10, bg=COLORS["bg_card"], border_color=COLORS["border"])
+        act_card.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
+        tk.Label(act_card, text="🧩 Nhóm Lệnh HELI-TCP/1.0 (IN)", bg=COLORS["bg_card"], fg=COLORS["text"], font=FONTS["h2"]).pack(anchor="w", pady=(0, 6))
+        act_grid = tk.Frame(act_card, bg=COLORS["bg_card"])
+        act_grid.pack(fill="x")
+        for idx, (akey, albl, bg_c, fg_c) in enumerate((
+            ("AUTH", "AUTH", COLORS["bg_app"], COLORS["text"]),
+            ("POSTS", "POSTS", COLORS["primary_soft"], COLORS["primary_dark"]),
+            ("CHAT", "P2P", COLORS["info_soft"], COLORS["info"]),
+            ("AI", "AI", COLORS["warning_soft"], COLORS["warning"]),
+            ("OTHER", "MOOD", COLORS["bg_app"], COLORS["text_muted"]),
+        )):
+            box = tk.Frame(act_grid, bg=bg_c, padx=5, pady=5, highlightbackground=COLORS["border"], highlightthickness=1)
+            box.pack(side="left", fill="x", expand=True, padx=(0, 4 if idx < 4 else 0))
+            tk.Label(box, text=albl, bg=bg_c, fg=fg_c, font=("Segoe UI", 8, "bold")).pack()
+            tk.Label(box, textvariable=self._action_vars[akey], bg=bg_c, fg=fg_c, font=("Segoe UI", 12, "bold")).pack()
+
+        alert_card = make_card(bot_row, pad=10, bg=COLORS["bg_card"], border_color=COLORS["border"])
+        alert_card.grid(row=0, column=1, sticky="nsew")
+        al_hdr = tk.Frame(alert_card, bg=COLORS["bg_card"])
+        al_hdr.pack(fill="x", pady=(0, 4))
+        tk.Label(al_hdr, text="🚨 Sự kiện An toàn & Báo cáo gần nhất", bg=COLORS["bg_card"], fg=COLORS["text"], font=FONTS["h2"]).pack(side="left")
+        ttk.Button(al_hdr, text="Xem →", style="Secondary.TButton", command=lambda: self._select_nav("reports")).pack(side="right")
+
+        self.tree_dash_alerts = ttk.Treeview(alert_card, columns=("time", "type", "details"), show="headings", height=3)
+        for k, lbl, w in [("time", "Giờ", 58), ("type", "Sự kiện", 115), ("details", "Chi tiết", 180)]:
+            self.tree_dash_alerts.heading(k, text=lbl)
+            self.tree_dash_alerts.column(k, width=w)
+        self.tree_dash_alerts.pack(fill="both", expand=True)
+
+    def _build_view_clients(self) -> None:
+        tab = tk.Frame(self.content_area, bg=COLORS["bg_app"])
+        self._views["peers"] = tab
+
+        toolbar = make_card(tab, pad=8)
         toolbar.pack(fill="x", pady=(0, 8))
 
-        ttk.Button(toolbar, text="🔍 Xem toàn bộ dữ liệu Client", style="Info.TButton", command=self._inspect_selected_client).pack(
-            side="left", padx=(0, 6)
+        ttk.Button(toolbar, text="🔍 Xem dữ liệu Client", style="Info.TButton", command=self._inspect_selected_client).pack(
+            side="left", padx=(0, 4)
         )
-        ttk.Button(toolbar, text="💬 Nhắn / Cảnh báo Client", style="Primary.TButton", command=self._notice_selected_client).pack(
-            side="left", padx=(0, 6)
+        ttk.Button(toolbar, text="💬 Cảnh báo", style="Primary.TButton", command=self._notice_selected_client).pack(
+            side="left", padx=(0, 4)
         )
-        ttk.Button(toolbar, text="📣 Broadcast toàn Server", style="Secondary.TButton", command=self._broadcast_notice).pack(
-            side="left", padx=(0, 6)
+        ttk.Button(toolbar, text="📣 Broadcast", style="Secondary.TButton", command=self._broadcast_notice).pack(
+            side="left", padx=(0, 4)
         )
-        ttk.Button(toolbar, text="🔌 Kick ngắt kết nối TCP", style="Warn.TButton", command=self._kick_selected_client).pack(
-            side="left", padx=(0, 6)
+        ttk.Button(toolbar, text="🔌 Kick TCP", style="Warn.TButton", command=self._kick_selected_client).pack(
+            side="left", padx=(0, 4)
         )
-        ttk.Button(toolbar, text="🔒 Khóa tài khoản", style="Danger.TButton", command=self._suspend_selected_client).pack(
-            side="left", padx=(0, 6)
+        ttk.Button(toolbar, text="🔒 Khóa TK", style="Danger.TButton", command=self._suspend_selected_client).pack(
+            side="left"
         )
 
         cols = (
@@ -488,7 +1028,9 @@ class HeliServerApp:
             "packets",
             "connectedAt",
         )
-        self.tree_clients = ttk.Treeview(tab, columns=cols, show="headings", selectmode="browse")
+        table_card = make_card(tab, pad=6)
+        table_card.pack(fill="both", expand=True)
+        self.tree_clients = ttk.Treeview(table_card, columns=cols, show="headings", selectmode="browse")
         headers = {
             "connId": ("Conn ID", 88),
             "endpoint": ("IP:Port", 135),
@@ -506,26 +1048,26 @@ class HeliServerApp:
             self.tree_clients.heading(key, text=label)
             self.tree_clients.column(key, width=width, anchor="w")
 
-        vsb = ttk.Scrollbar(tab, orient="vertical", command=self.tree_clients.yview)
+        vsb = ttk.Scrollbar(table_card, orient="vertical", command=self.tree_clients.yview)
         self.tree_clients.configure(yscrollcommand=vsb.set)
         self.tree_clients.pack(side="left", fill="both", expand=True)
         vsb.pack(side="right", fill="y")
         self.tree_clients.bind("<Double-1>", lambda _e: self._inspect_selected_client())
 
-    def _build_tab_live_chat(self) -> None:
-        tab = tk.Frame(self.nb, bg=COLORS["bg_app"], padx=8, pady=8)
-        self.nb.add(tab, text="💬 Giám sát Hybrid P2P & Relay")
+    def _build_view_rooms(self) -> None:
+        tab = tk.Frame(self.content_area, bg=COLORS["bg_app"])
+        self._views["rooms"] = tab
 
-        note_bar = make_card(tab, pad=8, bg=COLORS["info_soft"])
+        note_bar = make_card(tab, pad=8, bg=COLORS["info_soft"], border_color="#bfdbfe")
         note_bar.pack(fill="x", pady=(0, 8))
         tk.Label(
             note_bar,
-            text="🔒 Hybrid P2P (Hướng A): Phòng 🟢 P2P Direct đi thẳng Peer↔Peer (0-byte trên Server RAM/DB). Phòng 🟡 Relay RAM chỉ giữ tin nhắn tạm trong RAM để Safety Shield & Admin giám sát — đóng phòng là tự xóa sạch.",
+            text="🔒 Hybrid P2P: Phòng 🟢 P2P Direct đi thẳng Peer↔Peer (0-byte trên Server RAM/DB). Phòng 🟡 Relay RAM chỉ giữ tin nhắn tạm trong RAM để Safety Shield & Admin giám sát — đóng phòng là tự xóa sạch.",
             bg=COLORS["info_soft"],
             fg=COLORS["info"],
             font=FONTS["small_bold"],
             anchor="w",
-            wraplength=1140,
+            wraplength=920,
             justify="left",
         ).pack(fill="x")
 
@@ -541,17 +1083,17 @@ class HeliServerApp:
             selectmode="browse",
         )
         for k, lbl, w in [
-            ("roomId", "Phòng", 125),
-            ("pair", "Hai máy tham gia", 195),
-            ("transport", "Loại", 115),
-            ("msgs", "Tin", 48),
-            ("risk", "Rủi ro", 75),
+            ("roomId", "Phòng", 115),
+            ("pair", "Hai máy tham gia", 175),
+            ("transport", "Loại", 105),
+            ("msgs", "Tin", 44),
+            ("risk", "Rủi ro", 70),
         ]:
             self.tree_rooms.heading(k, text=lbl)
             self.tree_rooms.column(k, width=w)
         self.tree_rooms.pack(fill="both", expand=True)
         self.tree_rooms.bind("<<TreeviewSelect>>", lambda _e: self._on_room_select())
-        paned.add(left, width=575)
+        paned.add(left, width=525)
 
         right = make_card(paned, pad=8)
         self.lbl_room_title = tk.Label(right, text="Chọn một phòng chat đang hoạt động để giám sát", bg=COLORS["bg_card"], font=FONTS["h2"])
@@ -560,7 +1102,7 @@ class HeliServerApp:
         self.room_detail_container = tk.Frame(right, bg=COLORS["bg_card"])
         self.room_detail_container.pack(fill="both", expand=True, pady=(0, 8))
 
-        self.direct_privacy_card = make_card(self.room_detail_container, pad=16, bg=COLORS["primary_soft"])
+        self.direct_privacy_card = make_card(self.room_detail_container, pad=16, bg=COLORS["primary_soft"], border_color=COLORS["border_mint"])
         tk.Label(
             self.direct_privacy_card,
             text="🟢 Phòng P2P Direct — Quyền riêng tư Tuyệt đối (0-byte Server Retention)",
@@ -574,20 +1116,21 @@ class HeliServerApp:
             text=(
                 "• Hai client đang kết nối TCP trực tiếp Peer ↔ Peer (HELI-TCP/1.0 + HMAC-SHA256).\n"
                 "• 0-byte nội dung tin nhắn đi qua hoặc được lưu trong Server RAM hay Cơ sở dữ liệu.\n"
-                "• Safety Shield chạy cục bộ trên thiết bị Client; khi có vi phạm, người dùng gửi Báo cáo Chat P2P tại Tab 3.\n"
+                "• Safety Shield chạy cục bộ trên thiết bị Client; khi có vi phạm, người dùng gửi Báo cáo Chat P2P tại mục Báo cáo Vi phạm.\n"
                 "• Nhấn 'Đóng tín hiệu Tracker' bên dưới để gỡ metadata khỏi Server RAM mà KHÔNG ngắt kết nối P2P giữa hai máy."
             ),
             bg=COLORS["primary_soft"],
             fg=COLORS["text"],
             font=FONTS["body"],
             justify="left",
-            wraplength=580,
+            wraplength=460,
             anchor="w",
         )
         self.lbl_direct_privacy_info.pack(fill="x", anchor="w")
 
         self.txt_room_log = tk.Text(
             self.room_detail_container,
+            height=10,
             wrap="word",
             state="disabled",
             bg=COLORS["bg_subtle"],
@@ -624,37 +1167,34 @@ class HeliServerApp:
         self.btn_close_room.pack(side="left")
         paned.add(right)
 
-    def _build_tab_moderation(self) -> None:
-        tab = tk.Frame(self.nb, bg=COLORS["bg_app"], padx=8, pady=8)
-        self.nb.add(tab, text="📝 Kiểm duyệt Nội dung AI, Bài đăng & Báo cáo")
-
-        sub_nb = ttk.Notebook(tab)
-        sub_nb.pack(fill="both", expand=True)
-
-        # Sub-tab 1: Posts Manager
-        t_posts = tk.Frame(sub_nb, bg=COLORS["bg_app"], padx=6, pady=6)
-        sub_nb.add(t_posts, text="📝 Tất cả Bài đăng (Công khai & Riêng tư)")
+    def _build_view_posts(self) -> None:
+        t_posts = tk.Frame(self.content_area, bg=COLORS["bg_app"])
+        self._views["posts"] = t_posts
 
         flt = make_card(t_posts, pad=8)
         flt.pack(fill="x", pady=(0, 6))
-        tk.Label(flt, text="Trạng thái:", bg=COLORS["bg_card"]).pack(side="left")
-        self.post_status_flt = ttk.Combobox(flt, values=["Tất cả", "APPROVED", "PENDING", "REJECTED"], width=12, state="readonly")
+        flt_row1 = tk.Frame(flt, bg=COLORS["bg_card"])
+        flt_row1.pack(fill="x", pady=(0, 6))
+        tk.Label(flt_row1, text="Trạng thái:", bg=COLORS["bg_card"]).pack(side="left")
+        self.post_status_flt = ttk.Combobox(flt_row1, values=["Tất cả", "APPROVED", "PENDING", "REJECTED"], width=11, state="readonly")
         self.post_status_flt.set("Tất cả")
-        self.post_status_flt.pack(side="left", padx=(4, 10))
+        self.post_status_flt.pack(side="left", padx=(4, 8))
 
-        tk.Label(flt, text="Chế độ:", bg=COLORS["bg_card"]).pack(side="left")
-        self.post_vis_flt = ttk.Combobox(flt, values=["Tất cả", "Công khai", "Riêng tư"], width=11, state="readonly")
+        tk.Label(flt_row1, text="Chế độ:", bg=COLORS["bg_card"]).pack(side="left")
+        self.post_vis_flt = ttk.Combobox(flt_row1, values=["Tất cả", "Công khai", "Riêng tư"], width=10, state="readonly")
         self.post_vis_flt.set("Tất cả")
-        self.post_vis_flt.pack(side="left", padx=(4, 10))
+        self.post_vis_flt.pack(side="left", padx=(4, 8))
 
-        tk.Label(flt, text="Từ khóa:", bg=COLORS["bg_card"]).pack(side="left")
+        tk.Label(flt_row1, text="Từ khóa:", bg=COLORS["bg_card"]).pack(side="left")
         self.post_kw_var = tk.StringVar(master=self.root)
-        ttk.Entry(flt, textvariable=self.post_kw_var, width=22).pack(side="left", padx=(4, 6))
-        ttk.Button(flt, text="Lọc", style="Secondary.TButton", command=self._refresh_posts_table).pack(side="left", padx=(0, 12))
+        ttk.Entry(flt_row1, textvariable=self.post_kw_var, width=18).pack(side="left", padx=(4, 6))
+        ttk.Button(flt_row1, text="Lọc", style="Secondary.TButton", command=self._refresh_posts_table).pack(side="left")
 
-        ttk.Button(flt, text="✅ Duyệt (APPROVED)", style="Primary.TButton", command=lambda: self._moderate_selected_post("APPROVED")).pack(side="left", padx=(0, 4))
-        ttk.Button(flt, text="⛔ Từ chối (REJECTED)", style="Warn.TButton", command=lambda: self._moderate_selected_post("REJECTED")).pack(side="left", padx=(0, 4))
-        ttk.Button(flt, text="🗑️ Xóa bài", style="Danger.TButton", command=self._delete_selected_post).pack(side="left")
+        flt_row2 = tk.Frame(flt, bg=COLORS["bg_card"])
+        flt_row2.pack(fill="x")
+        ttk.Button(flt_row2, text="✅ Duyệt (APPROVED)", style="Primary.TButton", command=lambda: self._moderate_selected_post("APPROVED")).pack(side="left", padx=(0, 6))
+        ttk.Button(flt_row2, text="⛔ Từ chối (REJECTED)", style="Warn.TButton", command=lambda: self._moderate_selected_post("REJECTED")).pack(side="left", padx=(0, 6))
+        ttk.Button(flt_row2, text="🗑️ Xóa bài", style="Danger.TButton", command=self._delete_selected_post).pack(side="left")
 
         paned_p = tk.PanedWindow(t_posts, orient="horizontal", bg=COLORS["bg_app"], sashwidth=6)
         paned_p.pack(fill="both", expand=True)
@@ -667,64 +1207,68 @@ class HeliServerApp:
             selectmode="browse",
         )
         for k, lbl, w in [
-            ("id", "ID", 76),
-            ("author", "Tác giả", 115),
-            ("mood", "Cảm xúc", 88),
-            ("vis", "Chế độ", 92),
-            ("status", "Trạng thái", 96),
-            ("aiClass", "AI Phân loại", 125),
-            ("reports", "BC", 44),
-            ("preview", "Nội dung", 230),
+            ("id", "ID", 64),
+            ("author", "Tác giả", 95),
+            ("mood", "Cảm xúc", 74),
+            ("vis", "Chế độ", 80),
+            ("status", "Trạng thái", 80),
+            ("aiClass", "AI Phân loại", 105),
+            ("reports", "BC", 36),
+            ("preview", "Nội dung", 150),
         ]:
             self.tree_posts.heading(k, text=lbl)
             self.tree_posts.column(k, width=w)
         self.tree_posts.pack(fill="both", expand=True)
         self.tree_posts.bind("<<TreeviewSelect>>", lambda _e: self._on_post_select())
-        paned_p.add(p_left, width=890)
+        paned_p.add(p_left, width=540)
 
         p_right = make_card(paned_p, pad=8)
         tk.Label(p_right, text="Chi tiết bài viết & Bình luận", bg=COLORS["bg_card"], font=FONTS["h2"]).pack(anchor="w")
-        self.txt_post_detail = tk.Text(p_right, height=9, wrap="word", state="disabled", bg=COLORS["bg_subtle"], relief="flat", padx=8, pady=6)
+        self.txt_post_detail = tk.Text(p_right, height=6, wrap="word", state="disabled", bg=COLORS["bg_subtle"], relief="flat", padx=8, pady=6)
         self.txt_post_detail.pack(fill="x", pady=6)
-        tk.Label(p_right, text="Bình luận (double-click hoặc chọn để xóa):", bg=COLORS["bg_card"], font=FONTS["small_bold"]).pack(anchor="w")
-        self.tree_post_comments = ttk.Treeview(p_right, columns=("cid", "author", "content"), show="headings", selectmode="browse")
-        for k, lbl, w in [("cid", "ID", 65), ("author", "Người viết", 110), ("content", "Nội dung", 220)]:
+        tk.Label(p_right, text="Bình luận (chọn để xóa):", bg=COLORS["bg_card"], font=FONTS["small_bold"]).pack(anchor="w")
+        self.tree_post_comments = ttk.Treeview(p_right, columns=("cid", "author", "content"), show="headings", selectmode="browse", height=6)
+        for k, lbl, w in [("cid", "ID", 56), ("author", "Người viết", 90), ("content", "Nội dung", 160)]:
             self.tree_post_comments.heading(k, text=lbl)
             self.tree_post_comments.column(k, width=w)
         self.tree_post_comments.pack(fill="both", expand=True, pady=(4, 6))
         ttk.Button(p_right, text="🗑️ Xóa bình luận đang chọn", style="Danger.TButton", command=self._delete_selected_comment).pack(anchor="e")
         paned_p.add(p_right)
 
-        # Sub-tab 2: Violation Reports Manager
-        t_rep = tk.Frame(sub_nb, bg=COLORS["bg_app"], padx=6, pady=6)
-        sub_nb.add(t_rep, text="🚨 Quản lý Báo cáo Vi phạm")
+    def _build_view_reports(self) -> None:
+        t_rep = tk.Frame(self.content_area, bg=COLORS["bg_app"])
+        self._views["reports"] = t_rep
 
         r_bar = make_card(t_rep, pad=8)
         r_bar.pack(fill="x", pady=(0, 6))
-        tk.Label(r_bar, text="Trạng thái:", bg=COLORS["bg_card"]).pack(side="left")
-        self.rep_status_flt = ttk.Combobox(r_bar, values=["Tất cả", "PENDING", "REVIEWING", "RESOLVED", "REJECTED"], width=11, state="readonly")
+        r_row1 = tk.Frame(r_bar, bg=COLORS["bg_card"])
+        r_row1.pack(fill="x", pady=(0, 6))
+        tk.Label(r_row1, text="Trạng thái:", bg=COLORS["bg_card"]).pack(side="left")
+        self.rep_status_flt = ttk.Combobox(r_row1, values=["Tất cả", "PENDING", "REVIEWING", "RESOLVED", "REJECTED"], width=11, state="readonly")
         self.rep_status_flt.set("Tất cả")
         self.rep_status_flt.pack(side="left", padx=(4, 8))
 
-        tk.Label(r_bar, text="Loại:", bg=COLORS["bg_card"]).pack(side="left")
-        self.rep_type_flt = ttk.Combobox(r_bar, values=["Tất cả", "📝 Bài viết", "💬 Chat P2P"], width=12, state="readonly")
+        tk.Label(r_row1, text="Loại:", bg=COLORS["bg_card"]).pack(side="left")
+        self.rep_type_flt = ttk.Combobox(r_row1, values=["Tất cả", "📝 Bài viết", "💬 Chat P2P"], width=12, state="readonly")
         self.rep_type_flt.set("Tất cả")
         self.rep_type_flt.pack(side="left", padx=(4, 6))
         self.rep_type_flt.bind("<<ComboboxSelected>>", lambda _e: self._refresh_reports_table())
-        ttk.Button(r_bar, text="Lọc", style="Secondary.TButton", command=self._refresh_reports_table).pack(side="left", padx=(0, 10))
+        ttk.Button(r_row1, text="Lọc", style="Secondary.TButton", command=self._refresh_reports_table).pack(side="left")
 
-        ttk.Button(r_bar, text="🔄 Đang xem xét", style="Secondary.TButton", command=lambda: self._resolve_selected_report("REVIEWING")).pack(side="left", padx=(0, 4))
-        ttk.Button(r_bar, text="✅ Đã xử lý", style="Primary.TButton", command=lambda: self._resolve_selected_report("RESOLVED")).pack(side="left", padx=(0, 4))
-        ttk.Button(r_bar, text="❌ Từ chối BC", style="Secondary.TButton", command=lambda: self._resolve_selected_report("REJECTED")).pack(side="left", padx=(0, 4))
+        r_row2 = tk.Frame(r_bar, bg=COLORS["bg_card"])
+        r_row2.pack(fill="x")
+        ttk.Button(r_row2, text="🔄 Đang xem xét", style="Secondary.TButton", command=lambda: self._resolve_selected_report("REVIEWING")).pack(side="left", padx=(0, 4))
+        ttk.Button(r_row2, text="✅ Đã xử lý", style="Primary.TButton", command=lambda: self._resolve_selected_report("RESOLVED")).pack(side="left", padx=(0, 4))
+        ttk.Button(r_row2, text="❌ Từ chối BC", style="Secondary.TButton", command=lambda: self._resolve_selected_report("REJECTED")).pack(side="left", padx=(0, 4))
         self.btn_rep_delete_post = ttk.Button(
-            r_bar,
+            r_row2,
             text="🗑️ Xóa bài vi phạm",
             style="Warn.TButton",
             command=lambda: self._resolve_selected_report("RESOLVED", delete_post=True),
         )
         self.btn_rep_delete_post.pack(side="left", padx=(0, 4))
         self.btn_rep_suspend = ttk.Button(
-            r_bar,
+            r_row2,
             text="🔒 Khóa tài khoản",
             style="Danger.TButton",
             command=lambda: self._resolve_selected_report("RESOLVED", delete_post=False, suspend_author=True),
@@ -741,50 +1285,90 @@ class HeliServerApp:
             selectmode="browse",
         )
         for k, lbl, w in [
-            ("id", "ID", 68),
-            ("type", "Loại", 95),
-            ("status", "Trạng thái", 85),
-            ("reason", "Lý do vi phạm", 135),
-            ("reporter", "Người báo cáo", 110),
-            ("author", "Đối tượng / Tác giả", 115),
-            ("postPreview", "Nội dung / Chứng cứ", 205),
+            ("id", "ID", 60),
+            ("type", "Loại", 84),
+            ("status", "Trạng thái", 78),
+            ("reason", "Lý do vi phạm", 115),
+            ("reporter", "Người báo cáo", 92),
+            ("author", "Đối tượng", 96),
+            ("postPreview", "Nội dung / Chứng cứ", 140),
         ]:
             self.tree_reports.heading(k, text=lbl)
             self.tree_reports.column(k, width=w)
         self.tree_reports.pack(fill="both", expand=True)
         self.tree_reports.bind("<<TreeviewSelect>>", lambda _e: self._on_report_select())
-        paned_r.add(r_left, width=820)
+        paned_r.add(r_left, width=520)
 
         r_right = make_card(paned_r, pad=8)
         tk.Label(r_right, text="Chi tiết báo cáo & Nội dung bị tố cáo", bg=COLORS["bg_card"], font=FONTS["h2"]).pack(anchor="w")
-        self.txt_report_detail = tk.Text(r_right, wrap="word", state="disabled", bg=COLORS["bg_subtle"], relief="flat", padx=8, pady=6)
-        self.txt_report_detail.pack(fill="both", expand=True, pady=(6, 0))
+        rep_detail_box = tk.Frame(r_right, bg=COLORS["bg_card"])
+        rep_detail_box.pack(fill="both", expand=True, pady=(6, 8))
+        rep_detail_sb = ttk.Scrollbar(rep_detail_box, orient="vertical")
+        self.txt_report_detail = tk.Text(
+            rep_detail_box,
+            height=10,
+            wrap="word",
+            state="disabled",
+            bg=COLORS["bg_subtle"],
+            relief="flat",
+            padx=8,
+            pady=6,
+            yscrollcommand=rep_detail_sb.set,
+        )
+        rep_detail_sb.configure(command=self.txt_report_detail.yview)
+        self.txt_report_detail.pack(side="left", fill="both", expand=True)
+        rep_detail_sb.pack(side="right", fill="y")
+        rep_footer = tk.Frame(r_right, bg=COLORS["bg_card"])
+        rep_footer.pack(fill="x")
+        self.btn_rep_jump_user = ttk.Button(
+            rep_footer,
+            text="👤 Mở ở Tab User",
+            style="Info.TButton",
+            command=self._jump_to_reported_user_tab,
+            state="disabled",
+        )
+        self.btn_rep_jump_user.pack(side="left", padx=(0, 6))
+        self.btn_rep_inspect_user = ttk.Button(
+            rep_footer,
+            text="🔍 Xem dữ liệu User",
+            style="Secondary.TButton",
+            command=self._inspect_reported_user,
+            state="disabled",
+        )
+        self.btn_rep_inspect_user.pack(side="left")
         paned_r.add(r_right)
 
-        # Sub-tab 3: All Users Manager
-        t_users = tk.Frame(sub_nb, bg=COLORS["bg_app"], padx=6, pady=6)
-        sub_nb.add(t_users, text="👥 Tất cả Tài khoản (Online & Offline)")
+    def _build_view_users(self) -> None:
+        t_users = tk.Frame(self.content_area, bg=COLORS["bg_app"])
+        self._views["users"] = t_users
 
         u_bar = make_card(t_users, pad=8)
         u_bar.pack(fill="x", pady=(0, 6))
-        tk.Label(u_bar, text="Tìm user:", bg=COLORS["bg_card"]).pack(side="left")
+        u_row1 = tk.Frame(u_bar, bg=COLORS["bg_card"])
+        u_row1.pack(fill="x", pady=(0, 6))
+        tk.Label(u_row1, text="Tìm user:", bg=COLORS["bg_card"]).pack(side="left")
         self.user_search_var = tk.StringVar(master=self.root)
-        ttk.Entry(u_bar, textvariable=self.user_search_var, width=24).pack(side="left", padx=(4, 6))
-        ttk.Button(u_bar, text="Tìm", style="Secondary.TButton", command=self._refresh_users_table).pack(side="left", padx=(0, 12))
-        ttk.Button(u_bar, text="🔍 Xem toàn bộ dữ liệu User", style="Info.TButton", command=self._inspect_selected_user_row).pack(side="left", padx=(0, 6))
-        ttk.Button(u_bar, text="🔒 Khóa (SUSPEND)", style="Danger.TButton", command=lambda: self._toggle_selected_user_status("SUSPENDED")).pack(side="left", padx=(0, 6))
-        ttk.Button(u_bar, text="🔓 Mở khóa (ACTIVE)", style="Primary.TButton", command=lambda: self._toggle_selected_user_status("ACTIVE")).pack(side="left")
+        ttk.Entry(u_row1, textvariable=self.user_search_var, width=24).pack(side="left", padx=(4, 6))
+        ttk.Button(u_row1, text="Tìm", style="Secondary.TButton", command=self._refresh_users_table).pack(side="left")
 
-        self.tree_users = ttk.Treeview(t_users, columns=("id", "username", "anon", "role", "status", "guest", "created"), show="headings", selectmode="browse")
-        for k, lbl, w in [("id", "User ID", 130), ("username", "Username", 120), ("anon", "Bút danh", 160), ("role", "Vai trò", 70), ("status", "Trạng thái", 95), ("guest", "Khách", 65), ("created", "Ngày tạo", 140)]:
+        u_row2 = tk.Frame(u_bar, bg=COLORS["bg_card"])
+        u_row2.pack(fill="x")
+        ttk.Button(u_row2, text="🔍 Xem toàn bộ dữ liệu User", style="Info.TButton", command=self._inspect_selected_user_row).pack(side="left", padx=(0, 6))
+        ttk.Button(u_row2, text="🔒 Khóa (SUSPEND)", style="Danger.TButton", command=lambda: self._toggle_selected_user_status("SUSPENDED")).pack(side="left", padx=(0, 6))
+        ttk.Button(u_row2, text="🔓 Mở khóa (ACTIVE)", style="Primary.TButton", command=lambda: self._toggle_selected_user_status("ACTIVE")).pack(side="left")
+
+        table_card = make_card(t_users, pad=6)
+        table_card.pack(fill="both", expand=True)
+        self.tree_users = ttk.Treeview(table_card, columns=("id", "username", "anon", "role", "status", "guest", "created"), show="headings", selectmode="browse")
+        for k, lbl, w in [("id", "User ID", 130), ("username", "Username", 110), ("anon", "Bút danh", 150), ("role", "Vai trò", 65), ("status", "Trạng thái", 90), ("guest", "Khách", 60), ("created", "Ngày tạo", 140)]:
             self.tree_users.heading(k, text=lbl)
             self.tree_users.column(k, width=w)
         self.tree_users.pack(fill="both", expand=True)
         self.tree_users.bind("<Double-1>", lambda _e: self._inspect_selected_user_row())
 
-    def _build_tab_logs(self) -> None:
-        tab = tk.Frame(self.nb, bg=COLORS["bg_app"], padx=8, pady=8)
-        self.nb.add(tab, text="🤖 AI Audit, Safety Shield & TCP")
+    def _build_view_ai(self) -> None:
+        tab = tk.Frame(self.content_area, bg=COLORS["bg_app"])
+        self._views["ai"] = tab
 
         sub_nb = ttk.Notebook(tab)
         sub_nb.pack(fill="both", expand=True)
@@ -796,12 +1380,12 @@ class HeliServerApp:
         paned_ai.pack(fill="both", expand=True)
         a_left = make_card(paned_ai, pad=6)
         self.tree_ai_sessions = ttk.Treeview(a_left, columns=("sid", "user", "bot", "count", "updated"), show="headings", selectmode="browse")
-        for k, lbl, w in [("sid", "Session ID", 120), ("user", "Client", 130), ("bot", "Trợ lý AI", 130), ("count", "Tin", 45), ("updated", "Cập nhật", 130)]:
+        for k, lbl, w in [("sid", "Session ID", 110), ("user", "Client", 120), ("bot", "Trợ lý AI", 120), ("count", "Tin", 42), ("updated", "Cập nhật", 120)]:
             self.tree_ai_sessions.heading(k, text=lbl)
             self.tree_ai_sessions.column(k, width=w)
         self.tree_ai_sessions.pack(fill="both", expand=True)
         self.tree_ai_sessions.bind("<<TreeviewSelect>>", lambda _e: self._on_ai_session_select())
-        paned_ai.add(a_left, width=560)
+        paned_ai.add(a_left, width=520)
 
         a_right = make_card(paned_ai, pad=8)
         tk.Label(a_right, text="Nội dung hội thoại AI đã lưu", bg=COLORS["bg_card"], font=FONTS["h2"]).pack(anchor="w")
@@ -832,11 +1416,11 @@ class HeliServerApp:
             show="headings",
         )
         for k, lbl, w in [
-            ("time", "Thời gian", 145),
-            ("type", "Sự kiện AI / P2P", 175),
-            ("user", "Client", 135),
-            ("ip", "IP:Port", 135),
-            ("details", "Chi tiết kiểm duyệt / Audit", 440),
+            ("time", "Thời gian", 135),
+            ("type", "Sự kiện AI / P2P", 165),
+            ("user", "Client", 125),
+            ("ip", "IP:Port", 125),
+            ("details", "Chi tiết kiểm duyệt / Audit", 390),
         ]:
             self.tree_ai_audit.heading(k, text=lbl)
             self.tree_ai_audit.column(k, width=w)
@@ -850,11 +1434,11 @@ class HeliServerApp:
         s_top = make_card(paned_s, pad=6)
         tk.Label(s_top, text="Cảnh báo Safety Shield gần nhất", bg=COLORS["bg_card"], font=FONTS["h2"]).pack(anchor="w")
         self.tree_safety = ttk.Treeview(s_top, columns=("time", "user", "risk", "issues", "advice"), show="headings")
-        for k, lbl, w in [("time", "Thời gian", 130), ("user", "Người dùng", 130), ("risk", "Mức độ", 80), ("issues", "Dấu hiệu", 240), ("advice", "Khuyến nghị", 300)]:
+        for k, lbl, w in [("time", "Thời gian", 125), ("user", "Người dùng", 125), ("risk", "Mức độ", 75), ("issues", "Dấu hiệu", 220), ("advice", "Khuyến nghị", 280)]:
             self.tree_safety.heading(k, text=lbl)
             self.tree_safety.column(k, width=w)
         self.tree_safety.pack(fill="both", expand=True, pady=(4, 0))
-        paned_s.add(s_top, height=240)
+        paned_s.add(s_top, height=220)
 
         s_bot = make_card(paned_s, pad=6)
         s_bot_hdr = tk.Frame(s_bot, bg=COLORS["bg_card"])
@@ -884,21 +1468,24 @@ class HeliServerApp:
         tk.Label(s_bot_hdr, text="Bộ lọc:", bg=COLORS["bg_card"], font=FONTS["small"]).pack(side="right", padx=(0, 6))
 
         self.tree_audit = ttk.Treeview(s_bot, columns=("time", "type", "ip", "user", "details"), show="headings")
-        for k, lbl, w in [("time", "Thời gian", 140), ("type", "Sự kiện", 150), ("ip", "IP:Port", 135), ("user", "Client", 130), ("details", "Chi tiết", 340)]:
+        for k, lbl, w in [("time", "Thời gian", 130), ("type", "Sự kiện", 140), ("ip", "IP:Port", 125), ("user", "Client", 120), ("details", "Chi tiết", 320)]:
             self.tree_audit.heading(k, text=lbl)
             self.tree_audit.column(k, width=w)
         self.tree_audit.pack(fill="both", expand=True, pady=(4, 0))
         paned_s.add(s_bot)
 
-        # Live TCP Packet Inspector
-        t_pkt = tk.Frame(sub_nb, bg=COLORS["bg_app"], padx=6, pady=6)
-        sub_nb.add(t_pkt, text="📡 Live TCP Packet Inspector")
-        pkt_bar = make_card(t_pkt, pad=6)
+    def _build_view_packets(self) -> None:
+        t_pkt = tk.Frame(self.content_area, bg=COLORS["bg_app"])
+        self._views["packets"] = t_pkt
+
+        pkt_bar = make_card(t_pkt, pad=8)
         pkt_bar.pack(fill="x", pady=(0, 6))
         tk.Label(pkt_bar, text="Theo dõi trực tiếp các gói tin HELI-TCP/1.0 đi qua Socket TCP", bg=COLORS["bg_card"], font=FONTS["small_bold"]).pack(side="left")
         ttk.Button(pkt_bar, text="Xóa log gói tin", style="Secondary.TButton", command=lambda: self.tree_packets.delete(*self.tree_packets.get_children())).pack(side="right")
 
-        self.tree_packets = ttk.Treeview(t_pkt, columns=("time", "dir", "endpoint", "connId", "label"), show="headings")
+        table_card = make_card(t_pkt, pad=6)
+        table_card.pack(fill="both", expand=True)
+        self.tree_packets = ttk.Treeview(table_card, columns=("time", "dir", "endpoint", "connId", "label"), show="headings")
         for k, lbl, w in [("time", "Thời gian", 100), ("dir", "Chiều", 70), ("endpoint", "Client IP:Port", 160), ("connId", "Conn ID", 110), ("label", "Action / Event TCP", 320)]:
             self.tree_packets.heading(k, text=lbl)
             self.tree_packets.column(k, width=w)
@@ -936,12 +1523,14 @@ class HeliServerApp:
         if self._shutting_down:
             return
         self._shutting_down = True
-        if self._after_id is not None:
-            try:
-                self.root.after_cancel(self._after_id)
-            except Exception:
-                pass
-            self._after_id = None
+        for attr_name in ("_after_id", "_tick_after_id"):
+            timer_id = getattr(self, attr_name, None)
+            if timer_id is not None:
+                try:
+                    self.root.after_cancel(timer_id)
+                except Exception:
+                    pass
+                setattr(self, attr_name, None)
         if self._loop and self._loop.is_running():
             if self.tcp_server.running:
                 try:
@@ -964,11 +1553,85 @@ class HeliServerApp:
             "_photo_cache",
             "_inspector_photos",
             "_kpi_vars",
+            "_donut_vars",
+            "_action_vars",
+            "_nav_badge_vars",
+            "_spark_canvases",
+            "_nav_buttons",
+            "_views",
         ):
             cache = getattr(self, cache_attr, None)
             if cache is not None and hasattr(cache, "clear"):
                 cache.clear()
         self._db_executor.shutdown(wait=True, cancel_futures=True)
+
+    # ---- DASHBOARD METRICS & CHARTS ----
+    def _tick_dashboard_metrics(self, reschedule: bool = True) -> None:
+        if self._shutting_down:
+            return
+        try:
+            if self._server_started_at is not None and self.tcp_server.running:
+                self.uptime_var.set(_format_uptime(time.monotonic() - self._server_started_at))
+            else:
+                self.uptime_var.set("00:00:00")
+
+            total_pkts = self.tcp_server.total_packets
+            pkt_delta = max(0, total_pkts - self._last_tick_packets)
+            self._last_tick_packets = total_pkts
+            alert_delta = self._sec_alert_counter
+            self._sec_alert_counter = 0
+
+            self.rate_var.set(f"{pkt_delta} gói/s")
+            now_lbl = datetime.datetime.now().strftime("%H:%M:%S")
+            self._traffic_samples.append((now_lbl, pkt_delta, alert_delta))
+            if len(self._traffic_samples) > 20:
+                del self._traffic_samples[:-20]
+
+            online = len(self.tcp_server.state.connections)
+            rooms = len(self.tcp_server.state.active_rooms)
+            pending_rep = sum(1 for r in self._reports_cache if r.get("status") == "PENDING")
+            for skey, sval in (("online", online), ("rooms", rooms), ("reports", pending_rep), ("rate", pkt_delta)):
+                hist = self._spark_history[skey]
+                hist.append(sval)
+                if len(hist) > 16:
+                    del hist[:-16]
+
+            self._update_db_status_badge()
+            if self.active_nav == "dashboard":
+                self._redraw_dashboard_charts()
+        except Exception:
+            pass
+
+        if reschedule and not self._shutting_down:
+            try:
+                self._tick_after_id = self.root.after(1000, self._tick_dashboard_metrics)
+            except tk.TclError:
+                pass
+
+    def _redraw_moderation_donut(self) -> None:
+        approved = sum(1 for p in self._posts_cache if (p.get("status") or "") == "APPROVED")
+        pending = sum(1 for p in self._posts_cache if (p.get("status") or "") == "PENDING")
+        rejected = sum(1 for p in self._posts_cache if (p.get("status") or "") == "REJECTED")
+        crisis = sum(1 for ev in self._audit_logs_cache if str(ev.get("eventType") or "") == "AI_MOD_CRISIS")
+        self._donut_vars["approved"].set(str(approved))
+        self._donut_vars["pending"].set(str(pending))
+        self._donut_vars["rejected"].set(str(rejected))
+        self._donut_vars["crisis"].set(str(crisis))
+        if hasattr(self, "donut_canvas"):
+            _draw_moderation_donut(self.donut_canvas, approved, pending, rejected)
+
+    def _redraw_dashboard_charts(self) -> None:
+        if hasattr(self, "traffic_canvas"):
+            _draw_traffic_chart(self.traffic_canvas, self._traffic_samples)
+        self._redraw_moderation_donut()
+        spark_colors = {
+            "online": COLORS["primary"],
+            "rooms": COLORS["primary_dark"],
+            "reports": COLORS["danger"],
+            "rate": COLORS["info"],
+        }
+        for skey, canvas in self._spark_canvases.items():
+            _draw_sparkline(canvas, self._spark_history.get(skey, [0]), spark_colors.get(skey, COLORS["primary"]))
 
     # ---- DATA REFRESHERS ----
     def _refresh_all_data(self) -> None:
@@ -995,8 +1658,19 @@ class HeliServerApp:
                 self._kpi_vars["online"].set(str(online))
                 self._kpi_vars["direct"].set(str(direct_count))
                 self._kpi_vars["relay"].set(str(relay_count))
+                self._kpi_vars["rooms"].set(f"{direct_count}D / {relay_count}R")
                 self._kpi_vars["reports"].set(str(pending_rep))
                 self._kpi_vars["packets"].set(str(pkts))
+            except Exception:
+                pass
+        if getattr(self, "_nav_badge_vars", None):
+            try:
+                self._nav_badge_vars["peers"].set(str(online))
+                self._nav_badge_vars["rooms"].set(str(len(rooms_snap)))
+                self._nav_badge_vars["posts"].set(str(len(self._posts_cache)))
+                self._nav_badge_vars["reports"].set(f"{pending_rep} chờ" if pending_rep else "0")
+                self._nav_badge_vars["users"].set(str(len(self._users_cache)))
+                self._nav_badge_vars["packets"].set(str(pkts))
             except Exception:
                 pass
 
@@ -1175,6 +1849,9 @@ class HeliServerApp:
                             preview,
                         ),
                     )
+                self._update_stats_banner()
+                if self.active_nav == "dashboard":
+                    self._redraw_moderation_donut()
             except Exception:
                 pass
 
@@ -1211,10 +1888,28 @@ class HeliServerApp:
                 values=(c["id"][:8], c.get("authorName") or "Ẩn danh", str(c.get("content") or "")[:90]),
             )
 
+    @staticmethod
+    def _get_report_target_user_id(rep: Optional[dict[str, Any]]) -> Optional[str]:
+        if not rep:
+            return None
+        uid = rep.get("author_id") or rep.get("targetUserId") or rep.get("target_user_id")
+        clean = str(uid or "").strip()
+        return clean or None
+
+    def _get_selected_report(self) -> Optional[dict[str, Any]]:
+        sel = self.tree_reports.selection()
+        if not sel:
+            return None
+        return next((r for r in self._reports_cache if r["id"] == sel[0]), None)
+
     def _update_report_action_buttons(self, rep: Optional[dict[str, Any]]) -> None:
         disable_delete = bool(rep and (_is_p2p_report(rep) or not _report_has_post(rep)))
+        has_target_user = bool(self._get_report_target_user_id(rep))
         try:
             self.btn_rep_delete_post.configure(state="disabled" if disable_delete else "normal")
+            user_state = "normal" if has_target_user else "disabled"
+            self.btn_rep_jump_user.configure(state=user_state)
+            self.btn_rep_inspect_user.configure(state=user_state)
         except tk.TclError:
             pass
 
@@ -1286,6 +1981,40 @@ class HeliServerApp:
             if is_p2p
             else f"NỘI DUNG BÀI VIẾT BỊ BÁO CÁO ({target_line}):"
         )
+        raw_evidence = str(rep.get("post_content") or "").strip()
+        if is_p2p:
+            if raw_evidence.startswith("[Chứng cứ Chat P2P]"):
+                raw_evidence = raw_evidence[len("[Chứng cứ Chat P2P]"):].strip()
+            evidence_body = raw_evidence or "(Không có tin nhắn đính kèm)"
+        else:
+            evidence_parts = [raw_evidence or "(Không có nội dung bài viết)"]
+            post_id = rep.get("postId") if "postId" in rep else rep.get("post_id")
+            if post_id:
+                try:
+                    post_obj = get_post_by_id(str(post_id))
+                    post_comments = get_comments_by_post_id(str(post_id))
+                except Exception:
+                    post_obj, post_comments = None, []
+                if post_obj:
+                    meta_line = (
+                        f"\n[Thông tin bài] Trạng thái: {post_obj.get('status') or '-'}"
+                        f" | Cảm xúc: {post_obj.get('moodTag') or '-'}"
+                        f" | AI: {_format_ai_classification(post_obj)}"
+                    )
+                    if post_obj.get("imageUrl"):
+                        meta_line += f"\nẢnh đính kèm: {post_obj.get('imageUrl')}"
+                    evidence_parts.append(meta_line)
+                if post_comments:
+                    cmt_lines = [f"\n--- BÌNH LUẬN TRÊN BÀI VIẾT ({len(post_comments)}) ---"]
+                    for c in post_comments[:25]:
+                        ts = str(c.get("createdAt") or c.get("created_at") or "")[:19]
+                        author_c = c.get("authorName") or c.get("author_name") or "Ẩn danh"
+                        cmt_lines.append(f"• [{ts}] {author_c}: {c.get('content') or ''}")
+                    evidence_parts.append("\n".join(cmt_lines))
+                elif post_obj:
+                    evidence_parts.append("\n--- BÌNH LUẬN TRÊN BÀI VIẾT (0) ---\n(Chưa có bình luận nào)")
+            evidence_body = "\n".join(evidence_parts)
+
         txt = (
             f"Mã báo cáo: {rep['id']}\n"
             f"Loại báo cáo: {type_label}  |  Trạng thái: {rep.get('status')}\n"
@@ -1296,11 +2025,11 @@ class HeliServerApp:
             f"Thời gian: {rep.get('createdAt') or rep.get('created_at')}\n"
             f"--------------------------------------------------\n"
             f"{evidence_header}\n\n"
-            f"{rep.get('post_content')}\n"
+            f"{evidence_body}\n"
         )
         self._set_text(self.txt_report_detail, txt)
 
-    def _refresh_users_table(self) -> None:
+    def _refresh_users_table(self, select_user_id: Optional[str] = None) -> None:
         def _apply(rows, err):
             if err or self._shutting_down:
                 return
@@ -1327,6 +2056,11 @@ class HeliServerApp:
                             str(u.get("createdAt") or "")[:19],
                         ),
                     )
+                if select_user_id and self.tree_users.exists(select_user_id):
+                    self.tree_users.selection_set(select_user_id)
+                    self.tree_users.focus(select_user_id)
+                    self.tree_users.see(select_user_id)
+                self._update_stats_banner()
             except Exception:
                 pass
 
@@ -1433,10 +2167,33 @@ class HeliServerApp:
                 self._audit_logs_cache = aud_logs or []
                 self._render_general_audit_table()
                 self._render_ai_audit_table()
+                self._render_dash_alerts_table()
+                if self.active_nav == "dashboard":
+                    self._redraw_moderation_donut()
             except Exception:
                 pass
 
         self._run_db(_fetch_all, _apply)
+
+    def _render_dash_alerts_table(self) -> None:
+        if not hasattr(self, "tree_dash_alerts"):
+            return
+        try:
+            self.tree_dash_alerts.delete(*self.tree_dash_alerts.get_children())
+            alert_rows = [
+                ev for ev in self._audit_logs_cache
+                if str(ev.get("eventType") or "") in _ALERT_EVENT_TYPES
+            ]
+            for idx, ev in enumerate(alert_rows[:5]):
+                ts = str(ev.get("createdAt") or "")[11:19]
+                self.tree_dash_alerts.insert(
+                    "",
+                    "end",
+                    iid=f"dal_{idx}_{ev.get('id')}",
+                    values=(ts, ev.get("eventType"), str(ev.get("details") or "")[:90]),
+                )
+        except Exception:
+            pass
 
     def _on_ai_session_select(self) -> None:
         sel = self.tree_ai_sessions.selection()
@@ -1488,12 +2245,7 @@ class HeliServerApp:
         live_room = self.tcp_server.state.get_room_snapshot(c["currentRoomId"], include_messages=True) if c.get("currentRoomId") else None
         self._open_user_inspector(c["userId"], conn_info=c, live_room=live_room)
 
-    def _inspect_selected_user_row(self) -> None:
-        sel = self.tree_users.selection()
-        if not sel:
-            messagebox.showinfo("Chưa chọn tài khoản", "Vui lòng chọn một tài khoản trong bảng.", parent=self.root)
-            return
-        uid = sel[0]
+    def _inspect_user_by_id(self, uid: str) -> None:
         cid = self.tcp_server.state.get_conn_id_by_user(uid)
         conn_obj = self.tcp_server.state.get_connection(cid) if cid else None
         live_room = (
@@ -1502,6 +2254,41 @@ class HeliServerApp:
             else None
         )
         self._open_user_inspector(uid, conn_info=conn_obj.to_dict() if conn_obj else None, live_room=live_room)
+
+    def _inspect_selected_user_row(self) -> None:
+        sel = self.tree_users.selection()
+        if not sel:
+            messagebox.showinfo("Chưa chọn tài khoản", "Vui lòng chọn một tài khoản trong bảng.", parent=self.root)
+            return
+        self._inspect_user_by_id(sel[0])
+
+    def _inspect_reported_user(self) -> None:
+        rep = self._get_selected_report()
+        if not rep:
+            messagebox.showinfo("Chưa chọn báo cáo", "Vui lòng chọn một báo cáo vi phạm.", parent=self.root)
+            return
+        uid = self._get_report_target_user_id(rep)
+        if not uid:
+            messagebox.showwarning("Không xác định được tài khoản", "Báo cáo này không còn thông tin người bị tố cáo (bài viết hoặc user đã bị xóa).", parent=self.root)
+            return
+        self._inspect_user_by_id(uid)
+
+    def _jump_to_reported_user_tab(self) -> None:
+        rep = self._get_selected_report()
+        if not rep:
+            messagebox.showinfo("Chưa chọn báo cáo", "Vui lòng chọn một báo cáo vi phạm.", parent=self.root)
+            return
+        uid = self._get_report_target_user_id(rep)
+        if not uid:
+            messagebox.showwarning("Không xác định được tài khoản", "Báo cáo này không còn thông tin người bị tố cáo (bài viết hoặc user đã bị xóa).", parent=self.root)
+            return
+        self.user_search_var.set("")
+        self._select_nav("users")
+        if self.tree_users.exists(uid):
+            self.tree_users.selection_set(uid)
+            self.tree_users.focus(uid)
+            self.tree_users.see(uid)
+        self._refresh_users_table(select_user_id=uid)
 
     def _open_user_inspector(self, user_id: str, conn_info: Optional[dict[str, Any]], live_room: Optional[dict[str, Any]]) -> None:
         def _fetch_snapshot():
@@ -1752,7 +2539,7 @@ class HeliServerApp:
 def main() -> None:
     enable_dpi_awareness()
     root = tk.Tk()
-    center_window(root, 1280, 800)
+    center_window(root, 1340, 820)
     app = HeliServerApp(root, auto_start=True)
 
     def _on_close():

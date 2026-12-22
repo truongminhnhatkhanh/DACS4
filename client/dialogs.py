@@ -24,17 +24,24 @@ def show_recovery_code_dialog(parent: tk.Misc, recovery_code: str, title: str = 
     win = tk.Toplevel(parent)
     win.title(title)
     win.configure(bg=COLORS["bg_card"])
-    center_window(win, 460, 260)
     win.transient(parent)
     win.grab_set()
 
-    tk.Label(win, text="🔑 Lưu lại Mã khôi phục bí mật của bạn", bg=COLORS["bg_card"], fg=COLORS["primary_dark"], font=FONTS["h1"]).pack(pady=(18, 6))
+    tk.Label(
+        win,
+        text="🔑 Lưu lại Mã khôi phục bí mật của bạn",
+        bg=COLORS["bg_card"],
+        fg=COLORS["primary_dark"],
+        font=FONTS["h1"],
+        wraplength=460,
+        justify="center",
+    ).pack(padx=18, pady=(18, 6))
     tk.Label(
         win,
         text="HELI không yêu cầu Email/SĐT. Hãy giữ mã này để khôi phục tài khoản khi quên mật khẩu hoặc đổi máy:",
         bg=COLORS["bg_card"],
         fg=COLORS["text_muted"],
-        wraplength=410,
+        wraplength=450,
         justify="center",
     ).pack(padx=18, pady=(0, 12))
 
@@ -44,7 +51,7 @@ def show_recovery_code_dialog(parent: tk.Misc, recovery_code: str, title: str = 
     ent.pack(fill="x", padx=36, pady=(0, 12), ipady=8)
 
     btns = tk.Frame(win, bg=COLORS["bg_card"])
-    btns.pack(pady=6)
+    btns.pack(pady=(4, 16))
 
     def _copy():
         win.clipboard_clear()
@@ -53,6 +60,9 @@ def show_recovery_code_dialog(parent: tk.Misc, recovery_code: str, title: str = 
 
     ttk.Button(btns, text="📋 Sao chép mã", style="Info.TButton", command=_copy).pack(side="left", padx=6)
     ttk.Button(btns, text="Đã lưu, đóng", style="Primary.TButton", command=win.destroy).pack(side="left", padx=6)
+
+    center_window(win, 500, 280)
+    win.minsize(win.winfo_reqwidth(), win.winfo_reqheight())
 
 
 def show_ai_moderation_or_crisis_dialog(
@@ -72,7 +82,6 @@ def show_ai_moderation_or_crisis_dialog(
 
     if is_crisis:
         win.title("💛 Bạn không đơn độc — Hỗ trợ Khủng hoảng Tâm lý")
-        center_window(win, 520, 380)
 
         card = make_card(win, pad=16, bg=COLORS["bg_card"])
         card.pack(fill="both", expand=True, padx=14, pady=14)
@@ -82,13 +91,15 @@ def show_ai_moderation_or_crisis_dialog(
             bg=COLORS["bg_card"],
             fg=COLORS["warning"],
             font=FONTS["h1"],
+            wraplength=500,
+            justify="left",
         ).pack(anchor="w", pady=(0, 6))
         tk.Label(
             card,
             text=clean_msg,
             bg=COLORS["bg_card"],
             fg=COLORS["text"],
-            wraplength=455,
+            wraplength=500,
             justify="left",
             font=FONTS["body"],
         ).pack(anchor="w", pady=(0, 10))
@@ -107,14 +118,15 @@ def show_ai_moderation_or_crisis_dialog(
             text="• Tổng đài Quốc gia Bảo vệ Trẻ em & Phụ nữ: 111\n• Đường dây nóng Ngày Mai (Hỗ trợ Tâm lý): 1900 6006",
             bg=COLORS["danger_soft"],
             fg=COLORS["text"],
+            wraplength=475,
             justify="left",
             font=FONTS["body"],
         ).pack(anchor="w", pady=(4, 0))
 
         ttk.Button(card, text="Tôi đã hiểu, đóng", style="Primary.TButton", command=win.destroy).pack(anchor="e")
+        center_window(win, 580, 410)
     else:
         win.title(title)
-        center_window(win, 480, 280)
 
         card = make_card(win, pad=16, bg=COLORS["bg_card"])
         card.pack(fill="both", expand=True, padx=14, pady=14)
@@ -124,15 +136,17 @@ def show_ai_moderation_or_crisis_dialog(
             bg=COLORS["bg_card"],
             fg=COLORS["danger"],
             font=FONTS["h2"],
+            wraplength=540,
+            justify="left",
         ).pack(anchor="w", pady=(0, 8))
         tk.Label(
             card,
             text=clean_msg,
             bg=COLORS["danger_soft"],
             fg=COLORS["text"],
-            padx=10,
+            padx=12,
             pady=10,
-            wraplength=420,
+            wraplength=510,
             justify="left",
             font=FONTS["body"],
         ).pack(fill="x", pady=(0, 10))
@@ -141,12 +155,14 @@ def show_ai_moderation_or_crisis_dialog(
             text="Gợi ý: Hãy diễn đạt cảm xúc nhẹ nhàng hơn và tránh từ ngữ công kích hoặc thông tin rủi ro.",
             bg=COLORS["bg_card"],
             fg=COLORS["text_muted"],
-            wraplength=420,
+            wraplength=510,
             justify="left",
             font=FONTS["small"],
         ).pack(anchor="w", pady=(0, 12))
         ttk.Button(card, text="Đóng & Chỉnh sửa", style="Primary.TButton", command=win.destroy).pack(anchor="e")
+        center_window(win, 580, 320)
 
+    win.minsize(win.winfo_reqwidth(), win.winfo_reqheight())
     return win
 
 
@@ -160,7 +176,6 @@ def open_post_composer_dialog(
     win = tk.Toplevel(parent)
     win.title("Chỉnh sửa tâm sự" if existing_post else "Chia sẻ tâm sự mới")
     win.configure(bg=COLORS["bg_app"])
-    center_window(win, 580, 560)
     win.transient(parent)
     win.grab_set()
     bind_tk_lifecycle_cleanup(win)
@@ -305,6 +320,8 @@ def open_post_composer_dialog(
         run_bg(lambda: tcp.request(action, payload, timeout=30.0), _done)
 
     btn_submit.configure(command=_submit)
+    center_window(win, 600, 560)
+    win.minsize(win.winfo_reqwidth(), win.winfo_reqheight())
 
 
 def open_post_comments_dialog(
@@ -424,7 +441,6 @@ def open_report_post_dialog(parent: tk.Misc, tcp: HeliTcpClient, run_bg: Callabl
     win = tk.Toplevel(parent)
     win.title("Báo cáo bài viết vi phạm")
     win.configure(bg=COLORS["bg_card"])
-    center_window(win, 460, 320)
     win.transient(parent)
     win.grab_set()
     bind_tk_lifecycle_cleanup(win)
@@ -449,6 +465,8 @@ def open_report_post_dialog(parent: tk.Misc, tcp: HeliTcpClient, run_bg: Callabl
         )
 
     ttk.Button(win, text="Gửi báo cáo vi phạm", style="Danger.TButton", command=_submit).pack(pady=(0, 14))
+    center_window(win, 500, 340)
+    win.minsize(win.winfo_reqwidth(), win.winfo_reqheight())
 
 
 def open_report_p2p_dialog(
@@ -467,7 +485,6 @@ def open_report_p2p_dialog(
     win = tk.Toplevel(parent)
     win.title("Báo cáo vi phạm Chat 1-1 P2P")
     win.configure(bg=COLORS["bg_card"])
-    center_window(win, 500, 420)
     win.transient(parent)
     win.grab_set()
     bind_tk_lifecycle_cleanup(win)
@@ -536,6 +553,8 @@ def open_report_p2p_dialog(
 
     btn_submit.configure(command=_submit)
     win._submit_report = _submit
+    center_window(win, 540, 440)
+    win.minsize(win.winfo_reqwidth(), win.winfo_reqheight())
     return win
 
 

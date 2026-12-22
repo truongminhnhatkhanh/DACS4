@@ -36,7 +36,7 @@ async def analyze_chat_risk(chat_history: list):
     if is_ai_configured:
         try:
             prompt = f"""
-            Bạn là chuyên gia an ninh mạng và bảo vệ nạn nhân trước các bẫy lừa đảo mạng xã hội và buôn người.
+            Bạn là chuyên gia an ninh mạng và bảo vệ người dùng khỏi bẫy lừa đảo, buôn người, quấy rối và ngôn từ thù ghét trên mạng xã hội.
             Hãy phân tích khách quan đoạn hội thoại chat trực tiếp 1-1 ẩn danh sau:
             ---
             {formatted_chat}
@@ -46,6 +46,7 @@ async def analyze_chat_risk(chat_history: list):
             1. Lừa đảo việc làm / Nguy cơ buôn bán người: hứa hẹn việc nhẹ lương cao, rủ sang biên giới/Campuchia/nước ngoài, hứa bao xe đón rước, yêu cầu giấu gia đình/bạn bè.
             2. Lừa tình / Thao túng tài chính (Love Scam): mượn tiền gấp, dụ dỗ nạp tiền sàn đầu tư ảo, tiền ảo, làm nhiệm vụ nhận hoa hồng.
             3. Thao túng tâm lý độc hại: đe dọa tống tiền/ảnh, ép buộc, cô lập tâm lý.
+            4. Ngôn từ thù ghét / Quấy rối (Hate Speech / Harassment): xúc phạm, miệt thị, lăng mạ, chửi bới, công kích cá nhân hoặc kích động thù địch.
 
             BẮT BUỘC chỉ trả về định dạng JSON thuần hợp lệ (không markdown):
             {{

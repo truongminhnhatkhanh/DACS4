@@ -51,12 +51,15 @@ def enable_dpi_awareness() -> None:
 
 
 def center_window(win: tk.Misc, width: int, height: int) -> None:
+    """Size and center a window, never shrinking below its requested content size."""
     win.update_idletasks()
     sw = win.winfo_screenwidth()
     sh = win.winfo_screenheight()
-    x = max(0, (sw - width) // 2)
-    y = max(0, (sh - height) // 2)
-    win.geometry(f"{width}x{height}+{x}+{y}")
+    final_w = min(max(1, sw - 40), max(int(width), int(win.winfo_reqwidth())))
+    final_h = min(max(1, sh - 60), max(int(height), int(win.winfo_reqheight())))
+    x = max(0, (sw - final_w) // 2)
+    y = max(0, (sh - final_h) // 2)
+    win.geometry(f"{final_w}x{final_h}+{x}+{y}")
 
 
 def apply_ttk_theme(root: tk.Misc) -> None:
