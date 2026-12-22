@@ -8,7 +8,7 @@ import pytest
 
 from server.config import db
 from server.services import aiModerationService, geminiClient
-from server.tcp.protocol import make_request, recv_frame_sync, send_frame_sync
+from shared.protocol import make_request, recv_frame_sync, send_frame_sync
 from server.tcp.tcp_server import HeliTcpServer
 
 

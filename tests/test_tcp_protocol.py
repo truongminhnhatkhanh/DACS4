@@ -5,7 +5,7 @@ import threading
 import pytest
 
 from server.config import env
-from server.tcp.protocol import (
+from shared.protocol import (
     MAX_FRAME_BYTES,
     ProtocolError,
     encode_frame,

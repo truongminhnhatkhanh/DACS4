@@ -7,8 +7,8 @@ import tkinter as tk
 from tkinter import messagebox
 import pytest
 
-from desktop.p2p_node import HeliPeerNode
-from desktop.tcp_client import HeliTcpClient, TcpClientError
+from client.p2p_node import HeliPeerNode
+from client.tcp_client import HeliTcpClient, TcpClientError
 from server.config import db, env
 from server.models.adminInspectorModel import get_recent_server_events
 from server.models.postInteractionModel import get_post_reports
@@ -210,7 +210,7 @@ class _HybridPeer:
 
 
 def _boot_server_app(tk_root, port: int = 0):
-    from desktop.server_app import HeliServerApp
+    from server.app import HeliServerApp
 
     win = tk.Toplevel(tk_root)
     win.withdraw()

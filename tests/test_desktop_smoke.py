@@ -18,7 +18,7 @@ def isolated_ui_store(tmp_path, monkeypatch):
 
 
 def test_server_desktop_app_starts_tcp_and_shuts_down(isolated_ui_store, tk_root):
-    from desktop.server_app import HeliServerApp, detect_lan_ips
+    from server.app import HeliServerApp, detect_lan_ips
 
     ips = detect_lan_ips()
     assert isinstance(ips, list)
@@ -56,8 +56,8 @@ def test_server_desktop_app_starts_tcp_and_shuts_down(isolated_ui_store, tk_root
 
 
 def test_client_desktop_app_connects_registers_and_switches_views(isolated_ui_store, tmp_path, tk_root):
-    from desktop.client_app import HeliClientApp
-    from desktop.server_app import HeliServerApp
+    from client.app import HeliClientApp
+    from server.app import HeliServerApp
 
     srv_win = tk.Toplevel(tk_root)
     srv_win.withdraw()

@@ -65,17 +65,16 @@ from server.models.userModel import (
     update_user_profile,
     update_user_status,
 )
-from server.routes.aiRoutes import (
+from server.services.aiChatService import (
     BOT_PERSONAS,
     _build_conversation_turns,
     generate_empathetic_fallback_reply,
 )
-from server.routes.postRoutes import PRESET_POST_IMAGES
-from server.routes.userRoutes import PRESET_AVATARS
 from server.services.aiModerationService import inspect_and_comfort
 from server.services.geminiClient import generate_ai_content, is_ai_configured
 from server.services.safetyShieldService import analyze_chat_risk, heuristic_risk_analysis
-from server.tcp.protocol import PROTOCOL_VERSION
+from server.tcp.presets import PRESET_AVATARS, PRESET_POST_IMAGES
+from shared.protocol import PROTOCOL_VERSION
 from server.tcp.server_state import DEFAULT_AI_SEEKERS
 
 STATIC_IMAGES_DIR = (Path(__file__).resolve().parent.parent / "static" / "images").resolve()

@@ -12,7 +12,7 @@ from server.models.adminInspectorModel import get_recent_server_events
 from server.models.postInteractionModel import get_post_reports
 from server.models.postModel import get_post_by_id
 from server.services import aiModerationService, geminiClient
-from server.tcp.protocol import make_request, recv_frame_sync, send_frame_sync
+from shared.protocol import make_request, recv_frame_sync, send_frame_sync
 from server.tcp.server_state import ServerRuntimeState
 from server.tcp.tcp_server import HeliTcpServer
 

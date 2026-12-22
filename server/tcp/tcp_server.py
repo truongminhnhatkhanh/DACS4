@@ -14,7 +14,7 @@ from server.models.notificationModel import create_notification
 from server.models.postModel import get_post_by_id
 from server.models.userModel import get_user_by_id, update_user_status
 from server.tcp.handlers import ActionError, create_rate_limiter, dispatch_action
-from server.tcp.protocol import make_event, make_response, read_frame_async, write_frame_async
+from shared.protocol import make_event, make_response, read_frame_async, write_frame_async
 from server.tcp.server_state import DEFAULT_AI_SEEKERS, ServerRuntimeState
 
 HEARTBEAT_TIMEOUT_SECONDS = 45.0

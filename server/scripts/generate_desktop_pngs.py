@@ -1,10 +1,9 @@
-"""Generate crisp PNG equivalents of HELI preset SVG avatars and post illustrations for Desktop UI."""
+"""Generate crisp PNG equivalents of HELI preset avatars and post illustrations into shared/desktop_png."""
 
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-ROOT_IMAGES = Path(__file__).resolve().parent.parent / "static" / "images"
-OUT_ROOT = ROOT_IMAGES / "desktop_png"
+OUT_ROOT = Path(__file__).resolve().parent.parent.parent / "shared" / "desktop_png"
 OUT_AVATARS = OUT_ROOT / "avatars"
 OUT_POSTS = OUT_ROOT / "posts"
 
@@ -178,17 +177,13 @@ def generate_all() -> tuple[int, int]:
     OUT_POSTS.mkdir(parents=True, exist_ok=True)
 
     av_count = 0
-    for svg_path in sorted((ROOT_IMAGES / "avatars").glob("*.svg")):
-        stem = svg_path.stem
-        bg, fg, motif = AVATAR_THEMES.get(stem, ("#e2e8f0", "#0f172a", "cloud"))
+    for stem, (bg, fg, motif) in sorted(AVATAR_THEMES.items()):
         img = _render_avatar(stem, bg, fg, motif)
         img.save(OUT_AVATARS / f"{stem}.png", format="PNG")
         av_count += 1
 
     post_count = 0
-    for svg_path in sorted((ROOT_IMAGES / "posts").glob("*.svg")):
-        stem = svg_path.stem
-        top_c, mid_c, acc_c, motif = POST_THEMES.get(stem, ("#0f172a", "#1e293b", "#00bc7d", "warm"))
+    for stem, (top_c, mid_c, acc_c, motif) in sorted(POST_THEMES.items()):
         img = _render_post(stem, top_c, mid_c, acc_c, motif)
         img.save(OUT_POSTS / f"{stem}.png", format="PNG")
         post_count += 1

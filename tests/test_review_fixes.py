@@ -12,7 +12,7 @@ from server.config import db
 from server.models import aiChatModel, postInteractionModel, postModel, userModel
 from server.services import aiModerationService, geminiClient
 from server.tcp import handlers
-from server.tcp.protocol import make_request, recv_frame_sync, send_frame_sync
+from shared.protocol import make_request, recv_frame_sync, send_frame_sync
 from server.tcp.server_state import ServerRuntimeState
 from server.tcp.tcp_server import HeliTcpServer
 
@@ -123,8 +123,8 @@ def test_c5_i5_server_state_locking_and_rebind():
 
 def test_c6_i2_i3_i4_i5_i6_security_auth_media_and_mock_rooms(env_setup):
     server, port, tmp_path, srv_images, run_coro = env_setup
-    from desktop.assets import load_pil_image, resolve_preset_png_path
-    from desktop.tcp_client import HeliTcpClient, TcpClientError
+    from shared.assets import load_pil_image, resolve_preset_png_path
+    from client.tcp_client import HeliTcpClient, TcpClientError
 
     # I2: resolve_preset_png_path must reject path traversal
     assert resolve_preset_png_path("/images/../../.env") is None
@@ -216,7 +216,7 @@ def test_c6_i2_i3_i4_i5_i6_security_auth_media_and_mock_rooms(env_setup):
 
 
 def test_c1_c4_i5_client_challenge_render_and_session_reset(env_setup, tk_root):
-    from desktop.client_app import HeliClientApp
+    from client.app import HeliClientApp
 
     _server, port, tmp_path, _srv_images, _run_coro = env_setup
     win = tk.Toplevel(tk_root)

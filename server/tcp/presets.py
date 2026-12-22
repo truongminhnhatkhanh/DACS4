@@ -1,0 +1,40 @@
+"""Preset avatar and post-illustration definitions for HELI Desktop TCP."""
+
+PRESET_AVATARS = [
+    {"id": "bear", "name": "Gấu Nâu Ấm Áp", "url": "/images/avatars/avatar_bear.svg"},
+    {"id": "corgi", "name": "Cún Corgi Vui Vẻ", "url": "/images/avatars/avatar_corgi.svg"},
+    {"id": "cat", "name": "Mèo Con Lười Biếng", "url": "/images/avatars/avatar_cat.svg"},
+    {"id": "panda", "name": "Gấu Trúc Dễ Thương", "url": "/images/avatars/avatar_panda.svg"},
+    {"id": "fox", "name": "Cáo Nhỏ Tinh Nghịch", "url": "/images/avatars/avatar_fox.svg"},
+    {"id": "whale", "name": "Cá Voi Xanh Đại Dương", "url": "/images/avatars/avatar_whale.svg"},
+    {"id": "dino", "name": "Khủng Long Tí Hon", "url": "/images/avatars/avatar_dino.svg"},
+    {"id": "duck", "name": "Vịt Vàng Tinh Nghịch", "url": "/images/avatars/avatar_duck.svg"},
+    {"id": "hamster", "name": "Chuột Hamster Nhí", "url": "/images/avatars/avatar_hamster.svg"},
+    {"id": "penguin", "name": "Chim Cánh Cụt Lạnh Giá", "url": "/images/avatars/avatar_penguin.svg"},
+    {"id": "rabbit", "name": "Thỏ Trắng Hiền Lành", "url": "/images/avatars/avatar_rabbit.svg"},
+    {"id": "bird", "name": "Chim Xanh Tự Do", "url": "/images/avatars/avatar_bird.svg"},
+    {"id": "plant", "name": "Mầm Cây Hy Vọng", "url": "/images/avatars/avatar_plant.svg"},
+    {"id": "coffee", "name": "Tách Cà Phê Tĩnh Lặng", "url": "/images/avatars/avatar_coffee.svg"},
+    {"id": "cloud", "name": "Mây Trắng Bồng Bềnh", "url": "/images/avatars/avatar_cloud.svg"},
+    {"id": "sun", "name": "Mặt Trời Rực Rỡ", "url": "/images/avatars/avatar_sun.svg"},
+    {"id": "moon", "name": "Ánh Trăng Dịu Êm", "url": "/images/avatars/avatar_moon.svg"},
+    {"id": "star", "name": "Ngôi Sao Lấp Lánh", "url": "/images/avatars/avatar_star.svg"},
+]
+
+PRESET_POST_IMAGES = [
+    {"id": "coding_night", "title": "Đêm Khuya Code DACS4", "url": "/images/posts/coding_night.svg", "tag": "Áp lực"},
+    {"id": "warm_tea", "title": "Tách Trà Ấm Áp", "url": "/images/posts/warm_tea.svg", "tag": "Bình yên"},
+    {"id": "cat_sleeping", "title": "Mèo Con Ngủ Lười", "url": "/images/posts/cat_sleeping.svg", "tag": "Thư giãn"},
+    {"id": "study_desk", "title": "Bàn Học & Deadline", "url": "/images/posts/study_desk.svg", "tag": "Tập trung"},
+    {"id": "rain_night", "title": "Đêm Mưa Lạnh", "url": "/images/posts/rain_night.svg", "tag": "Buồn bã"},
+    {"id": "starry_sky", "title": "Bầu Trời Ngàn Sao", "url": "/images/posts/starry_sky.svg", "tag": "Hy vọng"},
+    {"id": "coffee_quiet", "title": "Cà Phê Tĩnh Lặng", "url": "/images/posts/coffee_quiet.svg", "tag": "Cô đơn"},
+    {"id": "cozy_room", "title": "Căn Phòng Ấm Cúng", "url": "/images/posts/cozy_room.svg", "tag": "Chữa lành"},
+    {"id": "beach_dawn", "title": "Bình Minh Bờ Biển", "url": "/images/posts/beach_dawn.svg", "tag": "Hy vọng"},
+    {"id": "sunflower", "title": "Hoa Hướng Dương", "url": "/images/posts/sunflower.svg", "tag": "Tươi sáng"},
+    {"id": "autumn_leaves", "title": "Lá Vàng Mùa Thu", "url": "/images/posts/autumn_leaves.svg", "tag": "Nhẹ nhàng"},
+    {"id": "guitar_music", "title": "Tiếng Đàn Guitar", "url": "/images/posts/guitar_music.svg", "tag": "Giai điệu"},
+    {"id": "library_books", "title": "Góc Sách Thư Viện", "url": "/images/posts/library_books.svg", "tag": "Tri thức"},
+    {"id": "night_train", "title": "Chuyến Tàu Đêm", "url": "/images/posts/night_train.svg", "tag": "Tâm trạng"},
+    {"id": "sunset_bridge", "title": "Hoàng Hôn Trên Cầu", "url": "/images/posts/sunset_bridge.svg", "tag": "Lắng đọng"},
+]

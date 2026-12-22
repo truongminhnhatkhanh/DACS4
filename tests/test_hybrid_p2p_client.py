@@ -44,8 +44,8 @@ def _collect_widget_texts(widget) -> list[str]:
 
 
 def _boot_server_and_clients(tk_root, tmp_path, count=2, server_port=0):
-    from desktop.client_app import HeliClientApp
-    from desktop.server_app import HeliServerApp
+    from client.app import HeliClientApp
+    from server.app import HeliServerApp
 
     srv_win = tk.Toplevel(tk_root)
     srv_win.withdraw()
@@ -214,7 +214,7 @@ def test_client_peer_closed_readonly_allows_report_and_wipes_on_exit(hybrid_ui_e
 
 
 def test_tracker_reconnect_syncs_direct_room_and_clears_relay_only(hybrid_ui_env, tmp_path, tk_root):
-    from desktop.server_app import HeliServerApp
+    from server.app import HeliServerApp
 
     srv_win = None
     srv_app = None
@@ -361,7 +361,7 @@ def test_direct_local_safety_shield_and_fallback_to_relay(hybrid_ui_env, tmp_pat
 def test_force_disconnect_closes_p2p_and_dialogs_handle_crisis_and_p2p_report(
     hybrid_ui_env, tmp_path, tk_root, monkeypatch
 ):
-    from desktop.client_dialogs import open_report_p2p_dialog, show_ai_moderation_or_crisis_dialog
+    from client.dialogs import open_report_p2p_dialog, show_ai_moderation_or_crisis_dialog
 
     srv_win = None
     srv_app = None
@@ -490,7 +490,7 @@ def test_seeker_request_respond_p2p_and_dismiss_via_navigation(hybrid_ui_env, tm
 
 
 def test_composer_and_comment_dialogs_wire_crisis_moderation_popup(hybrid_ui_env, tmp_path, tk_root, monkeypatch):
-    from desktop import client_dialogs
+    from client import dialogs as client_dialogs
 
     srv_win = None
     srv_app = None
@@ -578,7 +578,7 @@ def test_composer_and_comment_dialogs_wire_crisis_moderation_popup(hybrid_ui_env
 
 
 def test_on_tcp_event_host_fifo_order_preserves_immediate_inbound_p2p_message(hybrid_ui_env, tmp_path, tk_root, monkeypatch):
-    from desktop.client_app import HeliClientApp
+    from client.app import HeliClientApp
 
     cwin = tk.Toplevel(tk_root)
     cwin.withdraw()

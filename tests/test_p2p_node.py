@@ -2,8 +2,8 @@ import queue
 import socket
 import time
 
-from desktop.p2p_node import HeliPeerNode, detect_local_lan_ip
-from server.tcp.protocol import recv_frame_sync, send_frame_sync
+from client.p2p_node import HeliPeerNode, detect_local_lan_ip
+from shared.protocol import recv_frame_sync, send_frame_sync
 
 
 def test_p2p_node_mutual_hmac_and_direct_chat_exchange():

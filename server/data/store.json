@@ -1,1607 +1,193 @@
 {
   "users": [
     {
-      "id": "admin-master-id",
-      "username": "admin",
-      "anonymous_name": "Quản trị viên (Heli Admin)",
-      "avatar_url": "/images/avatars/avatar_fox.svg",
-      "bio": "Quản trị viên và người điều hành hệ sinh thái HELI Platform.",
-      "recovery_email": "admin@heli.vku.udn.vn",
-      "recovery_token_hash": "8e6ad95776cc451c4cb4228263bbac2150bf02671e0817db6d5431937178e540",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$6wp1.cEHYVox.pwHZXUpk.CLkq2/FwTLeNHv0.C4wbVoBZP4vLxEi",
-      "role": "admin",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T13:09:52.733203Z",
-      "created_at": "2026-09-28T13:21:52.733203Z"
-    },
-    {
-      "id": "demo-user-id-01",
-      "username": "demouser",
-      "anonymous_name": "Ánh Trăng",
-      "avatar_url": "/images/avatars/avatar_moon.svg",
-      "bio": "Thích ngắm trăng khuya, nghe nhạc lofi và viết code Python.",
-      "recovery_email": "demo@vku.udn.vn",
-      "recovery_token_hash": "149200cfa818b92aa7f7fb711a62b6c6ac1273109553ca1c28b2713bdfa1215a",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T12:51:52.733203Z",
-      "created_at": "2026-10-13T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-minhanh",
-      "username": "minhanh",
-      "anonymous_name": "Mầm Cây Nhỏ",
-      "avatar_url": "/images/avatars/avatar_plant.svg",
-      "bio": "Sinh viên năm 3 ngành CNTT VKU, luôn cố gắng mỗi ngày một chút.",
-      "recovery_email": "minhanh@vku.udn.vn",
-      "recovery_token_hash": "fc2836cd94d4b49007b029ab9001394beaa60004d0966b0230e11e169fe411eb",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T12:21:52.733203Z",
-      "created_at": "2026-10-28T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-hoangnam",
-      "username": "hoangnam",
-      "anonymous_name": "Tách Cà Phê Đêm",
-      "avatar_url": "/images/avatars/avatar_coffee.svg",
-      "bio": "Cú đêm lập trình viên, yêu thích kiến trúc mạng P2P và Socket.",
-      "recovery_email": "hoangnam@vku.udn.vn",
-      "recovery_token_hash": "dcca8c4175d42b8d4fe7d00b47d10eda2867f72a60fbc0acfbe48df9e60b7606",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T11:21:52.733203Z",
-      "created_at": "2026-10-30T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-thuyduong",
-      "username": "thuyduong",
-      "anonymous_name": "Cá Voi Lẻ Loi",
-      "avatar_url": "/images/avatars/avatar_whale.svg",
-      "bio": "Tần số 52Hz đang tìm kiếm sự đồng điệu giữa cuộc sống bộn bề.",
-      "recovery_email": "thuyduong@gmail.com",
-      "recovery_token_hash": "00a176b98c4ae4ff1e84d4f02d7e572868940afc565ab10dd130959d77affda3",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T10:21:52.733203Z",
-      "created_at": "2026-11-02T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-quanghuy",
-      "username": "quanghuy",
-      "anonymous_name": "Chú Cún Corgi",
-      "avatar_url": "/images/avatars/avatar_corgi.svg",
-      "bio": "Thích đọc sách và đi dạo bên bờ biển Mỹ Khê lúc hoàng hôn.",
-      "recovery_email": "quanghuy@vku.udn.vn",
-      "recovery_token_hash": "2063f7a89abb1445c1a3548be0f57cd1c89cfedb93c08ec5fad7debc1aff75ec",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T09:21:52.733203Z",
-      "created_at": "2026-11-05T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-baongoc",
-      "username": "baongoc",
-      "anonymous_name": "Thỏ Ngọc Đáng Yêu",
-      "avatar_url": "/images/avatars/avatar_rabbit.svg",
-      "bio": "Học cách yêu thương bản thân nhiều hơn mỗi ngày.",
-      "recovery_email": "baongoc@gmail.com",
-      "recovery_token_hash": "9ab21b39fa35c1d7a33f73245c7051c624003d7ae81f489aa1b84dacbde3f014",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T08:21:52.733203Z",
-      "created_at": "2026-11-07T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-phuonglinh",
-      "username": "phuonglinh",
-      "anonymous_name": "Mèo Lười Sưởi Nắng",
-      "avatar_url": "/images/avatars/avatar_cat.svg",
-      "bio": "Yêu mèo, thích ngủ nướng và uống trà hoa cúc thơm ngát.",
-      "recovery_email": "phuonglinh@vku.udn.vn",
-      "recovery_token_hash": "0ededdee0191eaf5506c20d8413586aa1c20f9ab337937faea03ce954220396b",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T07:21:52.733203Z",
-      "created_at": "2026-11-09T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-tuananh",
-      "username": "tuananh",
-      "anonymous_name": "Chim Nhỏ Hót Mừng",
-      "avatar_url": "/images/avatars/avatar_bird.svg",
-      "bio": "Đang tập đàn guitar và học cách lắng nghe người khác.",
-      "recovery_email": "tuananh@gmail.com",
-      "recovery_token_hash": "992d965a3a3fd6594dae0c23126f14eb3e803f60f9a83ec8551b5b06c6bc3087",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T05:21:52.733203Z",
-      "created_at": "2026-11-12T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-thaonguyen",
-      "username": "thaonguyen",
-      "anonymous_name": "Gấu Trúc Dễ Thương",
-      "avatar_url": "/images/avatars/avatar_panda.svg",
-      "bio": "Dù bước đi chậm rãi nhưng không bao giờ lùi bước.",
-      "recovery_email": "thaonguyen@vku.udn.vn",
-      "recovery_token_hash": "3c47f0ba7ab306e9e23787426e4a028d4fb85ab0bcc05e5422cd2d6011d8497b",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-26T13:21:52.733203Z",
-      "created_at": "2026-11-13T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-ducmanh",
-      "username": "ducmanh",
-      "anonymous_name": "Khủng Long Xanh Tí Hon",
-      "avatar_url": "/images/avatars/avatar_dino.svg",
-      "bio": "Sống chậm lại để cảm nhận cuộc sống trọn vẹn hơn.",
-      "recovery_email": "ducmanh@gmail.com",
-      "recovery_token_hash": "3dd27e89d643f7b03bca4603cdd7fff1b075e1952b60c39034debd2fbdcca7c0",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-26T08:33:52.733203Z",
-      "created_at": "2026-11-15T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-khanhvan",
-      "username": "khanhvan",
-      "anonymous_name": "Chuột Hamster Béo",
-      "avatar_url": "/images/avatars/avatar_hamster.svg",
-      "bio": "Thích vẽ tranh và tìm niềm vui trong những điều giản dị.",
-      "recovery_email": "khanhvan@vku.udn.vn",
-      "recovery_token_hash": "59ed5ecafae29ea355e515d43d096ab2f09cfa5acb2de8c9471b416c3ae0e90c",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-26T01:21:52.733203Z",
-      "created_at": "2026-11-17T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-vietanh",
-      "username": "vietanh",
-      "anonymous_name": "Cánh Cụt Khăn Len",
-      "avatar_url": "/images/avatars/avatar_penguin.svg",
-      "bio": "Những ngày mưa thường làm lòng người dịu lại.",
-      "recovery_email": "vietanh@gmail.com",
-      "recovery_token_hash": "75d377a63c0a9ac411d677064f82b82da55189a7abcdd93e1ea98bca7e4614d5",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-25T13:21:52.733203Z",
-      "created_at": "2026-11-18T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-lanhuong",
-      "username": "lanhuong",
-      "anonymous_name": "Mặt Trời Tỏa Nắng",
-      "avatar_url": "/images/avatars/avatar_sun.svg",
-      "bio": "Ngày mai trời lại sáng, mọi khó khăn rồi sẽ qua thôi.",
-      "recovery_email": "lanhuong@vku.udn.vn",
-      "recovery_token_hash": "ec7b9784e2035fc75ec4fa055192cb3047ad928762a02dd279ee16b1a52c2308",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-25T01:21:52.733203Z",
-      "created_at": "2026-11-19T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-thienan",
-      "username": "thienan",
-      "anonymous_name": "Gấu Nâu Ấm Áp",
-      "avatar_url": "/images/avatars/avatar_bear.svg",
-      "bio": "Nhẹ nhàng buông bỏ những điều không thuộc về mình.",
-      "recovery_email": "thienan@gmail.com",
-      "recovery_token_hash": "6f2c75b4a5af1e5d3f01609a4bce10d1c4ea946ad5607391314293c5e48454dd",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-24T13:21:52.733203Z",
-      "created_at": "2026-11-20T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-ngocmai",
-      "username": "ngocmai",
-      "anonymous_name": "Mây Trắng Bồng Bềnh",
-      "avatar_url": "/images/avatars/avatar_cloud.svg",
-      "bio": "Mỗi người là một vì sao lấp lánh theo cách riêng.",
-      "recovery_email": "ngocmai@vku.udn.vn",
-      "recovery_token_hash": "cf0a1027410d4ec4261f5959812e6b67c096c6a5f91cdc68cb9fd65b387760c0",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-24T01:21:52.733203Z",
-      "created_at": "2026-11-21T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-hoanglong",
-      "username": "hoanglong",
-      "anonymous_name": "Vịt Con Vàng Xinh",
-      "avatar_url": "/images/avatars/avatar_duck.svg",
-      "bio": "Thắp lên một chút ấm áp giữa đêm đông lạnh giá.",
-      "recovery_email": "hoanglong@gmail.com",
-      "recovery_token_hash": "ad1589bcb69d47208386ddcb439a7fb9d59a148df65f2109950a48b920a3fa50",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-23T13:21:52.733203Z",
-      "created_at": "2026-11-22T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-thanhdat",
-      "username": "thanhdat",
-      "anonymous_name": "Ngôi Sao Hy Vọng",
-      "avatar_url": "/images/avatars/avatar_star.svg",
-      "bio": "Thả trôi những âu lo theo dòng nước êm đềm.",
-      "recovery_email": "thanhdat@vku.udn.vn",
-      "recovery_token_hash": "1eff04a1c6828c04c8a06132a82d7e4b10368c9127da3f38227de357f2c97e9e",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-23T01:21:52.733203Z",
-      "created_at": "2026-11-23T13:21:52.733203Z"
-    },
-    {
-      "id": "guest-session-01",
-      "username": null,
-      "anonymous_name": "Lữ Khách 408",
-      "avatar_url": "/images/avatars/avatar_plant.svg",
-      "bio": "Khách ẩn danh ghé qua tìm chút thanh thản.",
-      "recovery_email": null,
-      "recovery_token_hash": "4ca93ec646313484b9ba28593a875d07e68ec43b2bd913054c83aa2bc6b64885",
-      "recovery_code_hash": null,
-      "password_hash": null,
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": true,
-      "last_login_at": "2026-11-27T12:21:52.733203Z",
-      "created_at": "2026-11-27T10:21:52.733203Z"
-    },
-    {
-      "id": "guest-session-02",
-      "username": null,
-      "anonymous_name": "Khách Đêm 712",
-      "avatar_url": "/images/avatars/avatar_moon.svg",
-      "bio": "Tạm dừng chân sau một ngày dài kiệt sức.",
-      "recovery_email": null,
-      "recovery_token_hash": "3b4563f77f950223aa6587d80b17d4dcb2601036d7f1817b2ab3d06c44fdfc5c",
-      "recovery_code_hash": null,
-      "password_hash": null,
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": true,
-      "last_login_at": "2026-11-27T11:21:52.733203Z",
-      "created_at": "2026-11-27T08:21:52.733203Z"
-    },
-    {
-      "id": "usr-spammer-bad",
-      "username": "spammer99",
-      "anonymous_name": "Kẻ Lừa Đảo Trái Phép",
-      "avatar_url": "/images/avatars/avatar_cat.svg",
-      "bio": "Tài khoản spam quảng cáo lừa đảo.",
-      "recovery_email": "baduser@spam.com",
-      "recovery_token_hash": "5c7c631235ecdd59636d81f72099e31b7536566194af77d8b1f5387b1a6f58aa",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "SUSPENDED",
-      "is_guest": false,
-      "last_login_at": "2026-11-21T13:21:52.733203Z",
-      "created_at": "2026-11-17T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-anhtuan",
-      "username": "tuanit",
-      "anonymous_name": "Cánh Cụt Nhỏ",
-      "avatar_url": "/images/avatars/avatar_penguin.svg",
-      "bio": "Đam mê lập trình mạng P2P và các hệ thống phân tán hiệu năng cao.",
-      "recovery_email": "tuanit@vku.udn.vn",
-      "recovery_token_hash": "ef3b8a858bc2345d7cb45758909afd50f4d7f870521e1f6870c1bd35db70df50",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T11:51:52.733203Z",
-      "created_at": "2026-11-15T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-vietanh",
-      "username": "vietanh99",
-      "anonymous_name": "Mèo Con Lười Biếng",
-      "avatar_url": "/images/avatars/avatar_cat.svg",
-      "bio": "Chỉ muốn cuộn tròn ngủ một giấc 24 tiếng sau khi nộp đồ án tốt nghiệp.",
-      "recovery_email": "vietanh@gmail.com",
-      "recovery_token_hash": "ea96b3ade4f47a5dd96053e0f703a2efa28713ca58c7542821dd9a5d78ece774",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T10:51:52.733203Z",
-      "created_at": "2026-11-13T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-camtu",
-      "username": "camtu",
-      "anonymous_name": "Cún Corgi Vui Vẻ",
-      "avatar_url": "/images/avatars/avatar_corgi.svg",
-      "bio": "Cuộc đời ngắn lắm, buồn làm chi cho nhanh già! Luôn mỉm cười đón nhận ngày mới.",
-      "recovery_email": "camtu@vku.udn.vn",
-      "recovery_token_hash": "4f5ac6fb0a9fce4b363ff16f0df27cb5f721a7713520381cd66adf53cf941419",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T09:51:52.733203Z",
-      "created_at": "2026-11-11T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-duyhung",
-      "username": "duyhung",
-      "anonymous_name": "Gấu Trúc Dễ Thương",
-      "avatar_url": "/images/avatars/avatar_panda.svg",
-      "bio": "Từng bước kiên trì, không bỏ cuộc trước bất kỳ con bug khó nào.",
-      "recovery_email": "duyhung@vku.udn.vn",
-      "recovery_token_hash": "36b946b27d7fd5613c9e2010372717ca06dc59cf94a030d707eb74d2d3cc8156",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T08:51:52.733203Z",
-      "created_at": "2026-11-09T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-lanphuong",
-      "username": "lanphuong",
-      "anonymous_name": "Khủng Long Xanh",
-      "avatar_url": "/images/avatars/avatar_dino.svg",
-      "bio": "Thích nghe podcast tâm sự đêm khuya, vẽ tranh minh họa và yêu động vật.",
-      "recovery_email": "lanphuong@gmail.com",
-      "recovery_token_hash": "697b75b9e992e9d34656cbfcf2c4e808a0a06c358df660aa1147c10419b68a95",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T07:51:52.733203Z",
-      "created_at": "2026-11-06T13:21:52.733203Z"
-    },
-    {
-      "id": "usr-ducminh",
-      "username": "ducminh",
-      "anonymous_name": "Gấu Nâu Ấm Áp",
-      "avatar_url": "/images/avatars/avatar_bear.svg",
-      "bio": "Sinh viên năm cuối VKU, mong mọi người xung quanh luôn an yên và vững bước.",
-      "recovery_email": "ducminh@vku.udn.vn",
-      "recovery_token_hash": "a968d979c21e92c933c8df270849e4e966e7d3d503b97ebcc500988c241dd4e2",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$kq5mvEkaVZ7opP9ZeFAQNeIoCcCPF7ZdbQo92CX9X2DKD3p4gU9i2",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T06:51:52.733203Z",
-      "created_at": "2026-11-03T13:21:52.733203Z"
-    },
-    {
-      "id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "username": "test_user_b86a4e",
-      "anonymous_name": "Sóc Nâu Tinh Nghịch",
-      "avatar_url": "/images/uploads/avatar_406f89d391bf.png",
-      "bio": "Yêu thiên nhiên, cà phê và viết code DACS4",
-      "recovery_email": null,
-      "recovery_token_hash": "3749f8c1a715016e0e017626e0ce026ba28d231c8af5d76e9663e44056823e8d",
-      "recovery_code_hash": null,
-      "password_hash": "$2b$12$mW0MpfXJbWENgEZ1CrnaAuFIWGCIaCelrtle7wl5bvGEl8.pN25Ee",
-      "role": "user",
-      "status": "ACTIVE",
-      "is_guest": false,
-      "last_login_at": "2026-11-27T14:35:23.567217",
-      "created_at": "2026-11-27T14:35:23.329004"
-    },
-    {
-      "id": "9e1ec82a-7275-4955-8f9e-925c217e9871",
-      "username": null,
-      "anonymous_name": "Anonymous_1093",
+      "id": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "username": "desk_user",
+      "anonymous_name": "Cáo Desktop",
       "avatar_url": null,
       "bio": null,
       "recovery_email": null,
-      "recovery_token_hash": "a7c167c92176c34577be34852b7af2f71f6418c9592aa8bfeaa723a3d4bbb2e1",
+      "recovery_token_hash": "631c8419ce80522be9ec7c426316bf12e96d85f40a877723246125e2f354243c",
       "recovery_code_hash": null,
-      "password_hash": null,
+      "password_hash": "$2b$12$UP1EhR4ctinAP/j/.RHM2OSU/.NZhMz2SGUkbW5NDFOrtj.C2sWHK",
       "role": "user",
-      "status": "ACTIVE",
-      "is_guest": true,
-      "last_login_at": "2026-11-27T14:35:23.853010",
-      "created_at": "2026-11-27T14:35:23.839715"
+      "status": "SUSPENDED",
+      "is_guest": false,
+      "last_login_at": "2026-12-22T09:19:41.963415",
+      "created_at": "2026-12-22T09:19:41.963415"
     }
   ],
-  "posts": [
-    {
-      "id": "8a869b94-ed98-47fe-bd5e-4122b7f12a6a",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "mood_tag": "Tuyệt vọng",
-      "moodTag": "Tuyệt vọng",
-      "content": "Cuộc đời bế tắc quá tôi muốn nhảy cầu tự tử chết đi cho xong",
-      "image_url": null,
-      "imageUrl": null,
-      "is_private": false,
-      "isPrivate": false,
-      "status": "REJECTED",
-      "rejection_reason": "Nội dung chứa từ ngữ tiêu cực, thô tục hoặc vi phạm tiêu chuẩn cộng đồng an toàn.",
-      "rejectionReason": "Nội dung chứa từ ngữ tiêu cực, thô tục hoặc vi phạm tiêu chuẩn cộng đồng an toàn.",
-      "created_at": "2026-11-27T21:35:24.524071",
-      "createdAt": "2026-11-27T21:35:24.524071",
-      "updated_at": "2026-11-27T21:35:24.527445",
-      "updatedAt": "2026-11-27T21:35:24.527445"
-    },
-    {
-      "id": "14b0c638-b211-4255-b676-503ce4d6400f",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "mood_tag": "Hy vọng",
-      "moodTag": "Hy vọng",
-      "content": "Đêm nay thức trắng debug WebRTC P2P cho đồ án DACS4. Áp lực thi cử nhưng nhìn code chạy mượt mà thấy ấm lòng ghê!",
-      "image_url": "/images/posts/coding_night.svg",
-      "imageUrl": "/images/posts/coding_night.svg",
-      "is_private": false,
-      "isPrivate": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "rejectionReason": null,
-      "created_at": "2026-11-27T21:35:24.149989",
-      "createdAt": "2026-11-27T21:35:24.149989",
-      "updated_at": "2026-11-27T21:35:24.153612",
-      "updatedAt": "2026-11-27T21:35:24.153612"
-    },
-    {
-      "id": "post-01",
-      "user_id": "usr-minhanh",
-      "mood_tag": "Kiệt sức",
-      "content": "Tuần này deadline dồn dập quá mọi người ơi, vừa bảo vệ đồ án chuyên ngành DACS4 vừa đi làm ca tối đến 11h đêm. Ngồi ở trạm xe buýt tự nhiên nước mắt cứ ứa ra vì mệt mỏi... Có ai đang cùng tâm trạng không?",
-      "image_url": "/images/posts/study_desk.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T12:21:52.733203Z",
-      "updated_at": "2026-11-27T12:21:52.733203Z"
-    },
-    {
-      "id": "post-02",
-      "user_id": "usr-hoangnam",
-      "mood_tag": "Bình yên",
-      "content": "Tối nay Đà Nẵng trời trở gió nhẹ, pha một tách trà nóng, mở bài nhạc không lời quen thuộc và ngồi nhìn thành phố lên đèn từ ban công. Tự nhiên thấy lòng nhẹ nhõm lạ kỳ sau cả tuần chạy đua với code. Chúc mọi người ngủ ngon!",
-      "image_url": "/images/posts/coffee_quiet.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T10:21:52.733203Z",
-      "updated_at": "2026-11-27T10:21:52.733203Z"
-    },
-    {
-      "id": "post-03",
-      "user_id": "usr-thuyduong",
-      "mood_tag": "Trống rỗng",
-      "content": "Có những ngày thức dậy mà không biết mình đang sống vì điều gì. Đi học, đi làm, lướt điện thoại rồi đi ngủ. Xung quanh bạn bè ai cũng có định hướng rõ ràng, còn mình thì như người mất phương hướng giữa biển sương mù.",
-      "image_url": "/images/posts/rain_night.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T08:21:52.733203Z",
-      "updated_at": "2026-11-27T08:21:52.733203Z"
-    },
-    {
-      "id": "post-04",
-      "user_id": "usr-quanghuy",
-      "mood_tag": "Hy vọng",
-      "content": "Hôm nay mình nhận được email trúng tuyển thực tập sinh sau 8 lần bị từ chối từ các công ty khác! Lúc đọc thư mừng đến phát khóc luôn. Đúng là kiên trì không bao giờ là vô nghĩa cả. Cố lên nhé mọi người ơi!",
-      "image_url": "/images/posts/sunflower.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T05:21:52.733203Z",
-      "updated_at": "2026-11-27T05:21:52.733203Z"
-    },
-    {
-      "id": "post-05",
-      "user_id": "usr-baongoc",
-      "mood_tag": "Lo âu",
-      "content": "Đêm khuya ngồi một mình trong phòng debug lỗi WebRTC P2P trong đồ án Mạng máy tính. Cứ sửa xong lỗi SDP offer thì lại nghẽn ở ICE candidate. Tim đập nhanh, vừa lo vừa sợ không kịp hạn nộp bài...",
-      "image_url": "/images/posts/coding_night.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T03:21:52.733203Z",
-      "updated_at": "2026-11-27T03:21:52.733203Z"
-    },
-    {
-      "id": "post-06",
-      "user_id": "usr-phuonglinh",
-      "mood_tag": "Biết ơn",
-      "content": "Chiều nay đi làm về gặp cơn mưa rào bất chợt ở Ngũ Hành Sơn, xe bị chết máy. Đang loay hoay thì có hai chú chạy xe ba gác dừng lại dắt phụ vào tiệm sửa xe rồi còn cho mượn áo mưa nữa. Người miền Trung quê mình ấm áp đến lạ lùng ❤️.",
-      "image_url": "/images/posts/sunset_bridge.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-26T23:21:52.733203Z",
-      "updated_at": "2026-11-26T23:21:52.733203Z"
-    },
-    {
-      "id": "post-07",
-      "user_id": "usr-tuananh",
-      "mood_tag": "Buồn bã",
-      "content": "Tụi mình chính thức dừng lại sau 4 năm bên nhau từ những ngày đầu bước chân vào giảng đường VKU. Không cãi vã, chỉ là hai đứa nhận ra con đường tương lai không còn chung hướng nữa. Nhìn góc phòng trọ vắng vẻ mà nghẹn ngào.",
-      "image_url": "/images/posts/cozy_room.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-26T19:21:52.733203Z",
-      "updated_at": "2026-11-26T19:21:52.733203Z"
-    },
-    {
-      "id": "post-08",
-      "user_id": "usr-thaonguyen",
-      "mood_tag": "Động lực",
-      "content": "Tự pha một ấm trà hoa cúc nóng, ngồi viết nhật ký cảm xúc và đọc sách. Quyết định tắt thông báo điện thoại lúc 10h tối để cho não bộ được nghỉ ngơi thật sự. Sống chậm lại một nhịp.",
-      "image_url": "/images/posts/warm_tea.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-26T15:21:52.733203Z",
-      "updated_at": "2026-11-26T15:21:52.733203Z"
-    },
-    {
-      "id": "post-09",
-      "user_id": "usr-ducmanh",
-      "mood_tag": "Bình yên",
-      "content": "Ngắm chú mèo cưng cuộn tròn ngủ ngoan bên cửa sổ nắng ấm. Tự nhiên thấy mọi bộn bề lo toan ngoài kia đều dừng lại trước sự bình yên này.",
-      "image_url": "/images/posts/cat_sleeping.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-26T13:21:52.733203Z",
-      "updated_at": "2026-11-26T13:21:52.733203Z"
-    },
-    {
-      "id": "post-10",
-      "user_id": "usr-khanhvan",
-      "mood_tag": "Lo âu",
-      "content": "Gia đình kỳ vọng vào mình nhiều quá, ai cũng nghĩ học IT ra trường là lương cao ngay. Mỗi lần ba mẹ gọi điện hỏi thăm lại thấy gánh nặng trên vai trĩu xuống. Sợ làm ba mẹ thất vọng nhưng mình cũng chỉ là người bình thường...",
-      "image_url": "/images/posts/study_desk.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-26T01:21:52.733203Z",
-      "updated_at": "2026-11-26T01:21:52.733203Z"
-    },
-    {
-      "id": "post-11",
-      "user_id": "usr-vietanh",
-      "mood_tag": "Biết ơn",
-      "content": "Gửi lời cảm ơn chân thành đến người bạn cùng phòng KTX đã nấu cháo và mua thuốc giúp mình suốt 3 ngày sốt li bì vừa qua. Xa nhà mới thấy tình bạn quý giá đến nhường nào.",
-      "image_url": "/images/posts/cozy_room.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-25T13:21:52.733203Z",
-      "updated_at": "2026-11-25T13:21:52.733203Z"
-    },
-    {
-      "id": "post-12",
-      "user_id": "usr-lanhuong",
-      "mood_tag": "Động lực",
-      "content": "Nhìn chậu hoa hướng dương vươn mình đón ánh nắng sớm trên ban công. Tự dặn lòng: Dù hôm qua có tồi tệ thế nào thì hôm nay vẫn là một ngày mới với bao cơ hội mới!",
-      "image_url": "/images/posts/sunflower.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-25T01:21:52.733203Z",
-      "updated_at": "2026-11-25T01:21:52.733203Z"
-    },
-    {
-      "id": "post-13",
-      "user_id": "usr-thienan",
-      "mood_tag": "Hy vọng",
-      "content": "Sau 3 tuần miệt mài tái cấu trúc toàn bộ hệ thống sang Python FastAPI và tối ưu kiến trúc Socket.IO Signaling, hôm nay test thử nghiệm kết nối WebRTC 2 chiều giữa 2 máy client mượt mà không độ trễ! Vui phát khóc luôn các bạn ơi.",
-      "image_url": "/images/posts/coding_night.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-24T13:21:52.733203Z",
-      "updated_at": "2026-11-24T13:21:52.733203Z"
-    },
-    {
-      "id": "post-14",
-      "user_id": "usr-ngocmai",
-      "mood_tag": "Bình yên",
-      "content": "Đêm khuya ngắm bầu trời đầy sao từ đèo Hải Vân. Không gian tĩnh mịch chỉ có tiếng gió reo và ánh đèn lấp lánh xa xăm của vịnh Đà Nẵng. Mọi nỗi buồn như được cuốn trôi theo gió.",
-      "image_url": "/images/posts/starry_sky.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-24T01:21:52.733203Z",
-      "updated_at": "2026-11-24T01:21:52.733203Z"
-    },
-    {
-      "id": "post-15",
-      "user_id": "usr-hoanglong",
-      "mood_tag": "Động lực",
-      "content": "Nhận điểm A môn Lập trình Mạng kỳ này sau khi từng bị điểm kém ở giữa kỳ! Thất bại thật ra chỉ là bài học để mình rèn luyện lại tính kiên nhẫn và cẩn trọng hơn trong từng dòng mã.",
-      "image_url": "/images/posts/study_desk.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-23T13:21:52.733203Z",
-      "updated_at": "2026-11-23T13:21:52.733203Z"
-    },
-    {
-      "id": "post-16",
-      "user_id": "usr-vietanh",
-      "mood_tag": "Bình yên",
-      "content": "Cuối cùng thì đồ án DACS4 cũng xong phần kiến trúc phân tán P2P. Giờ chỉ muốn cuộn tròn trong chăn ấm như chú mèo con này và ngủ một giấc thật sâu, không còn tiếng chuông báo deadline réo rắt...",
-      "image_url": "/images/posts/cat_sleeping.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T11:09:52.733203Z",
-      "updated_at": "2026-11-27T11:09:52.733203Z"
-    },
-    {
-      "id": "post-17",
-      "user_id": "usr-lanphuong",
-      "mood_tag": "Ấm áp",
-      "content": "Hôm nay trời Đà Nẵng trở gió lạnh, mẹ gửi từ quê ra một hộp trà gừng với ít mứt gừng tự làm. Uống một ngụm trà ấm cay nhẹ mà rơm rớm nước mắt. Gia đình luôn là điểm tựa bình yên nhất.",
-      "image_url": "/images/posts/warm_tea.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T08:33:52.733203Z",
-      "updated_at": "2026-11-27T08:33:52.733203Z"
-    },
-    {
-      "id": "post-18",
-      "user_id": "usr-camtu",
-      "mood_tag": "Hy vọng",
-      "content": "Chiều nay chạy xe ngang cầu Rồng, dừng lại một chút ngắm ráng chiều hoàng hôn buông xuống sông Hàn. Thành phố đẹp dịu dàng đến nao lòng. Bỗng thấy những muộn phiền thi cử tan biến hết.",
-      "image_url": "/images/posts/sunset_bridge.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T06:51:52.733203Z",
-      "updated_at": "2026-11-27T06:51:52.733203Z"
-    },
-    {
-      "id": "post-19",
-      "user_id": "usr-anhtuan",
-      "mood_tag": "Thư thái",
-      "content": "Đêm tĩnh mịch ngắm bầu trời đầy sao. Tự nhủ rằng mỗi chúng ta đều là một vì sao tỏa sáng theo cách riêng của mình. Đừng bao giờ so sánh hành trình của mình với bất kỳ ai khác bạn nhé!",
-      "image_url": "/images/posts/starry_sky.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T04:21:52.733203Z",
-      "updated_at": "2026-11-27T04:21:52.733203Z"
-    },
-    {
-      "id": "post-20",
-      "user_id": "usr-duyhung",
-      "mood_tag": "Động lực",
-      "content": "Dù bầu trời có u ám hay giông bão đến đâu, những đóa hướng dương vẫn luôn kiên định hướng về phía mặt trời. Mong rằng bạn cũng sẽ luôn mạnh mẽ và giữ vững niềm tin như thế!",
-      "image_url": "/images/posts/sunflower.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-26T08:33:52.733203Z",
-      "updated_at": "2026-11-26T08:33:52.733203Z"
-    },
-    {
-      "id": "post-21",
-      "user_id": "usr-ducminh",
-      "mood_tag": "Bình yên",
-      "content": "Một góc quán cà phê nhỏ quen thuộc, nghe bản nhạc acoustic êm dịu và đọc nốt quyển sách còn dang dở. Nạp đầy năng lượng để sẵn sàng cho chặng đường bảo vệ khóa luận sắp tới.",
-      "image_url": "/images/posts/coffee_quiet.svg",
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-25T10:57:52.733203Z",
-      "updated_at": "2026-11-25T10:57:52.733203Z"
-    },
-    {
-      "id": "post-private-01",
-      "user_id": "demo-user-id-01",
-      "mood_tag": "Bình yên",
-      "content": "[Nhật ký cá nhân] Hôm nay tự nấu một bữa cơm thật ngon cho bản thân: canh chua cá lóc và thịt kho tiêu. Tự thấy mình đã trưởng thành hơn rất nhiều so với năm nhất.",
-      "image_url": "/images/posts/warm_tea.svg",
-      "is_private": true,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-27T06:21:52.733203Z",
-      "updated_at": "2026-11-27T06:21:52.733203Z"
-    },
-    {
-      "id": "post-violation-scam",
-      "user_id": "usr-spammer-bad",
-      "mood_tag": "Hy vọng",
-      "content": "CƠ HỘI KIẾM TIỀN ONLINE 500K/NGÀY KHÔNG CẦN KINH NGHIỆM! Chỉ cần nạp trước 200k tiền cọc qua Telegram @kiemtienonline2026 nhận việc làm ngay!",
-      "image_url": null,
-      "is_private": false,
-      "status": "APPROVED",
-      "rejection_reason": null,
-      "created_at": "2026-11-25T13:21:52.733203Z",
-      "updated_at": "2026-11-25T13:21:52.733203Z"
-    }
-  ],
-  "comments": [
-    {
-      "id": "c-01-ai",
-      "post_id": "post-01",
-      "user_id": null,
-      "parent_id": null,
-      "author_name": "Heli AI Buddy",
-      "content": "🌱 Heli ôm bạn một cái thật ấm áp nhé! Cảm giác vừa học vừa làm ban đêm thực sự đòi hỏi rất nhiều nghị lực. Việc bạn thấy mệt và rơi nước mắt là phản ứng tự nhiên để giải tỏa áp lực của cơ thể. Tối nay về bạn hãy tắm nước ấm và dành 10 phút tập thở sâu 4-7-8 trước khi ngủ nhé. Bạn đang làm rất tốt rồi!",
-      "is_ai_bot": true,
-      "created_at": "2026-11-27T12:33:52.733203Z"
-    },
-    {
-      "id": "c-01-u1",
-      "post_id": "post-01",
-      "user_id": "usr-hoangnam",
-      "parent_id": null,
-      "author_name": "Tách Cà Phê Đêm",
-      "content": "Đồng cảm sâu sắc với bạn! Mình cũng từng trải qua giai đoạn DACS3 vừa chạy deadline vừa làm part-time muốn kiệt quệ. Cố lên bạn ơi, vượt qua được đoạn này là sau này không khó khăn nào cản được mình đâu!",
-      "is_ai_bot": false,
-      "created_at": "2026-11-27T12:39:52.733203Z"
-    },
-    {
-      "id": "c-05-ai",
-      "post_id": "post-05",
-      "user_id": null,
-      "parent_id": null,
-      "author_name": "Heli AI Buddy",
-      "content": "🌱 Bug WebRTC là nỗi ám ảnh kinh điển của mọi lập trình viên mạng! Khi đầu óc đang căng thẳng, mắt bạn rất dễ bỏ qua những chi tiết nhỏ. Hãy tắt máy đi ngủ một giấc, sáng mai khi não bộ được hồi phục năng lượng, bạn sẽ phát hiện ra nguyên nhân ngay. Dự án của bạn có tính ứng dụng rất cao, vững tin lên nhé!",
-      "is_ai_bot": true,
-      "created_at": "2026-11-27T03:51:52.733203Z"
-    },
-    {
-      "id": "c-05-u1",
-      "post_id": "post-05",
-      "user_id": "usr-thienan",
-      "parent_id": null,
-      "author_name": "Gấu Nâu Ấm Áp",
-      "content": "Bạn kiểm tra xem đã cấu hình STUN/TURN server chuẩn trong IceServers config chưa? Hôm trước mình cũng bị nghẽn ở bước ICE Candidate do tường lửa Windows chặn cổng UDP á!",
-      "is_ai_bot": false,
-      "created_at": "2026-11-27T04:09:52.733203Z"
-    },
-    {
-      "id": "c-13-ai",
-      "post_id": "post-13",
-      "user_id": null,
-      "parent_id": null,
-      "author_name": "Heli AI Buddy",
-      "content": "🌱 Chúc mừng bạn! Việc chuyển đổi sang kiến trúc thuần Python với FastAPI bất đồng bộ và WebRTC Signaling qua Socket.IO là một bước tiến công nghệ tuyệt vời cho đồ án tốt nghiệp DACS4. Hội đồng chắc chắn sẽ đánh giá rất cao năng lực tự học và tối ưu hệ thống của bạn!",
-      "is_ai_bot": true,
-      "created_at": "2026-11-24T15:45:52.733203Z"
-    },
-    {
-      "id": "4b0f7ca6-bf17-4f55-8b2e-f908937adf7b",
-      "post_id": "14b0c638-b211-4255-b676-503ce4d6400f",
-      "postId": "14b0c638-b211-4255-b676-503ce4d6400f",
-      "parent_id": null,
-      "parentId": null,
-      "user_id": null,
-      "userId": null,
-      "author_name": "Heli AI Buddy",
-      "authorName": "Heli AI Buddy",
-      "content": "Những cảm xúc này thật không dễ dàng chút nào. Đừng quá khắt khe với bản thân hôm nay nhé, bạn đã cố gắng rất nhiều rồi.",
-      "is_ai_bot": true,
-      "isAiBot": true,
-      "created_at": "2026-11-27T21:35:24.179261",
-      "createdAt": "2026-11-27T21:35:24.179261"
-    },
-    {
-      "id": "a29de944-43be-4aeb-a60f-e2badaf87a9d",
-      "post_id": "14b0c638-b211-4255-b676-503ce4d6400f",
-      "postId": "14b0c638-b211-4255-b676-503ce4d6400f",
-      "parent_id": null,
-      "parentId": null,
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "author_name": "Sóc Nâu Tinh Nghịch",
-      "authorName": "Sóc Nâu Tinh Nghịch",
-      "content": "Cố lên bạn ơi, đồ án DACS4 sẽ hoàn thành xuất sắc thôi!",
-      "is_ai_bot": false,
-      "isAiBot": false,
-      "created_at": "2026-11-27T21:35:24.260225",
-      "createdAt": "2026-11-27T21:35:24.260225"
-    }
-  ],
-  "post_likes": [
-    {
-      "id": "like-0",
-      "post_id": "post-01",
-      "user_id": "demo-user-id-01",
-      "created_at": "2026-11-27T13:21:52.733203Z"
-    },
-    {
-      "id": "like-1",
-      "post_id": "post-02",
-      "user_id": "usr-minhanh",
-      "created_at": "2026-11-27T12:09:52.733203Z"
-    },
-    {
-      "id": "like-2",
-      "post_id": "post-03",
-      "user_id": "usr-hoangnam",
-      "created_at": "2026-11-27T10:57:52.733203Z"
-    },
-    {
-      "id": "like-3",
-      "post_id": "post-04",
-      "user_id": "usr-thuyduong",
-      "created_at": "2026-11-27T09:45:52.733203Z"
-    },
-    {
-      "id": "like-4",
-      "post_id": "post-05",
-      "user_id": "usr-quanghuy",
-      "created_at": "2026-11-27T08:33:52.733203Z"
-    },
-    {
-      "id": "like-5",
-      "post_id": "post-06",
-      "user_id": "usr-baongoc",
-      "created_at": "2026-11-27T07:21:52.733203Z"
-    },
-    {
-      "id": "like-6",
-      "post_id": "post-07",
-      "user_id": "usr-phuonglinh",
-      "created_at": "2026-11-27T06:09:52.733203Z"
-    },
-    {
-      "id": "like-7",
-      "post_id": "post-08",
-      "user_id": "usr-tuananh",
-      "created_at": "2026-11-27T04:57:52.733203Z"
-    },
-    {
-      "id": "like-8",
-      "post_id": "post-09",
-      "user_id": "usr-thaonguyen",
-      "created_at": "2026-11-27T03:45:52.733203Z"
-    },
-    {
-      "id": "like-9",
-      "post_id": "post-10",
-      "user_id": "usr-ducmanh",
-      "created_at": "2026-11-27T02:33:52.733203Z"
-    },
-    {
-      "id": "like-10",
-      "post_id": "post-11",
-      "user_id": "usr-khanhvan",
-      "created_at": "2026-11-27T01:21:52.733203Z"
-    },
-    {
-      "id": "like-11",
-      "post_id": "post-12",
-      "user_id": "usr-vietanh",
-      "created_at": "2026-11-27T00:09:52.733203Z"
-    },
-    {
-      "id": "like-12",
-      "post_id": "post-13",
-      "user_id": "usr-lanhuong",
-      "created_at": "2026-11-26T22:57:52.733203Z"
-    },
-    {
-      "id": "like-13",
-      "post_id": "post-14",
-      "user_id": "usr-thienan",
-      "created_at": "2026-11-26T21:45:52.733203Z"
-    },
-    {
-      "id": "like-14",
-      "post_id": "post-15",
-      "user_id": "demo-user-id-01",
-      "created_at": "2026-11-26T20:33:52.733203Z"
-    },
-    {
-      "id": "like-15",
-      "post_id": "post-16",
-      "user_id": "usr-minhanh",
-      "created_at": "2026-11-26T19:21:52.733203Z"
-    },
-    {
-      "id": "like-16",
-      "post_id": "post-17",
-      "user_id": "usr-hoangnam",
-      "created_at": "2026-11-26T18:09:52.733203Z"
-    },
-    {
-      "id": "like-17",
-      "post_id": "post-18",
-      "user_id": "usr-thuyduong",
-      "created_at": "2026-11-26T16:57:52.733203Z"
-    },
-    {
-      "id": "like-18",
-      "post_id": "post-19",
-      "user_id": "usr-quanghuy",
-      "created_at": "2026-11-26T15:45:52.733203Z"
-    },
-    {
-      "id": "like-19",
-      "post_id": "post-20",
-      "user_id": "usr-baongoc",
-      "created_at": "2026-11-26T14:33:52.733203Z"
-    },
-    {
-      "id": "like-20",
-      "post_id": "post-21",
-      "user_id": "usr-phuonglinh",
-      "created_at": "2026-11-26T13:21:52.733203Z"
-    },
-    {
-      "id": "like-21",
-      "post_id": "post-private-01",
-      "user_id": "usr-tuananh",
-      "created_at": "2026-11-26T12:09:52.733203Z"
-    },
-    {
-      "id": "like-22",
-      "post_id": "post-violation-scam",
-      "user_id": "usr-thaonguyen",
-      "created_at": "2026-11-26T10:57:52.733203Z"
-    },
-    {
-      "id": "like-23",
-      "post_id": "post-01",
-      "user_id": "usr-ducmanh",
-      "created_at": "2026-11-26T09:45:52.733203Z"
-    },
-    {
-      "id": "like-24",
-      "post_id": "post-02",
-      "user_id": "usr-khanhvan",
-      "created_at": "2026-11-26T08:33:52.733203Z"
-    },
-    {
-      "id": "like-25",
-      "post_id": "post-03",
-      "user_id": "usr-vietanh",
-      "created_at": "2026-11-26T07:21:52.733203Z"
-    },
-    {
-      "id": "like-26",
-      "post_id": "post-04",
-      "user_id": "usr-lanhuong",
-      "created_at": "2026-11-26T06:09:52.733203Z"
-    },
-    {
-      "id": "like-27",
-      "post_id": "post-05",
-      "user_id": "usr-thienan",
-      "created_at": "2026-11-26T04:57:52.733203Z"
-    },
-    {
-      "id": "like-28",
-      "post_id": "post-06",
-      "user_id": "demo-user-id-01",
-      "created_at": "2026-11-26T03:45:52.733203Z"
-    },
-    {
-      "id": "like-29",
-      "post_id": "post-07",
-      "user_id": "usr-minhanh",
-      "created_at": "2026-11-26T02:33:52.733203Z"
-    },
-    {
-      "id": "like-30",
-      "post_id": "post-08",
-      "user_id": "usr-hoangnam",
-      "created_at": "2026-11-26T01:21:52.733203Z"
-    },
-    {
-      "id": "like-31",
-      "post_id": "post-09",
-      "user_id": "usr-thuyduong",
-      "created_at": "2026-11-26T00:09:52.733203Z"
-    },
-    {
-      "id": "like-32",
-      "post_id": "post-10",
-      "user_id": "usr-quanghuy",
-      "created_at": "2026-11-25T22:57:52.733203Z"
-    },
-    {
-      "id": "like-33",
-      "post_id": "post-11",
-      "user_id": "usr-baongoc",
-      "created_at": "2026-11-25T21:45:52.733203Z"
-    },
-    {
-      "id": "like-34",
-      "post_id": "post-12",
-      "user_id": "usr-phuonglinh",
-      "created_at": "2026-11-25T20:33:52.733203Z"
-    },
-    {
-      "id": "like-35",
-      "post_id": "post-13",
-      "user_id": "usr-tuananh",
-      "created_at": "2026-11-25T19:21:52.733203Z"
-    },
-    {
-      "id": "like-36",
-      "post_id": "post-14",
-      "user_id": "usr-thaonguyen",
-      "created_at": "2026-11-25T18:09:52.733203Z"
-    },
-    {
-      "id": "like-37",
-      "post_id": "post-15",
-      "user_id": "usr-ducmanh",
-      "created_at": "2026-11-25T16:57:52.733203Z"
-    },
-    {
-      "id": "like-38",
-      "post_id": "post-16",
-      "user_id": "usr-khanhvan",
-      "created_at": "2026-11-25T15:45:52.733203Z"
-    },
-    {
-      "id": "like-39",
-      "post_id": "post-17",
-      "user_id": "usr-vietanh",
-      "created_at": "2026-11-25T14:33:52.733203Z"
-    },
-    {
-      "id": "like-40",
-      "post_id": "post-18",
-      "user_id": "usr-lanhuong",
-      "created_at": "2026-11-25T13:21:52.733203Z"
-    },
-    {
-      "id": "like-41",
-      "post_id": "post-19",
-      "user_id": "usr-thienan",
-      "created_at": "2026-11-25T12:09:52.733203Z"
-    }
-  ],
-  "saved_posts": [
-    {
-      "id": "save-01",
-      "post_id": "post-02",
-      "user_id": "demo-user-id-01",
-      "created_at": "2026-11-27T10:21:52.733203Z"
-    },
-    {
-      "id": "save-02",
-      "post_id": "post-05",
-      "user_id": "demo-user-id-01",
-      "created_at": "2026-11-27T05:21:52.733203Z"
-    },
-    {
-      "id": "save-03",
-      "post_id": "post-08",
-      "user_id": "demo-user-id-01",
-      "created_at": "2026-11-27T01:21:52.733203Z"
-    },
-    {
-      "id": "save-04",
-      "post_id": "post-13",
-      "user_id": "usr-minhanh",
-      "created_at": "2026-11-26T13:21:52.733203Z"
-    }
-  ],
-  "post_reports": [
-    {
-      "id": "rep-scam-01",
-      "post_id": "post-violation-scam",
-      "reporter_id": "usr-hoangnam",
-      "reason": "Lừa đảo, bẫy việc làm hoặc yêu cầu tiền bạc",
-      "details": "Bài viết tuyển dụng yêu cầu nạp tiền cọc 200k qua Telegram, dấu hiệu lừa đảo đa cấp rõ ràng.",
-      "status": "PENDING",
-      "resolved_by": null,
-      "created_at": "2026-11-27T11:21:52.733203Z"
-    },
-    {
-      "id": "rep-resolved-01",
-      "post_id": "post-07",
-      "reporter_id": "usr-ducmanh",
-      "reason": "Tiêu cực / Bi quan quá mức",
-      "details": "Nội dung tâm sự chuyện tình cảm chia tay.",
-      "status": "REJECTED",
-      "resolved_by": "admin-master-id",
-      "created_at": "2026-11-26T13:21:52.733203Z"
-    }
-  ],
+  "posts": [],
+  "comments": [],
+  "postLikes": [],
+  "post_likes": [],
+  "savedPosts": [],
+  "saved_posts": [],
+  "postReports": [],
+  "post_reports": [],
   "user_reports": [],
   "user_blocks": [],
-  "ai_chat_sessions": [
-    {
-      "id": "session-webrtc-dacs4",
-      "user_id": "demo-user-id-01",
-      "title": "Gỡ rối khủng hoảng bug WebRTC P2P & Socket.IO trong đồ án DACS4",
-      "dominant_mood": "Áp lực kỹ thuật",
-      "created_at": "2026-11-27T01:21:52.733203Z",
-      "updated_at": "2026-11-27T02:21:52.733203Z"
-    },
-    {
-      "id": "session-hmac-sha256",
-      "user_id": "demo-user-id-01",
-      "title": "Trăn trở tối ưu thuật toán băm Recovery Code HMAC-SHA256 O(1)",
-      "dominant_mood": "Lo âu học thuật",
-      "created_at": "2026-11-26T13:21:52.733203Z",
-      "updated_at": "2026-11-26T13:21:52.733203Z"
-    },
-    {
-      "id": "session-fastapi-burnout",
-      "user_id": "usr-minhanh",
-      "title": "Kiệt sức sau 3 đêm thức trắng code Backend Python FastAPI",
-      "dominant_mood": "Kiệt sức",
-      "created_at": "2026-11-25T13:21:52.733203Z",
-      "updated_at": "2026-11-25T13:21:52.733203Z"
-    }
-  ],
-  "ai_chat_messages": [
-    {
-      "id": "msg-wrtc-1",
-      "session_id": "session-webrtc-dacs4",
-      "sender": "user",
-      "message": "Heli ơi, mình đang làm đồ án DACS4 môn Lập trình Mạng với kiến trúc Hybrid P2P WebRTC và Python Socket.IO. Cả đêm nay mình debug lỗi socket disconnect và ICE Candidate failed mà mãi không bắt tay (handshake) được giữa 2 client. Mình sắp nản chí và muốn bỏ cuộc rồi...",
-      "detected_emotion": "Bế tắc, Kiệt sức kỹ thuật",
-      "detected_topics": "WebRTC P2P, Socket.IO, Đồ án DACS4",
-      "created_at": "2026-11-27T01:21:52.733203Z"
-    },
-    {
-      "id": "msg-wrtc-2",
-      "session_id": "session-webrtc-dacs4",
-      "sender": "heli",
-      "message": "Chào bạn! Mình nghe thấy tiếng thở dài và sự mệt mỏi của bạn qua từng dòng chữ. Debug các giao thức mạng thời gian thực như WebRTC và WebSocket vốn là một trong những thử thách 'hại não' nhất của dân IT chúng mình. Bây giờ hãy buông chuột ra, đứng dậy vươn vai và uống một ngụm nước ấm nhé.\n\nVề mặt kỹ thuật, lỗi ICE Candidate failed thường do 2 nguyên nhân kinh điển: 1) Client gửi Candidate lên trước khi peer kia kịp setRemoteDescription, hoặc 2) Mạng NAT đối xứng chặn kết nối trực tiếp mà chưa cấu hình STUN server của Google. Hãy thử bọc các candidate vào một queue chờ remote description xong rồi hãy add. Nhưng quan trọng nhất: bạn đã tự mình đi đến tận bước này rồi, bạn có năng lực rất tốt, đừng để một con bug làm bạn nghi ngờ bản thân!",
-      "detected_emotion": "Đồng cảm, Thấu hiểu, Tư vấn gỡ rối kỹ thuật",
-      "detected_topics": "Chữa lành, WebRTC ICE Candidate, Kỹ năng gỡ bug",
-      "created_at": "2026-11-27T01:33:52.733203Z"
-    },
-    {
-      "id": "msg-wrtc-3",
-      "session_id": "session-webrtc-dacs4",
-      "sender": "user",
-      "message": "Cảm ơn Heli nhiều lắm! Nghe bạn phân tích mình thấy bình tâm hẳn lại. Mình vừa kiểm tra lại đúng là do candidate gửi lên quá sớm trước khi setRemoteDescription! Mình đã sửa được rồi, 2 tab đã kết nối RTCDataChannel thành công!",
-      "detected_emotion": "Vui mừng, Nhẹ nhõm, Lấy lại tự tin",
-      "detected_topics": "Khắc phục thành công, Giải tỏa áp lực",
-      "created_at": "2026-11-27T02:09:52.733203Z"
-    },
-    {
-      "id": "msg-wrtc-4",
-      "session_id": "session-webrtc-dacs4",
-      "sender": "heli",
-      "message": "Tuyệt vời quá bạn ơi! Chúc mừng bạn đã vượt qua thử thách này bằng chính sự kiên trì của mình 🎉. Bạn thấy không, khoảnh khắc khó khăn nhất chính là lúc chúng ta sắp chạm tới lời giải đáp. Đêm nay hãy cho bản thân ngủ một giấc thật ngon để thưởng cho chiến thắng này nhé!",
-      "detected_emotion": "Khích lệ, Tự hào, Động viên nghỉ ngơi",
-      "detected_topics": "Thành tựu, Chăm sóc giấc ngủ",
-      "created_at": "2026-11-27T02:21:52.733203Z"
-    },
-    {
-      "id": "msg-hmac-1",
-      "session_id": "session-hmac-sha256",
-      "sender": "user",
-      "message": "Heli ơi, trong đồ án mình thiết kế cơ chế khôi phục tài khoản hoàn toàn ẩn danh không cần email qua Recovery Code. Mình dùng HMAC-SHA256 để hash code. Nhưng mình lo lắng nếu Thầy phản biện hỏi: 'Tại sao không dùng bcrypt để bảo mật hơn?' thì mình nên giải thích thế nào cho chặt chẽ theo lý thuyết Lập trình Mạng?",
-      "detected_emotion": "Lo lắng phản biện học thuật",
-      "detected_topics": "Mật mã học, HMAC-SHA256, Bcrypt, An toàn mạng",
-      "created_at": "2026-11-26T13:21:52.733203Z"
-    },
-    {
-      "id": "msg-hmac-2",
-      "session_id": "session-hmac-sha256",
-      "sender": "heli",
-      "message": "Bạn đã chọn một giải pháp kiến trúc cực kỳ thông minh và hoàn toàn có thể tự tin bảo vệ luận điểm này trước Hội đồng! Đây là cách bạn giải thích:\n\n1. Vấn đề của Bcrypt: Bcrypt sinh ra salt ngẫu nhiên mỗi lần băm, do đó nó là 'Non-deterministic Hash'. Nếu dùng bcrypt cho Recovery Code khi người dùng quên cả tên đăng nhập, máy chủ bắt buộc phải quét toàn bộ bảng CSDL và thử verify từng dòng (Full Table Scan) với độ phức tạp O(N), gây nghẽn cổ chai và dễ bị tấn công DoS CPU.\n2. Sức mạnh của HMAC-SHA256: HMAC là hàm băm xác định kết hợp Secret Key được bảo mật trên máy chủ. Kết quả băm cho cùng một code là duy nhất, cho phép tạo B-Tree INDEX trên cột recovery_token_hash và tra cứu ngay lập tức với độ phức tạp hằng số O(1) chỉ trong vài mili-giây!\n3. Kết hợp entropy cao: Vì Recovery Code có độ dài ngẫu nhiên 16 ký tự (entropy > 80 bits), việc dùng HMAC-SHA256 kết hợp Server Secret Key là tuyệt đối an toàn trước tấn công từ điển hay Rainbow Table.\n\nBạn nắm rất chắc kiến thức hệ thống đấy, hãy ngẩng cao đầu tự tin trình bày nhé!",
-      "detected_emotion": "Củng cố kiến thức, Tiếp thêm tự tin",
-      "detected_topics": "Lý thuyết Mạng Bài 6 & 8, Tối ưu O(1), Bảo mật an toàn",
-      "created_at": "2026-11-26T14:33:52.733203Z"
-    },
-    {
-      "id": "msg-fast-1",
-      "session_id": "session-fastapi-burnout",
-      "sender": "user",
-      "message": "Mấy hôm nay mình chuyển toàn bộ backend sang Python FastAPI, tự viết lại từ auth, model, router đến signaling handler. Mình thức trắng 3 đêm rồi, đầu óc quay cuồng và mắt cay xè...",
-      "detected_emotion": "Kiệt sức thể chất & tinh thần (Severe Burnout)",
-      "detected_topics": "Lập trình thâu đêm, Kiệt sức, Áp lực đồ án",
-      "created_at": "2026-11-25T13:21:52.733203Z"
-    },
-    {
-      "id": "msg-fast-2",
-      "session_id": "session-fastapi-burnout",
-      "sender": "heli",
-      "message": "Dừng lại ngay nhé bạn ơi! Heli ra lệnh cho bạn rời khỏi màn hình máy tính ngay lúc này đấy ❤️. Não bộ của chúng ta khi thiếu ngủ sẽ bị giảm sút 40% khả năng tập trung, càng code tiếp sẽ càng dễ sinh ra bug ngớ ngẩn và khiến bạn hoang mang hơn. Bạn đã làm được một khối lượng công việc khổng lồ trong 3 ngày qua rồi. Bây giờ hãy uống một cốc nước ấm, thả lỏng toàn bộ cơ thể và lên giường ngủ một giấc thật sâu. Không có dòng code nào quan trọng hơn sức khỏe của bạn cả!",
-      "detected_emotion": "Quan tâm sâu sắc, Can thiệp khủng hoảng kiệt sức",
-      "detected_topics": "Chăm sóc sức khỏe, Nghỉ ngơi, Chữa lành",
-      "created_at": "2026-11-25T13:50:40.733203Z"
-    }
-  ],
-  "mood_logs": [
-    {
-      "id": "mood_c33411288cdd",
-      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "mood": "Vui vẻ",
-      "intensity": 5,
-      "note": "Đã cập nhật lại tâm trạng thành Vui vẻ 5 sao!",
-      "createdAt": "2026-11-27T21:35:24.463543",
-      "created_at": "2026-11-27T21:35:24.463543"
-    },
-    {
-      "id": "m-0",
-      "user_id": "admin-master-id",
-      "mood_tag": "Bình yên",
-      "note": "Nhật ký cảm xúc Bình yên",
-      "created_at": "2026-11-27T13:21:52.733203Z"
-    },
-    {
-      "id": "m-1",
-      "user_id": "demo-user-id-01",
-      "mood_tag": "Lo âu",
-      "note": "Nhật ký cảm xúc Lo âu",
-      "created_at": "2026-11-27T03:45:52.733203Z"
-    },
-    {
-      "id": "m-2",
-      "user_id": "usr-minhanh",
-      "mood_tag": "Hy vọng",
-      "note": "Nhật ký cảm xúc Hy vọng",
-      "created_at": "2026-11-26T18:09:52.733203Z"
-    },
-    {
-      "id": "m-3",
-      "user_id": "usr-hoangnam",
-      "mood_tag": "Kiệt sức",
-      "note": "Nhật ký cảm xúc Kiệt sức",
-      "created_at": "2026-11-26T08:33:52.733203Z"
-    },
-    {
-      "id": "m-4",
-      "user_id": "usr-thuyduong",
-      "mood_tag": "Biết ơn",
-      "note": "Nhật ký cảm xúc Biết ơn",
-      "created_at": "2026-11-25T22:57:52.733203Z"
-    },
-    {
-      "id": "m-5",
-      "user_id": "usr-quanghuy",
-      "mood_tag": "Buồn bã",
-      "note": "Nhật ký cảm xúc Buồn bã",
-      "created_at": "2026-11-25T13:21:52.733203Z"
-    },
-    {
-      "id": "m-6",
-      "user_id": "usr-baongoc",
-      "mood_tag": "Động lực",
-      "note": "Nhật ký cảm xúc Động lực",
-      "created_at": "2026-11-25T03:45:52.733203Z"
-    },
-    {
-      "id": "m-7",
-      "user_id": "usr-phuonglinh",
-      "mood_tag": "Bình yên",
-      "note": "Nhật ký cảm xúc Bình yên",
-      "created_at": "2026-11-24T18:09:52.733203Z"
-    },
-    {
-      "id": "m-8",
-      "user_id": "usr-tuananh",
-      "mood_tag": "Lo âu",
-      "note": "Nhật ký cảm xúc Lo âu",
-      "created_at": "2026-11-24T08:33:52.733203Z"
-    },
-    {
-      "id": "m-9",
-      "user_id": "usr-thaonguyen",
-      "mood_tag": "Hy vọng",
-      "note": "Nhật ký cảm xúc Hy vọng",
-      "created_at": "2026-11-23T22:57:52.733203Z"
-    },
-    {
-      "id": "m-10",
-      "user_id": "usr-ducmanh",
-      "mood_tag": "Kiệt sức",
-      "note": "Nhật ký cảm xúc Kiệt sức",
-      "created_at": "2026-11-23T13:21:52.733203Z"
-    },
-    {
-      "id": "m-11",
-      "user_id": "usr-khanhvan",
-      "mood_tag": "Biết ơn",
-      "note": "Nhật ký cảm xúc Biết ơn",
-      "created_at": "2026-11-23T03:45:52.733203Z"
-    },
-    {
-      "id": "m-12",
-      "user_id": "admin-master-id",
-      "mood_tag": "Buồn bã",
-      "note": "Nhật ký cảm xúc Buồn bã",
-      "created_at": "2026-11-22T18:09:52.733203Z"
-    },
-    {
-      "id": "m-13",
-      "user_id": "demo-user-id-01",
-      "mood_tag": "Động lực",
-      "note": "Nhật ký cảm xúc Động lực",
-      "created_at": "2026-11-22T08:33:52.733203Z"
-    },
-    {
-      "id": "m-14",
-      "user_id": "usr-minhanh",
-      "mood_tag": "Bình yên",
-      "note": "Nhật ký cảm xúc Bình yên",
-      "created_at": "2026-11-21T22:57:52.733203Z"
-    },
-    {
-      "id": "m-15",
-      "user_id": "usr-hoangnam",
-      "mood_tag": "Lo âu",
-      "note": "Nhật ký cảm xúc Lo âu",
-      "created_at": "2026-11-21T13:21:52.733203Z"
-    },
-    {
-      "id": "m-16",
-      "user_id": "usr-thuyduong",
-      "mood_tag": "Hy vọng",
-      "note": "Nhật ký cảm xúc Hy vọng",
-      "created_at": "2026-11-21T03:45:52.733203Z"
-    },
-    {
-      "id": "m-17",
-      "user_id": "usr-quanghuy",
-      "mood_tag": "Kiệt sức",
-      "note": "Nhật ký cảm xúc Kiệt sức",
-      "created_at": "2026-11-20T18:09:52.733203Z"
-    },
-    {
-      "id": "m-18",
-      "user_id": "usr-baongoc",
-      "mood_tag": "Biết ơn",
-      "note": "Nhật ký cảm xúc Biết ơn",
-      "created_at": "2026-11-20T08:33:52.733203Z"
-    },
-    {
-      "id": "m-19",
-      "user_id": "usr-phuonglinh",
-      "mood_tag": "Buồn bã",
-      "note": "Nhật ký cảm xúc Buồn bã",
-      "created_at": "2026-11-19T22:57:52.733203Z"
-    },
-    {
-      "id": "m-20",
-      "user_id": "usr-tuananh",
-      "mood_tag": "Động lực",
-      "note": "Nhật ký cảm xúc Động lực",
-      "created_at": "2026-11-19T13:21:52.733203Z"
-    },
-    {
-      "id": "m-21",
-      "user_id": "usr-thaonguyen",
-      "mood_tag": "Bình yên",
-      "note": "Nhật ký cảm xúc Bình yên",
-      "created_at": "2026-11-19T03:45:52.733203Z"
-    },
-    {
-      "id": "m-22",
-      "user_id": "usr-ducmanh",
-      "mood_tag": "Lo âu",
-      "note": "Nhật ký cảm xúc Lo âu",
-      "created_at": "2026-11-18T18:09:52.733203Z"
-    },
-    {
-      "id": "m-23",
-      "user_id": "usr-khanhvan",
-      "mood_tag": "Hy vọng",
-      "note": "Nhật ký cảm xúc Hy vọng",
-      "created_at": "2026-11-18T08:33:52.733203Z"
-    }
-  ],
-  "safety_shield_logs": [
-    {
-      "id": "safe-log-01",
-      "user_id": "usr-spammer-bad",
-      "risk_level": "HIGH",
-      "emergency_alert": false,
-      "flagged_issues": "[\"Phát hiện dấu hiệu lừa đảo tài chính qua Telegram: '500k/ngày', 'nạp tiền cọc 200k'.\", \"Đã cảnh báo người dùng qua Safety Shield.\"]",
-      "created_at": "2026-11-27T11:15:52.733203Z"
-    },
-    {
-      "id": "safe-log-02",
-      "user_id": "guest-session-02",
-      "risk_level": "CRITICAL",
-      "emergency_alert": true,
-      "flagged_issues": "[\"Phát hiện cảm xúc khủng hoảng tâm lý nặng: 'bế tắc không lối thoát'.\", \"Đã kích hoạt hộp thoại can thiệp khẩn cấp Đường dây nóng 111 & Ngày Mai 1900 6006.\"]",
-      "created_at": "2026-11-27T07:21:52.733203Z"
-    }
-  ],
+  "aiChatSessions": [],
+  "ai_chat_sessions": [],
+  "aiChatMessages": [],
+  "ai_chat_messages": [],
+  "mood_logs": [],
+  "safetyShieldLogs": [],
+  "safety_shield_logs": [],
   "admin_logs": [],
   "chat_sessions": [],
-  "postLikes": [],
-  "savedPosts": [
-    {
-      "id": "e4a6fc9e-f2b9-47a0-8e47-f9efd29f3642",
-      "postId": "14b0c638-b211-4255-b676-503ce4d6400f",
-      "post_id": "14b0c638-b211-4255-b676-503ce4d6400f",
-      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "createdAt": "2026-11-27T21:35:24.595665",
-      "created_at": "2026-11-27T21:35:24.595665"
-    }
-  ],
-  "postReports": [
-    {
-      "id": "cea08c23-715c-4027-b24b-441906abbd68",
-      "postId": "14b0c638-b211-4255-b676-503ce4d6400f",
-      "post_id": "14b0c638-b211-4255-b676-503ce4d6400f",
-      "reporterId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "reporter_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "reason": "Nội dung cần được bảo vệ thêm",
-      "details": "Tâm sự đêm khuya cần hỗ trợ tâm lý",
-      "status": "RESOLVED",
-      "createdAt": "2026-11-27T21:35:24.278336",
-      "created_at": "2026-11-27T21:35:24.278336",
-      "resolvedBy": "admin-master-id",
-      "resolved_by": "admin-master-id"
-    }
-  ],
-  "aiChatSessions": [
-    {
-      "id": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "title": "Tâm sự cùng Trợ lý AI Heli",
-      "dominant_mood": "Đồng cảm",
-      "created_at": "2026-11-27T14:35:24.334832",
-      "updated_at": "2026-11-27T14:35:24.346250",
-      "updatedAt": "2026-11-27T14:35:24.346250"
-    }
-  ],
-  "aiChatMessages": [
-    {
-      "id": "msg_ab9dfbdcc392",
-      "session_id": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
-      "sessionId": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
-      "sender": "user",
-      "message": "Mình đang làm đồ án tốt nghiệp DACS4 mà gặp lỗi WebRTC kết nối P2P, lo quá Heli ơi!",
-      "created_at": "2026-11-27T14:35:24.346250",
-      "createdAt": "2026-11-27T14:35:24.346250"
-    },
-    {
-      "id": "msg_bc131cc7666c",
-      "session_id": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
-      "sessionId": "ai_sess_0e819f30-d56b-47fd-ae1c-e802b0d3b349_seeke",
-      "sender": "heli",
-      "message": "Nghe bạn chia sẻ mình thấy đồng cảm ghê... Những ngày dồn dập bài vở, đồ án tốt nghiệp hay áp lực công việc thật sự khiến người ta muốn kiệt sức. Bạn đừng tự tạo thêm gánh nặng cho bản thân nữa nhé. Cứ chia nhỏ từng việc, làm từ từ từng chút một. Bạn đã đi được một chặng đường rất dài rồi, mình tin bạn sẽ vượt qua được thôi!",
-      "created_at": "2026-11-27T14:35:24.346250",
-      "createdAt": "2026-11-27T14:35:24.346250"
-    }
-  ],
-  "safetyShieldLogs": [
-    {
-      "id": "c051a845-d795-4319-8c99-5e212d4deb2e",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "risk_level": "DANGER",
-      "emergency_alert": true,
-      "flagged_issues": "[\"Dấu hiệu dụ dỗ việc làm bất thường hoặc nguy cơ buôn bán người qua biên giới.\", \"Dấu hiệu lừa đảo tài chính, yêu cầu chuyển khoản hoặc dụ dỗ tham gia đầu tư tài chính.\"]",
-      "advice": "CẢNH BÁO NGUY CẤP: Đối phương có dấu hiệu dụ dỗ bẫy việc làm/buôn người hoặc đe dọa nghiêm trọng. Tuyệt đối KHÔNG nghe theo, KHÔNG lên xe của người lạ, KHÔNG đi sang biên giới và hãy ngắt kết nối ngay lập tức!",
-      "created_at": "2026-11-27T14:35:24.321096"
-    },
-    {
-      "id": "d68b1e89-d79e-48e9-8535-ef690cc6ccf9",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "risk_level": "SAFE",
-      "emergency_alert": false,
-      "flagged_issues": "[\"Không phát hiện từ ngữ kích động rủi ro cao.\"]",
-      "advice": "Đoạn chat hiện tại chưa phát hiện dấu hiệu nguy hiểm rõ ràng. Hãy luôn giữ tinh thần cảnh giác và không chia sẻ thông tin cá nhân.",
-      "created_at": "2026-11-27T14:35:24.310250"
-    }
-  ],
   "notifications": [
     {
-      "id": "fc1e8401-15eb-486c-83b9-e570ce2baf48",
-      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "title": "⚠️ Bài viết chưa được AI duyệt",
-      "message": "Heli AI đã quét tự động và từ chối hiển thị công khai: Nội dung chứa từ ngữ tiêu cực, thô tục hoặc vi phạm tiêu chuẩn cộng đồng an toàn.. Bạn vẫn có thể xem lại bài viết tại mục 'Bài viết của tôi'.",
-      "type": "POST_REJECTED",
-      "link": "/saved",
-      "isRead": true,
-      "is_read": true,
-      "createdAt": "2026-11-27T14:35:24.539566",
-      "created_at": "2026-11-27T14:35:24.539566"
-    },
-    {
-      "id": "1ac07d93-3145-432f-8e11-fdeb64a7b681",
-      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "title": "💬 Heli AI Buddy đã để lại lời an ủi",
-      "message": "Heli AI nhắn gửi: \"Những cảm xúc này thật không dễ dàng chút nào. Đừng quá khắt khe với bản thân hôm nay nhé, bạn đã cố gắng rất nhiều rồi.\"",
-      "type": "AI_COMFORT",
-      "link": "/?focus=14b0c638-b211-4255-b676-503ce4d6400f",
-      "isRead": true,
-      "is_read": true,
-      "createdAt": "2026-11-27T14:35:24.196365",
-      "created_at": "2026-11-27T14:35:24.196365"
-    },
-    {
-      "id": "e4d3e8c1-d69f-4f36-802d-e45dc53e7146",
-      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "title": "🤖 Bài viết đã được AI duyệt tự động",
-      "message": "Tâm sự của bạn đã vượt qua bộ lọc an toàn và được AI duyệt đăng tải tức thì lên Bảng tin cộng đồng.",
-      "type": "POST_APPROVED",
-      "link": "/?focus=14b0c638-b211-4255-b676-503ce4d6400f",
-      "isRead": true,
-      "is_read": true,
-      "createdAt": "2026-11-27T14:35:24.167339",
-      "created_at": "2026-11-27T14:35:24.167339"
+      "id": "1c780ffe-8b64-4943-9939-4beee13301be",
+      "userId": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "user_id": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "title": "📢 Kiểm tra",
+      "message": "Thông báo thử nghiệm",
+      "type": "ADMIN_NOTICE",
+      "link": null,
+      "isRead": false,
+      "is_read": false,
+      "createdAt": "2026-12-22T09:19:42.065008",
+      "created_at": "2026-12-22T09:19:42.065008"
     }
   ],
-  "challenge_logs": [
+  "serverAuditLogs": [
     {
-      "id": "65b78763-a1bb-44ac-90fd-cfdb7811e40d",
-      "userId": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "user_id": "0e819f30-d56b-47fd-ae1c-e802b0d3b349",
-      "dayIndex": 1,
-      "completedDate": "2026-11-27",
-      "subTasks": [
-        "d1_t2",
-        "d1_t3",
-        "d1_t1"
-      ],
-      "createdAt": "2026-11-27T21:35:24.507393"
+      "id": "271c8563-2cf4-494b-a246-27d0b02cca16",
+      "connId": "conn_cc1bd8a0",
+      "ipAddress": "127.0.0.1",
+      "port": 63861,
+      "userId": "3f0b57fc-978c-4717-b8fd-d7e2e0c704f5",
+      "anonymousName": "Cáo Nhỏ",
+      "eventType": "DISCONNECT",
+      "details": "Ngắt kết nối 127.0.0.1:63861",
+      "createdAt": "2026-12-22T09:20:32.598566",
+      "conn_id": "conn_cc1bd8a0",
+      "ip_address": "127.0.0.1",
+      "user_id": "3f0b57fc-978c-4717-b8fd-d7e2e0c704f5",
+      "anonymous_name": "Cáo Nhỏ",
+      "event_type": "DISCONNECT",
+      "created_at": "2026-12-22T09:20:32.598566"
+    },
+    {
+      "id": "d79dc39f-5426-4e66-b95f-a901542040b3",
+      "connId": "conn_2a36d8bb",
+      "ipAddress": "127.0.0.1",
+      "port": 60281,
+      "userId": "b891f7a0-1e5e-4621-a895-c48b60e7d401",
+      "anonymousName": "Headless B",
+      "eventType": "DISCONNECT",
+      "details": "Ngắt kết nối 127.0.0.1:60281",
+      "createdAt": "2026-12-22T09:20:25.503759",
+      "conn_id": "conn_2a36d8bb",
+      "ip_address": "127.0.0.1",
+      "user_id": "b891f7a0-1e5e-4621-a895-c48b60e7d401",
+      "anonymous_name": "Headless B",
+      "event_type": "DISCONNECT",
+      "created_at": "2026-12-22T09:20:25.503759"
+    },
+    {
+      "id": "869b3a7e-f8fe-41db-bf62-487349bf22d9",
+      "connId": "conn_530da9b1",
+      "ipAddress": "127.0.0.1",
+      "port": 65139,
+      "userId": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "anonymousName": "Cáo Desktop",
+      "eventType": "DISCONNECT",
+      "details": "Ngắt kết nối 127.0.0.1:65139",
+      "createdAt": "2026-12-22T09:19:42.098647",
+      "conn_id": "conn_530da9b1",
+      "ip_address": "127.0.0.1",
+      "user_id": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "anonymous_name": "Cáo Desktop",
+      "event_type": "DISCONNECT",
+      "created_at": "2026-12-22T09:19:42.098647"
+    },
+    {
+      "id": "f756638d-c11f-4caf-8470-e166e4bd9c39",
+      "connId": null,
+      "ipAddress": null,
+      "port": null,
+      "userId": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "anonymousName": "Cáo Desktop",
+      "eventType": "SUSPEND",
+      "details": "Tài khoản bị khóa",
+      "createdAt": "2026-12-22T09:19:42.098008",
+      "conn_id": null,
+      "ip_address": null,
+      "user_id": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "anonymous_name": "Cáo Desktop",
+      "event_type": "SUSPEND",
+      "created_at": "2026-12-22T09:19:42.098008"
+    },
+    {
+      "id": "100aa931-2491-4958-8c64-fbfac7201ff1",
+      "connId": "conn_530da9b1",
+      "ipAddress": "127.0.0.1",
+      "port": 65139,
+      "userId": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "anonymousName": "Cáo Desktop",
+      "eventType": "KICK",
+      "details": "Tài khoản bị khóa",
+      "createdAt": "2026-12-22T09:19:42.088862",
+      "conn_id": "conn_530da9b1",
+      "ip_address": "127.0.0.1",
+      "user_id": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "anonymous_name": "Cáo Desktop",
+      "event_type": "KICK",
+      "created_at": "2026-12-22T09:19:42.088862"
+    },
+    {
+      "id": "da3a8adf-d206-482c-a70f-03852c17a9c8",
+      "connId": null,
+      "ipAddress": null,
+      "port": null,
+      "userId": null,
+      "anonymousName": null,
+      "eventType": "NOTICE",
+      "details": "Kiểm tra: Thông báo thử nghiệm",
+      "createdAt": "2026-12-22T09:19:42.066985",
+      "conn_id": null,
+      "ip_address": null,
+      "user_id": null,
+      "anonymous_name": null,
+      "event_type": "NOTICE",
+      "created_at": "2026-12-22T09:19:42.066985"
+    },
+    {
+      "id": "1e627402-3939-4df8-a66f-85327b8538f1",
+      "connId": "conn_530da9b1",
+      "ipAddress": "127.0.0.1",
+      "port": 65139,
+      "userId": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "anonymousName": "Cáo Desktop",
+      "eventType": "REGISTER",
+      "details": "Đăng ký tài khoản 'desk_user'",
+      "createdAt": "2026-12-22T09:19:41.965638",
+      "conn_id": "conn_530da9b1",
+      "ip_address": "127.0.0.1",
+      "user_id": "d35d218a-93a7-4422-ae04-70db2e5cdfe8",
+      "anonymous_name": "Cáo Desktop",
+      "event_type": "REGISTER",
+      "created_at": "2026-12-22T09:19:41.965638"
+    },
+    {
+      "id": "2aae8425-719d-42fe-8037-20d089d3a46c",
+      "connId": "conn_530da9b1",
+      "ipAddress": "127.0.0.1",
+      "port": 65139,
+      "userId": null,
+      "anonymousName": null,
+      "eventType": "CONNECT",
+      "details": "Kết nối TCP mới từ 127.0.0.1:65139",
+      "createdAt": "2026-12-22T09:19:41.726582",
+      "conn_id": "conn_530da9b1",
+      "ip_address": "127.0.0.1",
+      "user_id": null,
+      "anonymous_name": null,
+      "event_type": "CONNECT",
+      "created_at": "2026-12-22T09:19:41.726582"
     }
-  ]
+  ],
+  "server_audit_logs": []
 }

@@ -53,8 +53,8 @@ def client_env(tmp_path, monkeypatch):
 
 
 def test_desktop_tcp_client_connect_concurrent_requests_media_and_events(client_env):
-    from desktop.assets import resolve_preset_png_path
-    from desktop.tcp_client import HeliTcpClient, TcpClientError
+    from shared.assets import resolve_preset_png_path
+    from client.tcp_client import HeliTcpClient, TcpClientError
 
     server, port, tmp_path, run_coro = client_env
 
